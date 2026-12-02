@@ -85,6 +85,46 @@ sys.exit(1 if error else 0)
         qc.run_batch(self.root / 'snapshot-two', root, ['swemultimodal/tests-contract'])
         self.assertEqual(json.loads((root / 'ledger.json').read_text())['attempts']['swemultimodal/tests-contract'], 2)
 
+    def test_explicit_continuation_preserves_charges_and_only_extends_named_checks(self):
+        root = self.root / 'qc'
+        check = 'swemultimodal/probe-altsolve'
+        with patch.dict(os.environ, {'QC_FIXTURE_ERROR': 'yes'}):
+            for _ in range(6):
+                qc.run_batch(self.task, root, [check])
+            before = json.loads((root / 'ledger.json').read_text())
+            policy = {'reason': 'Operator authorized a bounded continuation after reviewing the finding',
+                      'limits': {check: 7}}
+            (root / 'runtime-config.json').write_text(json.dumps({
+                'tmp_root': str(self.root / 'continuation-tmp'), 'continuation': policy}))
+            batch = qc.run_batch(self.task, root, [check])
+            after = json.loads((root / 'ledger.json').read_text())
+            self.assertEqual(after['attempts'][check], 7)
+            self.assertEqual(after['batches'][:6], before['batches'])
+            self.assertEqual(batch['retry_authorization']['reason'], policy['reason'])
+            self.assertEqual(batch['retry_authorization']['limits'], {check: 7})
+            self.assertEqual(len(batch['retry_authorization']['sha256']), 64)
+            with self.assertRaisesRegex(ValueError, 'Retry limit'):
+                qc.run_batch(self.task, root, [check])
+            for _ in range(6):
+                qc.run_batch(self.task, root, ['swemultimodal/probe-gameability'])
+            with self.assertRaisesRegex(ValueError, 'Retry limit'):
+                qc.run_batch(self.task, root, ['swemultimodal/probe-gameability'])
+
+    def test_continuation_rejects_missing_authority_and_unbounded_or_stage_limits(self):
+        policies = [{}, {'reason': '', 'limits': {'a': 7}},
+                    {'reason': 'authorized', 'limits': {'judgment': 7}},
+                    {'reason': 'authorized', 'limits': {'a': 100}},
+                    {'reason': 'authorized', 'limits': {'a': 7.0}},
+                    {'reason': 'authorized', 'limits': {}}]
+        for i, policy in enumerate(policies):
+            root = self.root / f'bad-continuation-{i}'
+            root.mkdir()
+            (root / 'runtime-config.json').write_text(json.dumps({
+                'tmp_root': str(self.root / 'temporary'), 'continuation': policy}))
+            with self.subTest(policy=policy), self.assertRaisesRegex(ValueError, 'continuation'):
+                qc.run_batch(self.task, root, ['instruction-non-empty'])
+            self.assertFalse((root / 'ledger.json').exists())
+
     def test_generic_explicit_checks_use_native_selectors_and_shared_retry_limit(self):
         root = self.root / 'qc'
         selected = ['instruction-non-empty', 'dockerfile-has-from']

@@ -4,6 +4,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -34,11 +35,22 @@ def run_batch(task, root, checks=None):
         raise ValueError('QC output and task inputs must be separate directories')
     root.mkdir(parents=True, exist_ok=True)
     temporary_root = None
+    continuation = None
     runtime_file = root / 'runtime-config.json'
     if runtime_file.exists():
         runtime = json.loads(runtime_file.read_text())
-        if not isinstance(runtime, dict) or set(runtime) != {'tmp_root'} or not isinstance(runtime['tmp_root'], str):
-            raise ValueError('QC runtime config must contain only an absolute tmp_root')
+        if not isinstance(runtime, dict) or set(runtime) - {'tmp_root', 'continuation'} or not isinstance(runtime.get('tmp_root'), str):
+            raise ValueError('QC runtime config requires an absolute tmp_root and optional explicit continuation')
+        continuation = runtime.get('continuation')
+        if continuation is not None:
+            if (not isinstance(continuation, dict) or set(continuation) != {'reason', 'limits'} or
+                    not isinstance(continuation['reason'], str) or not continuation['reason'].strip() or
+                    not isinstance(continuation['limits'], dict) or not continuation['limits']):
+                raise ValueError('QC continuation requires an authorization reason and per-check limits')
+            for check, limit in continuation['limits'].items():
+                if (not re.fullmatch(r'(?:swemultimodal/)?[a-z0-9][a-z0-9-]*', check) or
+                        check in ('judgment', 'preflight') or type(limit) is not int or not 7 <= limit <= 12):
+                    raise ValueError('QC continuation limits must name individual checks and be integers from 7 to 12')
         temporary_root = Path(runtime['tmp_root'])
         if not temporary_root.is_absolute():
             raise ValueError('QC tmp_root must be absolute')
@@ -83,7 +95,8 @@ def run_batch(task, root, checks=None):
             count = ledger['attempts'].get(check, ledger['initial_judgment'] if not check.startswith('swemultimodal/probe-') else 0)
             if check == 'judgment':
                 count = ledger['initial_judgment']
-            if check != 'preflight' and count >= 6:
+            limit = continuation['limits'].get(check, 6) if continuation else 6
+            if check != 'preflight' and count >= limit:
                 raise ValueError('Retry limit exhausted: ' + check)
         lanes = {}
         for check in selections:
@@ -104,6 +117,9 @@ def run_batch(task, root, checks=None):
                 ledger['attempts'][check] = ledger['attempts'].get(check, base) + 1
         batch = {'sequence': sequence, 'snapshot': task.name, 'started': now(),
                  'checks': selections, 'status': 'running', 'lanes': []}
+        if continuation is not None:
+            encoded = json.dumps(continuation, sort_keys=True, separators=(',', ':')).encode()
+            batch['retry_authorization'] = {**continuation, 'sha256': hashlib.sha256(encoded).hexdigest()}
         ledger['batches'].append(batch)
         save(ledger_file, ledger)  # Reserve attempts before execution, including failed calls.
 
