@@ -22,6 +22,13 @@ approvals and verifier-scope review within this job. Close/save the inner during
 long remote builds/QC to release the shared local Helix queue; reopen for edits. Narrow job-local runtime-helper repairs in staging are allowed;
 record them and preserve task/provenance boundaries. No third supervisor is required.
 
+Apply the skill's stopping criteria before expensive stages and after new findings.
+A credible solve without media can make a task unsuitable even when static checks
+pass. Use a bounded repair plan for a specific fixable cause. Stop rather than force
+completion when no credible route remains within budget. Preserve evidence and
+report unsuitable, blocked or incomplete accurately. Setting work aside does not
+authorize deleting task files, unclaiming a task or replacing its assigned PR.
+
 ## Delivery
 
 Capture and run development verification/judges/probes on the compute worker. Keep

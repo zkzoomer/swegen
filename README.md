@@ -52,7 +52,10 @@ restricts other nonessential dependency/service domains; report real blockers.
 For several assignments, use the
 [batch coordinator skill](skills/swe-multimodal-task-coordinator/SKILL.md)
 to track launches, steer outer workers and recover interrupted work. Each worker
-uses the existing task-author skill.
+uses the existing task-author skill. In the batch request, explicitly authorize
+setting unsuitable tasks aside under the
+[stopping criteria](skills/swe-multimodal-task-author/references/stopping.md),
+preserving their work and continuing the other assignments.
 
 Supply the existing Helix task URL and assigned GitHub PR. The agent derives the
 starting commit, intended behavior and reproduction from the PR and linked issue:

@@ -115,6 +115,16 @@ advance to Frontier; zero Frontier passes needs investigation before calibration
 complete. No wording guarantees a score; preserve media necessity. The live Helix
 ladder, model identities, trial counts and authorized budget govern actual evaluations.
 
+## Suitability and stopping
+
+Apply [stopping.md](references/stopping.md) before expensive stages and when new
+evidence appears. A credible solve without media, no reproducible visual contrast,
+missing legitimate inputs, an unfair contract or an infeasible environment can
+make a candidate unsuitable. Use bounded recovery for a specific fixable cause.
+Stop when no credible plan remains within budget, preserving an incomplete
+handoff. Distinguish unsuitable tasks from temporary infrastructure blockers.
+When authorized, set unsuitable candidates aside and continue the batch.
+
 ## Invariants and completion
 
 On this machine, every final task must live under

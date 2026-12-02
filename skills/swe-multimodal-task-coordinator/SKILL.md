@@ -41,9 +41,13 @@ resume through polishing with the previous run directory. For a failed startup
 before authoring, repair that startup failure first. Never reset QC counts, bypass
 native locks or overwrite Helix state. Route recovery through the author's
 [recovery guide](../swe-multimodal-task-author/references/recovery.md).
-Stop and preserve a documented incomplete result when the budget is exhausted or
-no credible reproduction, necessary media or feasible environment remains. Drop an
-assignment only within the operator's authority; retain useful work and the reason.
+Use the shared [stopping criteria](../swe-multimodal-task-author/references/stopping.md)
+before expensive stages and when new evidence appears. A credible solve without
+media is a suitability failure even if a static judge passes. Require a specific,
+bounded recovery plan for a fixable cause. Distinguish dropped candidates from
+temporary blockers and exhausted-budget incomplete work. When dropping is authorized,
+set unsuitable tasks aside and continue the batch, preserving files and evidence.
+Do not delete or unclaim tasks or replace assigned PRs under that authority.
 
 ## Review and hand off
 

@@ -4,6 +4,8 @@ Handle these during the assigned run; a third supervising agent is not required.
 Use supported helpers first. Read actual errors and check the installed tool version.
 Keep fixes narrow, record the result in staging, and continue within the same budget.
 Task technical edits still belong to the recorded inner; prose belongs to the outer.
+Apply [stopping.md](stopping.md) before another costly repair cycle to distinguish
+a recoverable fault, a temporary blocker and an unsuitable candidate.
 
 - **Queued terminal:** ready=false is not a usable Codex session. Wait with
   inner-wait and send the task request only after ready=true. Do not paste text or
