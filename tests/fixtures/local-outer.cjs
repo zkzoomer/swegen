@@ -28,7 +28,6 @@ const fs=require('node:fs/promises'),http=require('node:http'),path=require('nod
  await fs.writeFile(path.join(qc,'ledger.json'),JSON.stringify({initial_judgment:prior?.initial_judgment||1,attempts,batches}))
  const review=path.join(c.staging,'review.json');const disputes=[]
  if(process.env.FIXTURE_QC==='disputed'){
-  await fs.writeFile(path.join(c.taskDir,'disputes.md'),'swemultimodal/probe-gameability: excluded behavior')
   await fs.writeFile(path.join(c.staging,'evidence.txt'),'Fixture counterevidence')
   disputes.push({check_id:'swemultimodal/probe-gameability',reason:'Excluded behavior',evidence:['evidence.txt']})
  }
@@ -37,4 +36,5 @@ const fs=require('node:fs/promises'),http=require('node:http'),path=require('nod
  await action('oracle-start'); // An unchanged passing oracle must be reused.
  if(process.env.FIXTURE_MUTATE==='yes')await fs.appendFile(path.join(c.taskDir,'task.toml'),'\nchanged-after-oracle=true\n')
  await fs.writeFile(path.join(c.staging,'validation-summary.md'),'# Fixture validation\nTransport test only, no live models or hosted task.\n')
+ for(const dispute of disputes)console.log(`${dispute.check_id}: ${dispute.reason}. Evidence retained in author staging; awaiting review.`)
 })().catch(e=>{console.error(e);process.exitCode=1})

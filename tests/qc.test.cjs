@@ -27,15 +27,17 @@ test('QC requires all probes, judgment and static preflight, independently of or
  await fs.writeFile(path.join(results,'gameability-initial.json'),JSON.stringify({records:[{check_id:'swemultimodal/probe-gameability',status:'completed',output:{outcome:'failed',flagged:true}}]}))
  assert.equal((await assessQc(staging,task)).status,'incomplete')
 })
-test('evidenced disputes remain review-required and cannot waive execution errors',async t=>{
+test('evidenced disputes need no submitted notes, remain review-required and cannot waive execution errors',async t=>{
  const {staging,task,results}=await fixture(t),check='swemultimodal/probe-gameability'
  const file=path.join(results,'gameability-initial.json')
  await fs.writeFile(file,JSON.stringify({records:[{check_id:check,status:'completed',output:{outcome:'failed'}}]}))
- await fs.writeFile(path.join(task,'disputes.md'),check+'\nA contract-backed scope dispute.')
  await fs.writeFile(path.join(staging,'evidence.txt'),'Candidate produces the required public behavior.')
  const disputes=[{check_id:check,reason:'Excluded behavior',evidence:['evidence.txt']}]
  const state=await assessQc(staging,task,disputes)
  assert.equal(state.status,'review_required')
+ assert.deepEqual(await fs.readdir(task),[])
+ assert.equal((await assessQc(staging,task,[{...disputes[0],reason:''}])).status,'incomplete')
+ assert.equal((await assessQc(staging,task,[{...disputes[0],evidence:[]}])).status,'incomplete')
  await fs.writeFile(path.join(staging,'evidence.txt'),'Evidence changed')
  assert.notEqual((await assessQc(staging,task,disputes)).evidence,state.evidence)
  await fs.writeFile(file,JSON.stringify({records:[{check_id:check,status:'error',error:'expired login'}]}))

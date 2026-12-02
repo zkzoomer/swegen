@@ -7,7 +7,7 @@ type Dispute = {check_id: string; reason: string; evidence: string[]}
 export type QcState = {status: 'passed' | 'review_required' | 'incomplete'; issues: string[]; disputes: Dispute[]; evidence: string}
 
 // Raw rv results remain authoritative. A local dispute never becomes a PASS.
-export async function assessQc(staging: string, task: string, disputes: Dispute[] = []): Promise<QcState> {
+export async function assessQc(staging: string, _task: string, disputes: Dispute[] = []): Promise<QcState> {
   const root = path.join(staging, 'qc-results')
   const ledgerBytes = await fs.readFile(path.join(root, 'ledger.json'))
   const ledger = JSON.parse(ledgerBytes.toString()) as {initial_judgment: number; batches: {status: string; checks: string[]; lanes: {result: string; checks: string[]; execution_error?: string}[]}[]}
@@ -36,14 +36,13 @@ export async function assessQc(staging: string, task: string, disputes: Dispute[
   for (const probe of ['gameability', 'altsolve', 'leakage', 'media-ablation']) {
     if (!latest.has('swemultimodal/probe-' + probe)) issues.push('Missing probe: ' + probe)
   }
-  const notes = await fs.readFile(path.join(task, 'disputes.md'), 'utf8').catch(() => '')
   const accepted: Dispute[] = []
   for (const record of latest.values()) {
     const output = record.output || {}
     const passed = record.status === 'completed' && ['pass', 'passed'].includes(output.outcome || '') && !output.flagged
     if (passed) continue
     const dispute = disputes.find(d => d.check_id === record.check_id)
-    if (record.status !== 'error' && dispute?.reason?.trim() && dispute.evidence?.length && notes.includes(record.check_id)) {
+    if (record.status !== 'error' && dispute?.reason?.trim() && dispute.evidence?.length) {
       for (const name of dispute.evidence) {
         const file = await fs.realpath(path.resolve(staging, name))
         if (!file.startsWith(await fs.realpath(staging) + path.sep) || !(await fs.stat(file)).isFile()) throw new Error('Dispute evidence must be a staging file')

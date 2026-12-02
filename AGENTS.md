@@ -59,9 +59,10 @@ on clean remote copies. Run the judgment lane plus four separate probes concurre
 on isolated copies of a frozen snapshot. Require general repairs, inspect their diffs,
 and rerun only affected checks. Each probe has one initial run and at most five
 reruns across the whole job, errors included; respect smaller assignment limits.
-Save evidence-backed disputes through the inner in task-root disputes.md. Use the
-short, plain-language format in references/qc-loop.md; detailed proof stays in linked
-staging evidence. Unresolved or disputed reports are not fabricated passes.
+Return evidence-backed disputes, rollout analyses and review notes in the final
+agent chat, using references/qc-loop.md. Do not add disputes.md or equivalent author
+commentary to the task folder; supporting evidence stays in private staging.
+Unresolved or disputed reports are not fabricated passes.
 
 Remote execution copies are disposable. Clone a snapshot into a private run directory
 before tests/probes mutate source. Reuse the worker and Docker cache; do not create
@@ -81,7 +82,8 @@ the gold examples. Preserve FAILs and disputes; keep raw jobs and traces in stag
 The final local oracle and official ZIP must include the restored reports.
 
 Finalize QC on the unchanged task with qc-finalize. Supported disputes require real
-evidence and task-root notes; they produce a review handoff, not a clean pass.
+evidence and a structured staging assessment; return the explanation in chat.
+They produce a review handoff, not a clean pass.
 Missing or unresolved checks require an incomplete recovery handoff.
 
 Write validation-summary.md in local author staging with real results, hashes,

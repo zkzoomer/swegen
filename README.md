@@ -160,6 +160,8 @@ the trace is already uploaded. Missing reward evidence or an unconfirmed trace
 produces an incomplete result. qc-finalize also checks raw QC records against the
 final task and concrete dispute evidence. Missing/unresolved QC yields a recovery
 handoff; supported disputes yield a review-handoff with no clean-QC claim.
+Disputes use reasons and evidence in private staging; return disputes and other author
+commentary in final agent chat, never as files in the submission folder or task ZIP.
 The controller then runs local `helix task zip`, audits the task and creates a handoff ZIP
 containing the official task ZIP plus validation-summary.md. The task ZIP must include
 `qc_artifacts/probes/{gameability,altsolve,leakage,media-ablation}.md` and the latest

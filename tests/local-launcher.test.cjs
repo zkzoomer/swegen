@@ -156,11 +156,13 @@ test('a passing oracle cannot hide unresolved QC or delete its recovery worker',
  assert.equal(events.some(x=>x.kind==='stop'),true)
  assert.ok((await fs.readdir(path.join(root,'outputs'))).some(x=>x.includes('recovery-handoff')))
 })
-test('an evidenced dispute produces a review handoff without claiming QC passed',async t=>{
- const {root,result}=await fixture(t,false,'disputed')
+test('an evidenced dispute returns commentary without a submission note or clean-QC claim',async t=>{
+ const {root,task,result}=await fixture(t,false,'disputed')
  assert.equal(result.code,0,result.stdout+'\n'+result.stderr)
  assert.match(result.stdout,/Review handoff packaged/)
+ assert.match(result.stdout,/swemultimodal\/probe-gameability: Excluded behavior/)
  assert.doesNotMatch(result.stdout,/QC passed/)
+ await assert.rejects(fs.access(path.join(task,'disputes.md')))
  assert.ok((await fs.readdir(path.join(root,'outputs'))).some(x=>x.includes('review-handoff')))
 })
 test('live subscription preflight fails before either task agent starts',async t=>{
