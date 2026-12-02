@@ -76,7 +76,10 @@ For bug fixes, each graded behavior must trace to the media-established contract
 (including ordinary input variants) or relevant behavior verified on the pinned
 starter. A separate starter bug outside that contract is not an introduced
 regression; do not grade it merely because upstream fixes it. Already-working
-behavior, including recovery after a transient failure, belongs in P2P.
+behavior, including recovery after a transient failure, belongs in P2P. Record
+the supporting media observation or measured starter behavior in the private
+contract table before adding a requirement. A probe asking for another case
+does not establish that the case belongs in scope.
 
 Every F2P needs accurate What/How/Why documentation. Explain why it belongs to the
 same task and why another correct implementation can pass. For chosen tolerances or

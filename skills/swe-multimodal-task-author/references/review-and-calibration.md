@@ -35,6 +35,21 @@ brief, media and existing public behavior establish the solver-facing contract;
 an author-only PR or hidden test alone does not. Requirements may be inferred from
 those interfaces without every input variant being transcribed into the prompt.
 
+Apply [verification.md](verification.md) to each decisive assertion. For bug fixes,
+F2P must follow from the media-established change or an ordinary variant of it;
+P2P must preserve relevant behavior verified on the pinned starter. An unshown
+new feature or a separate starter bug is not a regression. If a valid repair fails
+only such an extra requirement, classify a false fail rather than task difficulty.
+For a claimed pass, inspect the patch for missing contract behavior and regressions
+instead of trusting full reward alone.
+
+Also check the trajectory for the source-search shortcuts described in
+[media.md](media.md#fresh-examples-and-source-search-audit). Distinctive recreated
+media text must not act as a direct locator for an author-added diagnosis, fixture
+or answer. Record an observed shortcut as a task/media-necessity concern separately
+from whether the patch is correct. Legitimate search for genuine product controls
+or public APIs is not itself a defect, and a guessed shortcut is not evidence.
+
 An agent's hesitation is not proof of an unfair requirement. A repair that fixes the
 filmed bug but breaks relevant starter behavior is a true regression failure, even
 if unfilmed (e.g. drag-out works but existing grouping crashes). Verify starter and

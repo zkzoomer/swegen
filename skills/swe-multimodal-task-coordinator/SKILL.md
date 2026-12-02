@@ -1,0 +1,57 @@
+---
+name: swe-multimodal-task-coordinator
+description: Coordinate a batch of assigned SWE Multimodal tasks through swegen, tracking outer workers, steering progress and recovering interrupted runs. Use for batch supervision; each task worker uses swe-multimodal-task-author.
+---
+
+# SWE Multimodal Task Coordinator
+
+Supervise the batch from the swegen repo. Follow [README.md](../../README.md) for
+launch and polish commands. Each launch owns one outer agent, its recorded Helix
+inner and one compute worker. Delegate task construction and quality decisions to
+[swe-multimodal-task-author](../swe-multimodal-task-author/SKILL.md).
+
+## Track and launch
+
+Keep `outputs/batches/<batch>/status.md` with each task URL, PR, canonical task folder,
+run directory, controller PID, worker ID, phase, latest evidence and next action.
+Update it at meaningful transitions. On chat recovery, reconcile it with live
+processes, each run's `context.json` and saved results before launching anything.
+
+Start one swegen process per assignment, concurrently within the authorized budget.
+Use the existing linked folder when supplied. For drafts, use `--polish --task-dir ...`
+and supply `--resume-from <prior run>` to retain existing QC history. Never start two
+writers for the same task. Let swegen serialize local Helix operations; remote work
+can overlap. The outer should close/save its inner during long builds and QC.
+
+## Monitor, steer and recover
+
+Read `controller.txt`, `outer/outer-events.jsonl`, worker-job logs and QC records
+under the recorded run directory. Distinguish queued, progressing, blocked and
+exited workers. Quiet output alone does not establish a stall or failed task.
+
+Steer a live outer through its CURRENT `context.json` staging path:
+`<staging>/coordinator-inbox.md`. Give a concrete task-specific correction and evidence
+paths. Write the notice atomically. The next bridge-helper call surfaces it; check the matching SHA256 in
+`coordinator-inbox.ack` before assuming receipt. Acknowledgement is not completion.
+Keep these messages and the batch status outside task folders.
+
+Investigate the actual error before restarting. Let the live outer repair recoverable
+issues within scope. If it has exited after authoring, preserve its evidence and
+resume through polishing with the previous run directory. For a failed startup
+before authoring, repair that startup failure first. Never reset QC counts, bypass
+native locks or overwrite Helix state. Route recovery through the author's
+[recovery guide](../swe-multimodal-task-author/references/recovery.md).
+Stop and preserve a documented incomplete result when the budget is exhausted or
+no credible reproduction, necessary media or feasible environment remains. Drop an
+assignment only within the operator's authority; retain useful work and the reason.
+
+## Review and hand off
+
+Use the author's completion gates and
+[rollout review](../swe-multimodal-task-author/references/review-and-calibration.md).
+Verify current canonical files, saved trace, final local oracle and original QC
+evidence; an outer's exit or ZIP alone proves none of these. Report each task as
+ready, review required, incomplete or dropped, with evidence and the next action.
+Return substantive disputes in chat. Required original QC reports belong in tasks;
+batch files, author notes, logs and other generated clutter do not. Upload, hosted
+evaluation and submission require inclusion in the assignment.

@@ -54,9 +54,12 @@ commands. Follow
    Do not identify the outer or discuss how the supplied text was written.
 5. **Build and validate.** Guide the inner agent through a complete draft, starter/
    reference verification and independent alternatives on remote execution copies. Read
-   [verification.md](references/verification.md). Review the contract and real public
-   composition before probes. Close/save the inner before long remote builds or QC
-   to release the shared local Helix queue; reopen for technical repairs.
+   [verification.md](references/verification.md). For bug fixes, grade only the
+   media-established change, its ordinary input variants and relevant behavior
+   verified on the pinned starter. Hidden tests or the PR alone do not add requirements.
+   Review the contract and real public composition before probes. Close/save the inner
+   before long remote builds or QC to release the shared local Helix queue; reopen for
+   technical repairs.
 6. **Run five QC lanes.** Follow [qc-loop.md](references/qc-loop.md): one judgment
    lane and four separate probes in parallel on isolated copies of one frozen task.
    Use qc-run/worker-wait/qc-collect for isolation, counters and receipts.
@@ -73,6 +76,10 @@ commands. Follow
 8. **Finish recorded work.** Have the inner copy the latest original probe and judge
    reports into task-root `qc_artifacts/`, as described in [qc-loop.md](references/qc-loop.md).
    All four `qc_artifacts/probes/*.md` files must ship in the official task ZIP.
+   Inspect the final folder and any exported ZIP for author-added clutter. Keep only
+   task/template files, selected media and required original QC reports; no `disputes.md`,
+   batch status, review notes, raw jobs, logs, capture scripts, caches or spare archives.
+   Remove such residue through the recorded inner, preserving private evidence.
    End the inner session and verify trace saving. Traces need not be plain task-folder files.
 9. **Final local oracle and delivery.** After final edits, close/save the inner and
    run LOCAL `helix task oracle` via the bridge; require full reward on unchanged
