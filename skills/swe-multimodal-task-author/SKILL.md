@@ -16,6 +16,13 @@ in reference guides/templates; do not run a human-writing compatibility prefligh
 Give the inner only task inputs and supplied text, without outer identity or AI-authorship
 discussion. A report-analysis request alone does not launch new runs.
 
+Reasoning and trace reviews must use natural sentences without semicolons, hyphens
+or dash punctuation. Apply this to reasoning headings and any `reasoning.txt` copy
+as well as `reasoning.md`. Each settled trace review must be one paragraph of at
+most 280 characters, including the exact prefix `True Fail: ` or `True Pass: `.
+Follow [the review rules](references/review-and-calibration.md#trace-review-style)
+before choosing a verdict.
+
 ## Execute in this order
 
 For an existing draft, use the polishing mode in [worker-launch.md](references/worker-launch.md).

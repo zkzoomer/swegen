@@ -128,18 +128,39 @@ or when the job's budget is exhausted or missing input blocks progress. Keep tas
 versions separate; old successes do not certify changed tests, gold, environment,
 prompt, or media.
 
+## Trace review style
+
+Every settled trace review must be a single paragraph starting exactly with
+`True Fail: ` or `True Pass: `. Keep the entire review within 280 characters,
+including the prefix. Use simple, natural sentences with no semicolons, hyphens
+or dash punctuation. Describe the approach and the decisive failure or successful
+behavior. Keep full run IDs, links and detailed proof in the separate evidence
+record rather than spending the tweet on them.
+
+Choose the prefix only after establishing a genuine pass or failure under the
+verdict rules above. Report false grades, infrastructure failures and unresolved
+evidence separately rather than forcing them into a true verdict.
+
+Example wording
+
+```text
+True Fail: The agent moved the handle after scrolling but kept the old insertion position. Clicking plus still adds a block in the wrong place.
+True Pass: The patch keeps the handle position and insertion target in sync after scrolling and document changes. It also preserves the hidden handle state.
+```
+
 ## Review notes and disputes
 
-Return rollout analyses and defensible invalid-finding notes in the final agent
-chat, never as commentary files in the submission folder. Keep proof in staging and
-use [qc-loop.md](qc-loop.md)'s format. A dispute is a retained unresolved/review status,
+Return trace reviews and defensible invalid-finding notes in the final agent
+chat, never as commentary files in the submission folder. Keep proof in staging.
+Trace reviews use the format above. Disputes use [qc-loop.md](qc-loop.md).
+A dispute is a retained unresolved/review status,
 not a manufactured green check. Probe reruns are limited there; do not reset counters
 when a candidate, session, or snapshot changes.
 
 
-Retain run ID, verdict, approach, decisive failure/preservation result, and any action
-required for a false verdict. Keep short factual notes supported by separate evidence.
-Use finding → counterevidence → requested reassessment. Missing/truncated judge input
+In the evidence record, retain run ID, verdict, approach, decisive result and any
+action required for a false verdict. Keep final trace reviews within the tweet limit.
+For disputes, use finding → counterevidence → requested reassessment. Missing/truncated judge input
 does not prove missing local media, nor does local judge code prove hosted inputs.
 
 The source PDF restricts AI-written reviewer feedback. Analyze locally as needed;

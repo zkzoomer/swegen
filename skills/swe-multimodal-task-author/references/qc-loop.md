@@ -224,6 +224,9 @@ Do not add `disputes.md`, rollout analyses or equivalent notes to the task folde
 official task ZIP. Keep proof and the structured `qc-finalize` assessment in private
 staging; required original QC reports still belong in `qc_artifacts/`.
 
+Rollout trace reviews instead follow [their own format](review-and-calibration.md#trace-review-style)
+and 280 character limit. The longer allowance below applies only to disputes.
+
 Each issue must fit **one or two tweets**: aim for 280 characters, with a maximum of
 560 for the explanation, excluding the heading and one evidence link. Use 2–4 short
 sentences: what the check claims, what actually happened and why that meets the task,

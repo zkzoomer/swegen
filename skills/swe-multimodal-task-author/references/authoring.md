@@ -98,6 +98,11 @@ refactor specifications.
 
 ## Reasoning
 
+Use natural sentences with no semicolons, hyphens or dash punctuation in the prose
+or headings. Reword compound terms, write `nontrivial`, and use paragraphs rather
+than dash bullets. The same rules apply to any requested `reasoning.txt` companion.
+Check the finished text before saving it.
+
 Usually one short paragraph per heading is enough. Explain the finished task's cause,
 repair, media contribution and verified coverage. Keep revision history, calibration
 bookkeeping and statements about what a revision does not claim in the external
@@ -111,7 +116,7 @@ dates and actual external fetch outcomes).
 
 Describe intended behavior and important exclusions.
 
-# Why it is non-trivial
+# Why it is nontrivial
 
 Explain the difficulty and why an obvious partial fix is insufficient.
 
@@ -125,7 +130,7 @@ Explain the starting cause or missing behavior and how the final reference handl
 
 # Tests
 
-Summarize F2P/P2P coverage, actual results, and alternative/negative-control evidence.
+Summarize F2P/P2P coverage, actual results, independent alternatives and incomplete fixes.
 ```
 
 The required filename is `reasoning.md`, not `reasoning.txt`. Draft known facts early
