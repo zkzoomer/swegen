@@ -11,6 +11,22 @@ The operator supplies an existing task URL and assigned GitHub PR through
 `--task-url` and `--pr`. The agent derives the base, behavior and reproduction from
 the PR, linked issue and downloaded task references. `--brief-file` optionally adds
 special instructions or limits; existing brief-only launches remain supported.
+For a drafted task, use `--polish --task-dir <linked-folder>` instead of requiring
+`--pr`. Supply `--resume-from <previous logs/run-...>` when prior QC exists. The
+launcher restores raw QC results and charged retry counts before starting agents;
+it refuses conflicting newer worker state. Read the prior run's evidence and the
+new `polish-resume.json`, collect restored results, then repair only demonstrated
+gaps. Preserve failed reports and review dependencies before reusing passed checks.
+`--brief-file` can supply reviewer feedback. Polishing never downloads over the
+existing task or authorizes hosted upload/evaluation/submission.
+For a linked draft with a native `CliWorkspaceMarkerV1` marker, startup matches
+both task and pipeline IDs against the supplied URL locally and records
+`helix-task-binding.json`. This avoids waiting for Helix's global state writer
+merely to begin remote compute. Missing or older marker formats retain the native
+`task status` fallback; a mismatched native binding stops before compute. This
+local identity check does not claim remote freshness or alter the marker. Actual
+authoring, oracle and ZIP operations still use Helix and its normal checks/queue.
+
 The launcher checks local Helix/Codex authentication,
 Python, uv and Docker, downloads the task locally (or verifies --task-dir), and
 creates one private persistent compute worker. It installs the runtime kit and rv

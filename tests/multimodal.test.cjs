@@ -77,3 +77,13 @@ test('worker shell arguments preserve quotes and metacharacters literally',()=>{
  const value="fixture'with space; $(do-not-execute) $variable"
  assert.equal(execFileSync('bash',['-c',"printf '%s' "+quoteShell(value)],{encoding:'utf8'}),value)
 })
+
+test('polishing uses the existing draft without requiring a PR and retains the prior run',()=>{
+ const options=parseArgs(['--polish','--task-url',url,'--task-dir','./draft','--resume-from','./previous-run'])
+ assert.equal(options.polish,true);assert.equal(options.prUrl,'');assert.ok(options.taskDir.endsWith('/draft'));assert.ok(options.resumeFrom.endsWith('/previous-run'))
+ const text=renderJobText('{{TASK_BRIEF}}',options)
+ assert.match(text,/POLISH EXISTING DRAFT/);assert.match(text,/retry counts are restored/);assert.match(text,/instead of recreating/);assert.doesNotMatch(text,/Determine the starting commit/)
+ assert.throws(()=>parseArgs(['--polish','--task-url',url]),/requires --task-dir/)
+ assert.throws(()=>parseArgs(['--task-url',url,'--pr',pr,'--resume-from','./previous']),/requires --polish/)
+ assert.throws(()=>parseArgs(['--polish','--auth-smoke','--task-dir','./draft']),/mutually exclusive/)
+})

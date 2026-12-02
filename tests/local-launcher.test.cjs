@@ -14,6 +14,7 @@ async function fixture(t,mutate=false,qc='passed',authFail=false,dryRun=false,br
  for(const name of ['README.md','build_media_task.py','capturekit/README.md','capturekit/capturekit.py','capturekit/ghost_path.js','scripts/audit_cmds.py']){const file=path.join(kit,name);await fs.mkdir(path.dirname(file),{recursive:true});await fs.writeFile(file,'fixture kit playwright==1.48.0\n')}
  await fs.writeFile(path.join(project,'scripts/audit_handoff.py'),"print('{\"status\":\"ok\"}')\n")
  await fs.writeFile(path.join(task,'task.toml'),'fixture=true\n')
+ if(settings.nativeMarker)await fs.writeFile(path.join(task,'.helix-workspace'),JSON.stringify({contract_name:'CliWorkspaceMarkerV1',contract_version:1,task_id:'fixture-task',pipeline_id:'p',workspace_id:'fixture-workspace'}))
  if(settings.briefOnly||settings.extraBrief!==undefined)await fs.writeFile(path.join(root,'assignment.md'),settings.extraBrief??'Transport-only fixture assignment.')
  await fs.copyFile(path.join(__dirname,'fixtures/local-outer.cjs'),path.join(project,'agent/node_modules/.bin/tsx'));await fs.chmod(path.join(project,'agent/node_modules/.bin/tsx'),0o755)
  const fakeHelix=`#!/usr/bin/env python3
@@ -74,8 +75,16 @@ else:print('fixture docker ready')
  await fs.writeFile(path.join(env.HOME,'.codex/auth.json'),JSON.stringify(settings.codexLogin===false?{}:{tokens:{access_token:'fixture-codex-login'}}))
  env.CODEX_HOME=path.join(env.HOME,'.codex')
  const args=[path.join(project,'dist/index.js'),'--task-url','https://helix.micro1.ai/pipelines/p/tasks?task_id=fixture-task','--output-dir',path.join(root,'outputs')]
- if(!settings.briefOnly)args.push('--pr',settings.prUrl??'https://github.com/owner/repository/pull/123')
+ if(!settings.briefOnly&&!settings.polish)args.push('--pr',settings.prUrl??'https://github.com/owner/repository/pull/123')
  if(settings.briefOnly||settings.extraBrief!==undefined)args.push('--brief-file',path.join(root,'assignment.md'))
+ if(settings.polish){
+  const prior=path.join(root,'previous-run'),qc=path.join(prior,'author-staging/qc-results')
+  await fs.mkdir(qc,{recursive:true});await fs.writeFile(path.join(prior,'context.json'),JSON.stringify({taskDir:task}))
+  const checks=['swemultimodal/probe-gameability'],result='gameability-final-rerun4.json'
+  await fs.writeFile(path.join(qc,result),JSON.stringify({records:[{check_id:checks[0],status:'error',error:'prior saved failure'}]}))
+  await fs.writeFile(path.join(qc,'ledger.json'),JSON.stringify({initial_judgment:1,attempts:{[checks[0]]:5},batches:[{status:'finished',snapshot:'old',checks,lanes:[{checks,result}]}]}))
+  args.push('--polish','--task-dir',task,'--resume-from',prior)
+ }
  if(dryRun)args.push('--dry-run')
  let result
  try{const r=await exec(process.execPath,args,{cwd:project,env,timeout:20000,maxBuffer:2*1024*1024});result={...r,code:0}}catch(e){result={stdout:e.stdout||'',stderr:e.stderr||'',code:e.code}}
@@ -256,4 +265,36 @@ test('default OpenRouter mode still rejects failed provider authentication befor
  assert.equal(events.some(x=>x.kind==='remote-command'&&x.command.includes('/probe_preflight.py')),false)
  assert.equal(events.some(x=>x.kind==='helix'&&x.args[1]==='author'),false)
  assert.equal(events.some(x=>x.kind==='stop'),true)
+})
+
+
+test('whole polishing launch restores prior QC before authoring and preserves the linked draft',async t=>{
+ const {root,task,result,events}=await fixture(t,false,'passed',false,false,false,{polish:true})
+ assert.equal(result.code,0,result.stdout+'\n'+result.stderr)
+ assert.equal(events.some(x=>x.kind==='helix'&&x.args[1]==='download'),false)
+ const remote=JSON.parse(await fs.readFile(path.join(root,'remote/home/daytona/author-staging/qc/ledger.json'),'utf8'))
+ assert.equal(remote.attempts['swemultimodal/probe-gameability'],5)
+ const original=JSON.parse(await fs.readFile(path.join(root,'remote/home/daytona/author-staging/qc/gameability-final-rerun4.json'),'utf8'))
+ assert.equal(original.records[0].status,'error')
+ const restored=events.findIndex(x=>x.kind==='remote-command'&&x.command.includes('Prior QC records and retry ledger restored'))
+ const author=events.findIndex(x=>x.kind==='helix'&&x.args[1]==='author')
+ assert.ok(restored>=0&&author>restored)
+ const run=path.join(root,'outputs/logs',(await fs.readdir(path.join(root,'outputs/logs')))[0])
+ const context=JSON.parse(await fs.readFile(path.join(run,'context.json'),'utf8'))
+ assert.equal(context.mode,'polish');assert.equal(context.taskDir,task)
+ assert.match(await fs.readFile(path.join(run,'JOB.md'),'utf8'),/POLISH EXISTING DRAFT/)
+ const final=JSON.parse(await fs.readFile(path.join(run,'author-staging/qc-results/ledger.json'),'utf8'))
+ assert.equal(final.attempts['swemultimodal/probe-gameability'],6)
+})
+
+test('linked polishing starts compute without a task status writer but keeps native author and oracle',async t=>{
+ const {root,result,events}=await fixture(t,false,'passed',false,false,false,{polish:true,nativeMarker:true})
+ assert.equal(result.code,0,result.stdout+'\n'+result.stderr)
+ const helix=events.filter(x=>x.kind==='helix')
+ assert.equal(helix.some(x=>x.args[0]==='task'&&x.args[1]==='status'),false)
+ assert.ok(helix.some(x=>x.args[1]==='author'))
+ assert.equal(helix.filter(x=>x.args[1]==='oracle').length,1)
+ const run=path.join(root,'outputs/logs',(await fs.readdir(path.join(root,'outputs/logs')))[0])
+ const binding=JSON.parse(await fs.readFile(path.join(run,'helix-task-binding.json'),'utf8'))
+ assert.equal(binding.method,'native-workspace-marker');assert.equal(binding.taskId,'fixture-task')
 })

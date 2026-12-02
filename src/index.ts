@@ -15,8 +15,10 @@ import {LocalBridge} from './bridge'
 import {ComputeWorker} from './worker'
 import {runLocal} from './local-process'
 import {quoteShell} from './utils'
+import {stagePolishResume, provisionPolishResume} from './polish'
 import {provisionProbeLogin, removeProbeLogin} from './probe-auth'
 import {helixLaunchEnvironment} from './helix-launch'
+import {verifyTaskBinding} from './task-binding'
 import {prepareCaptureBrowsers, provisionCaptureBrowsers} from './capture-browsers'
 
 dotenv.config({quiet: true})
@@ -200,15 +202,17 @@ async function main(): Promise<void> {
     if (!task) task = await taskDirectoryFromDownload(await checked('helix', ['task', 'download', options.taskUrl, '--output', 'json'], PROJECT))
     task = await fs.realpath(task)
     await fs.access(path.join(task, 'task.toml'))
-    const status = await checked('helix', ['task', 'status', '--output', 'json'], task)
-    const expectedId = new URL(options.taskUrl).searchParams.get('task_id')
-    if (!expectedId || !JSON.stringify(JSON.parse(status)).includes(expectedId)) throw new Error('Local linked task does not match --task-url')
+    const binding = await verifyTaskBinding(task, options.taskUrl, options.polish,
+      () => checked('helix', ['task', 'status', '--output', 'json'], task))
+    await fs.writeFile(path.join(logs, 'helix-task-binding.json'), JSON.stringify(binding, null, 2) + '\n', {mode: 0o600})
+    if (binding.method === 'native-workspace-marker') console.log('Existing native Helix task and pipeline binding verified locally.')
   }
   // Do not bill a sandbox if its required browsers cannot be supplied. Dry-run
   // remains a transport-only check and does not build or transfer browser images.
-  const browserBundle = options.dryRun ? undefined : await prepareCaptureBrowsers(PROJECT, path.join(logs, 'capture-browser-prepare.txt'), required('MEDIA_CAPTURE_KIT_DIR'))
   const staging = path.join(logs, 'author-staging'), workspace = path.join(logs, 'outer-workspace')
   await fs.mkdir(staging, {mode: 0o700}); await fs.mkdir(workspace, {mode: 0o700})
+  const resume = options.polish && !options.dryRun ? await stagePolishResume(options.resumeFrom, staging, task) : undefined
+  const browserBundle = options.dryRun ? undefined : await prepareCaptureBrowsers(PROJECT, path.join(logs, 'capture-browser-prepare.txt'), required('MEDIA_CAPTURE_KIT_DIR'))
   const rvKey = options.dryRun || rvMode === 'codex' ? undefined : await loadRvKey()
   if (rvKey) redactor.add(rvKey)
   const daytona = new Daytona({apiKey: required('DAYTONA_API_KEY')})
@@ -241,6 +245,10 @@ async function main(): Promise<void> {
   try {
     if (interrupted) throw new Error('Interrupted during worker creation')
     await prepareWorker(sandbox, rvKey)
+    if (resume) {
+      await provisionPolishResume(sandbox, staging, resume)
+      console.log('Restored prior QC results and retry counts; no check outcomes were changed.')
+    }
     if (browserBundle) await provisionCaptureBrowsers(sandbox, PROJECT, browserBundle)
     if (!options.dryRun) {
       await provisionProbeLogin(sandbox)
@@ -266,6 +274,7 @@ async function main(): Promise<void> {
       process.env.SWEGEN_CONTEXT_PATH = context
       await bridge.listen(socket)
       await fs.writeFile(context, JSON.stringify({socket, taskDir: task, staging, logs, workerId: sandbox.id,
+        mode: options.polish ? 'polish' : 'author', priorRun: resume?.sourceRun, priorStaging: resume?.priorStaging,
         project: PROJECT, kitDir: runtime.kitDir, captureBrowserImage: browserBundle?.image,
         capturePrepare: '/opt/swegen-agent/prepare_capture.py', remoteStaging: '/home/daytona/author-staging', helper: path.join(PROJECT, 'dist/bridge-client.js')}, null, 2), {mode: 0o600})
       await fs.writeFile(path.join(workspace, 'JOB.md'), job + `\n\nLocal runtime context: ${context}\nRead it before acting.`, {mode: 0o600})

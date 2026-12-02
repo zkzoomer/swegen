@@ -104,6 +104,27 @@ Dockerfile: it installs matching system dependencies and copies the verified bro
 cache, rather than contacting browser CDNs. It preserves the external kit and final
 task Dockerfile. New workers do not require a new snapshot for these helpers.
 
+## Polish an existing draft
+
+Use the canonical linked task folder and the previous run directory:
+
+```bash
+npm run start -- --polish \
+  --task-url 'https://helix.micro1.ai/pipelines/PIPELINE_ID/tasks?task_id=TASK_ID' \
+  --task-dir '/absolute/path/to/managed-task' \
+  --resume-from '/absolute/path/to/outputs/logs/run-PREVIOUS'
+```
+
+This audits and repairs the existing draft; it does not replace it with a new task.
+A PR is optional. Add `--brief-file` for specific reviewer feedback or limits. The
+prior run must belong to the same canonical folder. Original QC results and retry
+counts are copied byte-for-byte before new work; failed/error findings stay intact.
+A worker with newer QC state is never overwritten. Saved probe reports require
+`--resume-from`, so a fresh worker cannot silently reset the task's retry budget.
+The agent reviews prior evidence and reruns only checks affected by actual changes.
+The same recorded authoring, QC, final local oracle and delivery gates still apply.
+Upload and hosted evaluation remain separate actions.
+
 ## Execution and completion
 
 The outer controls the real inner session through a private Unix socket and PTY.

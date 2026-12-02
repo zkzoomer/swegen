@@ -18,6 +18,11 @@ discussion. A report-analysis request alone does not launch new runs.
 
 ## Execute in this order
 
+For an existing draft, use the polishing mode in [worker-launch.md](references/worker-launch.md).
+Audit the task and prior evidence first. Reuse verified captures and validation;
+repeat only work affected by a demonstrated gap. Preserve the original scope and
+charged QC attempts. The same final trace, QC and local oracle gates apply.
+
 Read [worker-launch.md](references/worker-launch.md) for runtime prerequisites and
 [local-bridge.md](references/local-bridge.md) for implemented terminal/compute/oracle
 commands. Follow

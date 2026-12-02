@@ -3,6 +3,12 @@
 Read the context JSON path supplied in JOB.md / SWEGEN_CONTEXT_PATH. Fields include
 helper, taskDir, staging, logs, workerId, kitDir and remoteStaging. Use the absolute
 helper path in that file. SWEGEN_CONTEXT_PATH is inherited by both local agents.
+When polishing, include the CURRENT absolute context filename and staging path in
+the first inner request. A resumed conversation can remember an old run or inherit
+its old bridge context; use the supplied current file and explicit `--context`
+when needed. Do not write new drafts to the previous run. If the conversation is
+read-only, use the visible supported session menu to open an editable conversation
+within the same Helix process; never rewrite session databases or journals.
 The examples below use shell variables filled from that actual context:
 
 ```bash

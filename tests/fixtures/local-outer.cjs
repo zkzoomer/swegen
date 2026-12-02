@@ -13,17 +13,19 @@ const fs=require('node:fs/promises'),http=require('node:http'),path=require('nod
  await action('worker-sync',{source:c.taskDir});const script=path.join(c.staging,'check.sh');await fs.writeFile(script,"printf 'remote check done\\n'; printf 'diagnostic\\n' >&2")
  const job=await action('worker-run',{file:script});await until(async()=>{const s=await action('worker-status',{job:job.job});return !s.running})
  await action('worker-logs',{job:job.job})
- const qc=path.join(c.staging,'qc-results');await fs.mkdir(qc)
- const batches=[]
+ const qc=path.join(c.staging,'qc-results');await fs.mkdir(qc,{recursive:true})
+ const prior=await fs.readFile(path.join(qc,'ledger.json'),'utf8').then(JSON.parse).catch(()=>null)
+ const batches=prior?.batches||[],attempts={...prior?.attempts}
  for(const [lane,checks,ids] of [
   ['preflight',['preflight'],['template-compatible']],['judgment',['judgment'],['swemultimodal/tests-contract']],
   ...['gameability','altsolve','leakage','media-ablation'].map(p=>[p,['swemultimodal/probe-'+p],['swemultimodal/probe-'+p]])
  ]){
   const result=lane+'-initial.json',failed=lane==='gameability'&&process.env.FIXTURE_QC!=='passed'
   await fs.writeFile(path.join(qc,result),JSON.stringify({records:ids.map(check_id=>({check_id,status:'completed',output:{outcome:failed?'failed':'passed',flagged:failed}}))}))
+  if(lane!=='preflight'&&lane!=='judgment')attempts[checks[0]]=(attempts[checks[0]]||0)+1
   batches.push({status:'finished',checks,lanes:[{result,checks}]})
  }
- await fs.writeFile(path.join(qc,'ledger.json'),JSON.stringify({initial_judgment:1,batches}))
+ await fs.writeFile(path.join(qc,'ledger.json'),JSON.stringify({initial_judgment:prior?.initial_judgment||1,attempts,batches}))
  const review=path.join(c.staging,'review.json');const disputes=[]
  if(process.env.FIXTURE_QC==='disputed'){
   await fs.writeFile(path.join(c.taskDir,'disputes.md'),'swemultimodal/probe-gameability: excluded behavior')
