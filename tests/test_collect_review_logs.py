@@ -72,3 +72,40 @@ class ReviewLogsTest(unittest.TestCase):
                 self.assertTrue(all(not source['present'] for source in manifest['sources']))
             with self.assertRaises(FileExistsError):
                 collector.collect(destination, [], root/'staging')
+
+    def test_complete_remote_probe_evidence_survives_worker_cleanup_without_credentials(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            staging = root / 'author-staging'
+            home = root / 'home'
+            auth = home / '.codex/auth.json'
+            auth.parent.mkdir(parents=True)
+            auth.write_text('{"tokens":{"access_token":"private-probe-token"}}')
+            trial = staging / 'qc/runs/0001/media-ablation/jobs/redteam_codex_agent-fixture/trial/task__fixture'
+            files = {
+                'agent/trajectory.json': '{"complete":"' + 'retained ' * 10000 + '"}',
+                'agent/codex.txt': 'Full command output private-probe-token',
+                'agent/sessions/date/rollout.jsonl': '{"message":"Full probe session"}\n',
+                'artifacts/logs/artifacts/diagnosis.md': 'Root cause and evidence',
+                'artifacts/logs/artifacts/agent_patch.diff': 'diff --git a/source.ts b/source.ts\n',
+                'artifacts/logs/artifacts/model.patch': 'Submitted production patch',
+                'verifier/results.json': '{"test":"PASSED"}',
+                'verifier/restore.json': '{"restored":[]}',
+                'verifier/test-cmd-stdout.txt': 'Complete verifier stdout',
+                'verifier/test-cmd-stderr.txt': 'Complete verifier stderr',
+                'config.json': '{"task":"fixture"}',
+                'trial.log': 'Complete trial lifecycle',
+            }
+            for name, text in {**files, 'agent/.codex/auth.json': auth.read_text(),
+                               'verifier/auth.json': auth.read_text()}.items():
+                p = trial / name
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(text)
+            destination = root / 'review.zip'
+            collector.collect(destination, [home], staging)
+            prefix = 'author-staging/' + str(trial.relative_to(staging)) + '/'
+            with ZipFile(destination) as archive:
+                for name, text in files.items():
+                    self.assertEqual(archive.read(prefix + name).decode(),
+                                     text.replace('private-probe-token', '[REDACTED]'))
+                self.assertFalse(any('auth.json' in name for name in archive.namelist()))

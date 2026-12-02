@@ -65,14 +65,27 @@ def regular_files(root):
 
 def collect(destination, homes, staging):
     # Both authors run locally; their official traces already live with Helix.
-    # Retain execution diagnostics/reports, without a second SDK transcript archive.
+    # Remote probe trials have no Helix trace: retain their full review evidence.
     report_names = {'stdout', 'stderr', 'stdout.log', 'stderr.log', 'test-output.txt',
                     'reward.txt', 'reward.json', 'validation-summary.md', 'failure-summary.md',
                     'disputes.md', 'result.json', 'command.sh'}
     transcript_names = {'trajectory.json', 'agent.txt', 'agent.log', 'events.jsonl', 'outer.txt'}
 
+    def probe_evidence(p):
+        parts = p.parts
+        if any(part in {'.codex', '.rv', '.micro1-helix'} for part in parts):
+            return False
+        if not any(part == 'jobs' and i + 1 < len(parts) and parts[i + 1].startswith('redteam_')
+                   and 'trial' in parts[i + 2:] for i, part in enumerate(parts)):
+            return False
+        names = {'trajectory.json', 'codex.txt', 'agent.txt', 'agent.log',
+                 'diagnosis.md', 'agent_patch.diff', 'model.patch', 'trial.log', 'job.log',
+                 'config.json', 'lock.json', 'manifest.json', 'results.json', 'restore.json',
+                 'test-cmd-stdout.txt', 'test-cmd-stderr.txt', 'test-stdout.txt'}
+        return p.name in names or ('agent' in parts and 'sessions' in parts and p.suffix == '.jsonl')
+
     def report(p):
-        return (p.name not in transcript_names and
+        return probe_evidence(p) or (p.name not in transcript_names and
                 (p.name in report_names or
                  ('qc_artifacts' in p.parts and p.suffix in {'.md', '.json', '.txt'})))
     sources = [('author-staging', staging),

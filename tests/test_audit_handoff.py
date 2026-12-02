@@ -85,6 +85,11 @@ class AuditTests(unittest.TestCase):
         with self.assertRaisesRegex(auditor.AuditError,'missing media'):
             auditor.audit(self.bundle())
 
+    def test_reasoning_section_accepts_natural_nontrivial_spelling(self):
+        reasoning = self.task / 'reasoning.md'
+        reasoning.write_text(reasoning.read_text().replace('non-trivial', 'nontrivial'))
+        auditor.validate_task(self.task, [])
+
     def test_incomplete_reasoning_and_wrong_realm_fail(self):
         (self.task/'reasoning.md').write_text('[TODO -- fill up]')
         with self.assertRaisesRegex(auditor.AuditError,'five required'):

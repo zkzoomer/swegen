@@ -2,6 +2,7 @@
 """Restore rv's original Markdown reports from saved JSON into qc_artifacts."""
 import argparse
 import base64
+import binascii
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
@@ -49,7 +50,16 @@ def stage_reports(staging, task):
         artifacts = (record.get('output') or {}).get('artifacts', [])
         matching = [a for a in artifacts if a.get('path') == relative]
         if len(matching) == 1:
-            data = base64.b64decode(matching[0]['data'], altchars=b'-_', validate=True)
+            payload = matching[0]['data']
+            if not isinstance(payload, str):
+                raise ValueError(f'Non-text report payload: {relative}')
+            # rv emits both UTF-8 Markdown strings and base64/base64url bytes.
+            # Preserve the original report, regardless of its JSON serialization.
+            try:
+                data = base64.b64decode(payload.encode('ascii'), altchars=b'-_', validate=True)
+                data.decode('utf8')
+            except (binascii.Error, UnicodeError):
+                data = payload.encode('utf8')
             if not data.strip() or len(data) > 2 * 1024 * 1024:
                 raise ValueError(f'Empty or oversized report: {relative}')
             data.decode('utf8')

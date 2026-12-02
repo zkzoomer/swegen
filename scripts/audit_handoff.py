@@ -106,7 +106,9 @@ def validate_task(root: Path, warnings: list[str]) -> dict[str, object]:
     instruction = (root / 'instruction.md').read_text()
     reasoning = (root / 'reasoning.md').read_text()
     headings = [h.strip().casefold() for h in re.findall(r'^#{1,6}\s+(.+?)\s*#*$', reasoning, re.M)]
-    if not all(h in headings for h in REASONING_HEADINGS):
+    # Accept the same section name without editorial hyphenation.
+    normalized_headings = {h.replace('-', '') for h in headings}
+    if not all(h.replace('-', '') in normalized_headings for h in REASONING_HEADINGS):
         raise AuditError('reasoning.md must contain the five required sections')
     if re.search(r'\[REMOVE ME|\[TODO|\[State the task|\[What the media shows', reasoning, re.I):
         raise AuditError('reasoning.md contains an unfilled template')

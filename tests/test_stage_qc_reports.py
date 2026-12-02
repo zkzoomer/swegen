@@ -20,12 +20,12 @@ class ReportTests(unittest.TestCase):
         for lane in module.PROBES:
             self.result(lane, 'initial', f'# Original {lane}\n'.encode())
 
-    def result(self, lane, suffix, data, status='completed', outcome='passed', artifact_path=None):
+    def result(self, lane, suffix, data, status='completed', outcome='passed', artifact_path=None, plain=False):
         record = {'check_id': f'swemultimodal/probe-{lane}', 'status': status,
                   'output': {'outcome': outcome, 'artifacts': []}}
         if data is not None:
             record['output']['artifacts'].append({'path': artifact_path or f'probes/{lane}.md',
-                                                 'data': base64.b64encode(data).decode()})
+                                                 'data': data.decode('utf8') if plain else base64.b64encode(data).decode()})
         if status == 'error':
             record['error'] = 'Authentication expired'
         (self.staging / f'{lane}-{suffix}.json').write_text(json.dumps({'records': [record]}))
@@ -67,6 +67,14 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(result['judge_count'], 1)
         self.assertEqual((self.task / 'qc_artifacts/judges/swemultimodal/media-necessary.md').read_bytes(), original)
         self.assertFalse((self.task / 'qc_artifacts/judges/instruction-non-empty.md').exists())
+
+    def test_plain_markdown_failure_preserved_alongside_encoded_reports(self):
+        original = '## Leakage 🚩\n\nOriginal failed finding; do not rewrite it.\n'.encode('utf8')
+        self.result('leakage', 'final-rerun1', original, outcome='failed', plain=True)
+        result = module.stage_reports(self.staging, self.task)
+        self.assertEqual((self.task / 'qc_artifacts/probes/leakage.md').read_bytes(), original)
+        self.assertEqual((self.task / 'qc_artifacts/probes/altsolve.md').read_bytes(), b'# Original altsolve\n')
+        self.assertEqual(next(r for r in result['reports'] if r['check_id'].endswith('leakage'))['outcome'], 'failed')
 
     def test_missing_probe_rejected_before_any_files_are_written(self):
         (self.staging / 'leakage-initial.json').unlink()

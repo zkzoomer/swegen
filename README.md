@@ -179,8 +179,9 @@ Each launch creates `outputs/logs/run-*/` (or under --output-dir / LOCAL_OUTPUT_
   its final screen. Terminal redraws stay in memory. Helix keeps its recorded trace.
 - worker-jobs/: submitted commands and retrieved stdout/stderr.
 - oracle-*.txt: final local oracle output.
-- worker-review-*.zip: hash-verified execution diagnostics and QC reports, without
-  another combined TXT or copies of agent transcripts.
+- worker-review-*.zip: hash-verified diagnostics, QC reports, and complete remote
+  probe trajectories, diagnoses, submitted patches and verifier output. Local
+  author transcripts remain with Helix; credential stores are excluded.
 - context.json and author-staging/: runtime state and useful drafts/results.
 
 Long commands show their first line and a length limit in the console; the outer
