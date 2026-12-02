@@ -114,7 +114,7 @@ Use the same ledger for the whole job, including errors. An already passed check
 same input snapshot is reused without another model call. Do not run qc-run twice for
 the same initial batch or bypass the counters with manual model calls.
 
-After the inner saves reports/disputes, final prose is saved and all inputs freeze:
+After original reports and final prose are saved and all task inputs freeze:
 
 ```bash
 node "$helper" qc-finalize
@@ -122,8 +122,9 @@ node "$helper" qc-finalize
 node "$helper" qc-finalize --file "$staging/qc-review.json"
 ```
 
-Each disputed completed finding needs an existing task-root disputes.md note and
-actual evidence in staging. qc-completion.json records passed, review_required or
+Each disputed completed finding needs a reason and actual staging evidence in the
+assessment JSON. Return the explanation in final chat; no task commentary file is
+required. qc-completion.json records passed, review_required or
 incomplete. Final task or evidence changes invalidate the gate. Finalize again only
 after resolving the change; do not rerun successful models just to refresh a receipt.
 

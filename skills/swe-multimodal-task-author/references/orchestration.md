@@ -32,9 +32,10 @@ Read [worker-launch.md](worker-launch.md) and [local-bridge.md](local-bridge.md)
    parallel using qc-run/worker-wait/qc-collect as qc-loop.md defines. No final edits during a batch. Inspect evidence
    before requesting general repairs; review diffs and replay controls. Rerun only
    affected checks. The initial-plus-five rerun ceiling is shared across the job,
-   errors included. Have the inner save justified disputes in task-root disputes.md.
+   errors included. Prepare justified disputes for the final agent chat; keep proof
+   and structured QC bookkeeping in staging, not in task commentary files.
 7. **Review and finalize prose.** The outer writes simple final reasoning.md from
-   actual changes/results. Save the prose with outer-save-text; the inner saves disputes through recording. Rerun
+   actual changes/results. Save the prose with outer-save-text. Rerun
    affected reasoning judgments; do not launch all probes after prose-only changes.
 8. **Close and run the final LOCAL oracle.** Exit/save every author segment, confirm
    traceSaved=true, then use oracle-start/status. The official local oracle must

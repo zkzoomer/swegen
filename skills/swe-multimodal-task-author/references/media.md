@@ -48,6 +48,50 @@ Keep fixed/reference runs visually comparable. While recording, use the kit's na
 input channel rather than mixing it with Playwright clicks/fills/mouse/keyboard, which
 can create artificial glitches. Follow its installed rules for timing and appearance.
 
+## Fresh examples and source-search audit
+
+Do not use available examples directly as the finished task demonstration. Reuse
+capture infrastructure, example structure and reproduction mechanics, but create
+fresh, realistic content and a scenario appropriate to the assigned issue. Do not
+copy task-specific scenario prose, seeded demonstration values or upstream example
+text into the recording. Existing demos can supply a working application; their incidental
+content must not become a shortcut to a task-specific test or diagnosis. These
+rules concern author-controlled examples; preserve supplied designs/specifications
+and inputs whose exact value is part of the requirement or triggers the bug.
+
+Before recording, choose distinctive visible phrases and search them literally in
+the solver-visible checkout with `rg -F`. Include document titles, block names,
+input values, incidental navigation/demo labels and instructional copy. If they
+point straight to an author-added fixture, test, source comment or explanation of
+the repair, replace
+the incidental content with fresh values entered at runtime and check again. Keep
+those values in private capture scripts or runtime data; do not add them to the
+shipped seed, source, tests or README just to match the video. Reword neutral,
+author-added demo copy if it gives away the diagnosis, while preserving the UI and
+its behavior. Save a short private note of phrases searched, matches reviewed and
+any justified exceptions. Repeat the check against the actual final solver source.
+
+Preserve meaningful public API names, normal product controls, genuine error
+messages and values whose exact identity is part of the bug or specification.
+Code search is legitimate; the goal is to remove an accidental answer locator,
+not to prevent ordinary discovery or make genuine evidence unrecognizable. Do not
+rename required interfaces, obfuscate source, blank needed labels or invent an
+error message to evade a search.
+
+When calibrating difficulty, favor a coherent interaction that requires following
+state, identity or timing across steps over an annotated walkthrough of the cause.
+Keep the triggering actions, relevant initial state and final symptom legible at
+normal frame sampling. A later corruption may require showing both saves and the
+intervening edit. Do not hide a prerequisite, crop away decisive evidence, rush
+through it or add unrelated complexity merely to reduce passes. For bug fixes,
+reproduce the same sequence on starter and reference with the same fresh content
+and capture setup.
+
+A revised recording needs fresh solves to measure its difficulty. Correct patches
+from earlier runs should remain correct; regrading them cannot measure how a new
+agent interprets new media. Keep earlier run counts and version bindings, and do
+not claim a lower pass rate without observing it.
+
 ## Category-specific evidence
 
 | Category | Capture source | Required decision |

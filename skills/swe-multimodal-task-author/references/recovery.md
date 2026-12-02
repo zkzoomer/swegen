@@ -41,7 +41,10 @@ Task technical edits still belong to the recorded inner; prose belongs to the ou
   frames and matching broken/working inputs. Keep capture tools outside the task.
 - **Metadata/templates:** use verified author details and assigned identity. Identify
   missing inputs at the first preflight; request essential missing details once while
-  continuing independent work. Do not invent a legacy Realm ID for a Helix UUID.
+  continuing independent work. Preserve the assigned Helix UUID. The verified legacy
+  Realm ID, harness-template and skills-path differences are accepted nonblocking
+  notices under [qc-loop.md](qc-loop.md#known-helix-compatibility-notices); do not
+  re-author the task or request approval to retain the supplied Helix files.
 - **Snapshots/history:** use worker-sync and its verified path, not a manually
   assembled copy. The helper handles deltas and empty-directory cleanup. Keep a real
   base branch/ref for file-only Git transport. Treat an exported ZIP losing required
@@ -52,7 +55,8 @@ Task technical edits still belong to the recorded inner; prose belongs to the ou
   A behavior already working on starter belongs in relevant P2P. A valid repair in
   another production layer must remain accepted. Classify the result as a genuine
   gap, an invalid finding with evidence, or an infrastructure/unresolved issue.
-  Have the inner save justified disputes. A local dispute remains review-required.
+  Return justified substantive disputes in final chat; these remain review-required.
+  Keep accepted template compatibility notices separate from unresolved task issues.
 
 Use staged scripts through worker-run for recoverable task-specific execution gaps.
 Repair job-local runtime helpers in staging within this job's existing authority;

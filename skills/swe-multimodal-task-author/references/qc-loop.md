@@ -49,6 +49,31 @@ The manual commands below document the underlying rv interface. Do not mix manua
 model runs into an automated job without preserving their attempts in the same
 ledger. Snapshot or session changes never reset limits.
 
+## Known Helix compatibility notices
+
+A Helix task ID is a UUID such as `01a2307e-1b74-7a91-a058-9fba497307ff`.
+Preserve the exact assigned ID. A numeric Realm ID is not required for these tasks.
+The following legacy local-check failures are accepted nonissues when the supplied
+Helix assignment and intake file hashes establish the mismatch:
+
+- `task-id-is-realm-id` expects a numeric Realm ID instead of the assigned Helix UUID.
+- `swemultimodal/vendored-harness-matches-template` compares another template while
+  the grading harness, parser and helpers still match the native Helix download.
+- `swemultimodal/skills-match-template` expects `/opt/rv-skills` while the supplied
+  task and managed Docker blocks correctly use `/opt/helix-skills`, with the supplied
+  skill files unchanged.
+
+Verify the assignment and original files once, keep the raw checker output, and
+classify these as known compatibility notices. They do not require task changes,
+user confirmation, further model probes, or a human decision about task quality.
+Do not count them as outstanding task defects or describe an otherwise complete
+task as unfinished because of them. If the current local gate requires dispute
+entries, supply the existing intake evidence automatically and distinguish that
+machine bookkeeping from the remaining substantive findings in the handoff.
+Do not rewrite the raw result as PASS or modify Helix identity, managed grading
+files or skill paths to satisfy the older checker. An actual change to a supplied
+managed file still requires investigation; these exceptions do not waive such edits.
+
 ## Initial batch: five processes in parallel
 
 | Lane | Exact selection |
@@ -192,20 +217,22 @@ At the limit, stop that lane and preserve its raw result. A genuine or unresolve
 finding requires an incomplete handoff. An evidence-backed invalid finding can be
 recorded as disputed and delivered for review. Never silently waive it, edit its report, or run a sixth retry.
 
-## Invalid findings: root disputes.md
+## Invalid findings: disputes in final chat
 
-Have the inner session save supplied notes in **`<task>/disputes.md`**, outside
-`environment/repo/` and `environment/media/`. The outer reviews and simplifies each
-note before handing it over to save.
+Return defensible disputes and other author commentary in the final agent chat.
+Do not add `disputes.md`, rollout analyses or equivalent notes to the task folder or
+official task ZIP. Keep proof and the structured `qc-finalize` assessment in private
+staging; required original QC reports still belong in `qc_artifacts/`.
 
 Each issue must fit **one or two tweets**: aim for 280 characters, with a maximum of
 560 for the explanation, excluding the heading and one evidence link. Use 2–4 short
 sentences: what the check claims, what actually happened and why that meets the task,
 and what should be reviewed. Use everyday words. Avoid unexplained jargon, acronyms,
-code walkthroughs and long quotes. Keep run IDs, hashes, patches and detailed proof
-in the linked staging evidence. Do not lose an important caveat just to shorten it.
+code walkthroughs and long quotes. Keep detailed proof in staging, put decisive facts
+inline, and link only shipped or reviewer-accessible evidence. Remove resolved or
+inapplicable notices. Do not lose an important caveat just to shorten it.
 
-State once at the top of the file: "These disputes are awaiting review."
+Introduce disputed items in chat with: "These disputes are awaiting review."
 Then use this shape for each issue:
 
 ```markdown
@@ -213,7 +240,7 @@ Then use this shape for each issue:
 
 <Claim, observation, reason and request in one short paragraph.>
 
-Evidence: [<short readable label>](<staging evidence path>)
+Evidence: [<short readable label>](<reviewer-accessible evidence>)
 ```
 
 Example wording:
@@ -229,8 +256,9 @@ is not a posted/accepted platform dispute. See [review-and-calibration.md](revie
 
 After all final task edits, use qc-collect and qc-finalize. The controller checks raw
 results and final input hashes, not a prose success claim. Supply disputes only for
-completed invalid findings, with concrete staging evidence and a recorded task-root
-disputes.md note. Execution errors cannot be waived as disputes. All passes produce
+completed invalid findings, with a reason and concrete staging evidence in the
+structured assessment; no task-file note is required. Return the explanation in
+final chat. Execution errors cannot be waived as disputes. All passes produce
 a normal handoff; supported disputes produce a review-handoff; missing, stale or
 unresolved results produce an incomplete recovery handoff. A dispute is not a
 platform acceptance. Keep raw reports unchanged.

@@ -38,14 +38,29 @@ block and verify the solver has only its clean initial commit.
 
 ## Reference and tests
 
-Keep `gold_patch.diff` production-only, minimal, and general across the assigned
-behavior. Remove unrelated changes. The upstream PR is evidence, not the complete
-task specification. `solve.sh` applies the reference in the supported template.
+Use the merged upstream production fix for `gold_patch.diff`. Keep it production-only
+and general across the assigned behavior. Disclosed trims may omit unrelated files
+or hunks, documentation and tests; they must not rewrite upstream logic into a custom
+equivalent. A custom repair is an alternative implementation, not upstream gold.
+The upstream PR does not automatically expand the graded task specification; solvers
+may use other correct implementations. `solve.sh` applies the reference in the supported template.
+Compare retained hunks with the merged diff; re-record or verify the working capture
+against that fix.
 
 Generate hidden tests in `test_patch.diff` using real public interfaces and supported
 compositions. Use representative input/state/boundary variants, not an automatic
-Cartesian product. Grade outputs, content, public state, geometry, or deterministic
-work rather than private helpers, caches, scheduler choices, exact scroll arguments,
+Cartesian product. Define scope by the requested behavior, not incidental fixture
+geometry. Ordinary changes in item size, data or parent/child position can expose
+incomplete repairs of the same bug. For visual boundary checks, cover the filmed
+input's decisive intermediate state directly, rather than only unfilmed variants.
+For example, moving a nested grid lower inside
+its parent does not by itself create a separate drag-handoff feature. An author-private
+scope note or the fact that the starter also fails that case is not enough to exclude
+it; intended F2P behavior necessarily fails on the starter. Narrow a PR to one coherent
+bug when appropriate, while requiring that bug's repair to generalize over normal
+inputs. Require the observable result without prescribing the reference midpoint,
+helper, threshold or implementation layer. Grade outputs, content, public state,
+geometry, or deterministic work rather than private helpers, caches, scheduler choices, exact scroll arguments,
 or one algorithm. Permit equivalent focus policies, render arrangements, and repairs
 at different layers when the public contract permits them.
 
@@ -55,12 +70,19 @@ internal callback or provider that a solver may legitimately fix. A helper that
 bypasses the repaired layer can falsely reject a correct application change. Check
 that representative alternative against the real application before narrowing scope.
 Preserve baseline diagnostics; do not let a test runner's error policy introduce a
-new no-console/no-rejection requirement. Behavior already working on the starter,
-including recovery after a transient failure, belongs in P2P when relevant.
+new no-console/no-rejection requirement.
+
+For bug fixes, each graded behavior must trace to the media-established contract
+(including ordinary input variants) or relevant behavior verified on the pinned
+starter. A separate starter bug outside that contract is not an introduced
+regression; do not grade it merely because upstream fixes it. Already-working
+behavior, including recovery after a transient failure, belongs in P2P.
 
 Every F2P needs accurate What/How/Why documentation. Explain why it belongs to the
-same task and why another correct implementation can pass. A relevant case already
-working on starter belongs in P2P. Captured P2P minimum is 15, target 100; justify
+same task and why another correct implementation can pass. For chosen tolerances or
+thresholds, explain the harmless variation allowed and why the defect still fails;
+do not claim unmeasured calibration. A relevant case already working on starter
+belongs in P2P. Captured P2P minimum is 15, target 100; justify
 coverage limitations from the actual available suites. There is no target F2P count.
 
 Protect every graded F2P/P2P test file in `protected_paths`; no pattern may overlap a

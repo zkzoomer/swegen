@@ -98,8 +98,8 @@ sha256sum /absolute/local/staging/assigned-task.zip
 
 Use the actual assigned task basename and a fresh destination. Inspect ZIP entries
 and required files. Keep private tools, credentials, raw traces, capture tasks, job
-outputs, and replay archives out. Keep `disputes.md` at the task root as author-only
-material when needed; no author notes go into solver source/media. The outer agent
+outputs, and replay archives out. Return disputes, rollout analyses and other author
+commentary in the final agent chat, not in the task folder or official task ZIP. The outer agent
 returns the ZIP plus a brief validation summary. The controller creates the local handoff and verifies its archive; remote
 execution evidence downloads separately before worker cleanup. Report unsaved provenance or exhausted/unresolved checks honestly and label
 an incomplete handoff. A ZIP alone does not prove traces were saved or checks passed.

@@ -102,6 +102,9 @@ Usually one short paragraph per heading is enough. Explain the finished task's c
 repair, media contribution and verified coverage. Keep revision history, calibration
 bookkeeping and statements about what a revision does not claim in the external
 validation summary. Reviewer-facing reasoning must remain outside the solver image.
+Name/link the source PR, base and licence; disclose omitted gold paths, capture
+provenance, ablation model/prompt/result, and leakage evidence (cutoff/publication
+dates and actual external fetch outcomes).
 
 ```markdown
 # What this task requires

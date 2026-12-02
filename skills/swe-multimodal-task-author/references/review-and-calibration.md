@@ -35,8 +35,13 @@ brief, media and existing public behavior establish the solver-facing contract;
 an author-only PR or hidden test alone does not. Requirements may be inferred from
 those interfaces without every input variant being transcribed into the prompt.
 
-An agent's hesitation is not proof of an unfair requirement. A deliberate change to
-established behavior can be a true failure even when the agent calls it preservation.
+An agent's hesitation is not proof of an unfair requirement. A repair that fixes the
+filmed bug but breaks relevant starter behavior is a true regression failure, even
+if unfilmed (e.g. drag-out works but existing grouping crashes). Verify starter and
+reference behavior. Keep the failed completion verdict, but identify whether the
+agent misread the media (quote the observation) or introduced a coding regression.
+Apply a separate media-difficulty rule only when explicitly required for this task
+and stage; approval of older runs does not certify a new failure cause.
 Conversely, rejecting an outcome that the task never established is not engineering
 difficulty. Separate that policy question from any independently demonstrated bug.
 Count shared causes: six replacement assertions can expose one wrong behavior.
@@ -110,9 +115,9 @@ prompt, or media.
 
 ## Review notes and disputes
 
-For this job, have the recorded inner session save defensible invalid-finding notes
-in task-root `disputes.md`, never inside source or media. Use the evidence-backed
-shape in [qc-loop.md](qc-loop.md). A dispute is a retained unresolved/review status,
+Return rollout analyses and defensible invalid-finding notes in the final agent
+chat, never as commentary files in the submission folder. Keep proof in staging and
+use [qc-loop.md](qc-loop.md)'s format. A dispute is a retained unresolved/review status,
 not a manufactured green check. Probe reruns are limited there; do not reset counters
 when a candidate, session, or snapshot changes.
 

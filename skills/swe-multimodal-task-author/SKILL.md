@@ -31,13 +31,18 @@ commands. Follow
 1. **Understand the issue.** Inspect the locally downloaded task, its active template and
    assigned issue/PR, and settle one observable contract. Check repository guidance
    for offline workflow conflicts and run the cheap compatibility preflight before
-   heavy setup; see [local-bridge.md](references/local-bridge.md).
+   heavy setup; see [local-bridge.md](references/local-bridge.md). Preserve the assigned
+   Helix UUID and native template. Treat the verified legacy Realm ID, harness and
+   skills-path mismatches as [nonblocking compatibility notices](references/qc-loop.md#known-helix-compatibility-notices).
    The outer owns operational recovery, approval review and verifier-scope decisions;
    use [recovery.md](references/recovery.md) when a command or check fails.
 2. **Capture real evidence.** Use the external `media-capture-kit` in private staging.
    For bug fixes, verify matching broken and working behavior privately. Select solver
    attachments with clear roles and credible provenance. Read
    [media.md](references/media.md) and [capture-kit.md](references/capture-kit.md).
+   Do not use available examples or golden-task demo content verbatim. Create fresh
+   runtime content and audit distinctive on-screen text against the solver checkout
+   before recording; follow the source-search rules in media.md.
    Other categories need genuine source
    material and a supported capture procedure.
 3. **Write the initial prompt.** Use the shared short request and `/media/...` links
@@ -57,9 +62,10 @@ commands. Follow
    Use qc-run/worker-wait/qc-collect for isolation, counters and receipts.
    Inspect findings before edits. Require a general repair, review it, and rerun only
    affected checks. Each probe gets one initial run plus at most five reruns, including
-   errors; changing snapshots does not reset counters. Have the inner session save
-   defensible notes in task-root `disputes.md`, using the short, plain-language
-   dispute format in qc-loop.md. Review readability before the inner saves them.
+   errors; changing snapshots does not reset counters. Return disputes, rollout
+   analyses and review/revision notes in the final agent chat, never as `disputes.md`
+   or equivalent task files. Keep proof in staging and use qc-loop.md's short format;
+   required original QC reports still ship as specified below.
 7. **Finalize reasoning.** Write brief, simple `reasoning.md` using the five headings
    in [authoring.md](references/authoring.md). Save it with outer-save-text and rerun
    affected reasoning judges before the final report copy/close. The required filename
