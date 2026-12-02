@@ -157,6 +157,10 @@ async function recordLocalJournals(logs: string, task: string, started: number):
   await fs.writeFile(path.join(logs, 'helix-journals.json'), JSON.stringify({journals: matches}, null, 2) + '\n', {mode: 0o600})
 }
 async function packageTask(task: string, output: string, staging: string, incomplete: boolean, reviewRequired = false): Promise<string> {
+  if (process.env.SWEGEN_SKIP_TASK_ZIP === '1') {
+    console.log('ZIP delivery skipped by request. Authoritative task: ' + task)
+    return task
+  }
   const official = path.join(staging, `task-${Date.now()}.zip`)
   await checked('helix', ['task', 'zip', '--destination', official], task)
   const summary = path.join(staging, incomplete ? 'failure-summary.md' : 'validation-summary.md')
@@ -289,9 +293,11 @@ async function main(): Promise<void> {
     }
     await recordLocalJournals(logs, task, started)
     await preserveThenDelete(() => downloadReviewLogs(sandbox, logs), async () => {await sandbox.delete(); deleted = true})
-    console.log(options.dryRun ? 'Compute smoke finished; no task agents or QC ran. Compute worker deleted.' : reviewRequired
-      ? 'Review handoff packaged with disputed QC findings; no clean QC pass is claimed. Evidence is local. Compute worker deleted.'
-      : 'Handoff packaged; task, traces and review evidence are local. QC passed. Compute worker deleted.')
+    console.log(options.dryRun ? 'Compute smoke finished; no task agents or QC ran. Compute worker deleted.' : process.env.SWEGEN_SKIP_TASK_ZIP === '1'
+      ? reviewRequired ? 'Task files saved with disputed QC findings; no clean QC pass is claimed. ZIP delivery skipped. Compute worker deleted.'
+        : 'Task files, traces and review evidence are local. QC passed. ZIP delivery skipped. Compute worker deleted.'
+      : reviewRequired ? 'Review handoff packaged with disputed QC findings; no clean QC pass is claimed. Evidence is local. Compute worker deleted.'
+        : 'Handoff packaged; task, traces and review evidence are local. QC passed. Compute worker deleted.')
   } catch (error) {
     console.error(`Job incomplete: ${redactor.redact(String(error))}`)
     await bridge?.close().catch(() => undefined)

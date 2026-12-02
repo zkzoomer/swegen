@@ -193,6 +193,9 @@ stopped and retained for the configured recovery interval. A forced kill, lost n
 or expired worker TTL can still prevent final download. No offline test proves a live
 nested session or successful paid capture/probe run.
 
+Set `SWEGEN_SKIP_TASK_ZIP=1` to leave final files in the managed task folder without
+creating delivery or recovery task ZIPs. Validation and trace requirements still apply.
+
 ## Checks
 
 ```bash

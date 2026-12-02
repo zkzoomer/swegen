@@ -66,6 +66,7 @@ else:print('fixture docker ready')
  const env={...process.env,HOME:path.join(root,'local-home'),PATH:bin+path.delimiter+process.env.PATH,FIXTURE_ROOT:root,FIXTURE_MUTATE:mutate?'yes':'no',FIXTURE_QC:qc,FIXTURE_AUTH_FAIL:authFail?'yes':'no',FIXTURE_BROWSER_FAIL:browserFail?'yes':'no',NODE_OPTIONS:'--require '+path.join(__dirname,'fixtures/fake-daytona.cjs'),DAYTONA_API_KEY:'fixture-key',DAYTONA_SNAPSHOT:'fixture-snapshot',MEDIA_CAPTURE_KIT_DIR:kit,OPENROUTER_API_KEY:'fixture-provider-key-123456789',CODEX_MODEL:'fixture-model',CODEX_REASONING_EFFORT:'medium'}
  // Isolate provider selection from the operator's environment and auth files.
  env.SWEGEN_RV_MODE=settings.rvMode
+ env.SWEGEN_SKIP_TASK_ZIP=settings.skipTaskZip?'1':undefined
  env.RV_AUTH_PATH=path.join(root,'rv-auth.json')
  if(settings.openrouterKey===false)env.OPENROUTER_API_KEY=undefined
  if(settings.rvAuthFile)await fs.writeFile(env.RV_AUTH_PATH,settings.rvAuthFile==='invalid'?'invalid fixture JSON':JSON.stringify({openrouter_api_key:'fixture-file-key-123456789'}))
@@ -285,6 +286,28 @@ test('whole polishing launch restores prior QC before authoring and preserves th
  assert.match(await fs.readFile(path.join(run,'JOB.md'),'utf8'),/POLISH EXISTING DRAFT/)
  const final=JSON.parse(await fs.readFile(path.join(run,'author-staging/qc-results/ledger.json'),'utf8'))
  assert.equal(final.attempts['swemultimodal/probe-gameability'],6)
+})
+
+test('skip task ZIP still requires author trace, QC, oracle and evidence cleanup',async t=>{
+ const {root,task,result,events}=await fixture(t,false,'passed',false,false,false,{skipTaskZip:true})
+ assert.equal(result.code,0,result.stdout+'\n'+result.stderr)
+ assert.ok(events.some(x=>x.kind==='helix'&&x.args[1]==='author'))
+ assert.equal(events.filter(x=>x.kind==='helix'&&x.args[1]==='oracle'&&x.cwd===task).length,1)
+ assert.equal(events.some(x=>x.kind==='helix'&&x.args[1]==='zip'),false)
+ assert.equal((await fs.readdir(path.join(root,'outputs'))).some(x=>x.endsWith('.zip')),false)
+ assert.equal(await fs.readFile(path.join(task,'instruction.md'),'utf8'),'fixture authored content')
+ assert.ok(events.findIndex(x=>x.kind==='delete')>events.findLastIndex(x=>x.kind==='download'))
+ assert.match(result.stdout,/ZIP delivery skipped/)
+ assert.doesNotMatch(result.stdout,/Handoff packaged|handoff packaged/)
+})
+test('skip task ZIP cannot hide unresolved QC or delete recovery evidence',async t=>{
+ const {root,result,events}=await fixture(t,false,'unresolved',false,false,false,{skipTaskZip:true})
+ assert.notEqual(result.code,0)
+ assert.equal(events.some(x=>x.kind==='helix'&&x.args[1]==='zip'),false)
+ assert.equal(events.some(x=>x.kind==='delete'),false)
+ assert.equal(events.some(x=>x.kind==='stop'),true)
+ const run=path.join(root,'outputs/logs',(await fs.readdir(path.join(root,'outputs/logs')))[0])
+ assert.match(await fs.readFile(path.join(run,'author-staging/failure-summary.md'),'utf8'),/Incomplete/)
 })
 
 test('linked polishing starts compute without a task status writer but keeps native author and oracle',async t=>{
