@@ -20,7 +20,14 @@ files' planned sections as an implemented or validated procedure.
 | [Feasibility and cost](references/feasibility-and-cost.md) | Bound setup, capture and verification effort | Outline only |
 | [Difficulty and trace review](references/difficulty-and-trace-review.md) | Separate genuine solves/failures from refusals, retrieval and grading defects | Outline only |
 | [Selection handoff](references/selection-handoff.md) | Record a go, hold or reject decision with evidence | Outline only |
-| [Past tasks](references/past-tasks.md) | Four good selections, three misses and practical lessons | Written |
+| [Past tasks](references/past-tasks.md) | Good selections, misses and subsequent media-ablation outcomes | Written |
+
+## Current review outcomes
+
+Read the [casebook](references/past-tasks.md) before selecting candidates. Recorded
+no-media passes supersede earlier static assessments and rankings; exclude reported
+media-necessity failures. A new interaction, multiple changed files or a constructed
+incomplete repair does not establish that the recording supplies necessary information.
 
 ## Workflow
 

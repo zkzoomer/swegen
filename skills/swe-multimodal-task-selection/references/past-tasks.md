@@ -1,8 +1,10 @@
 # Past tasks: what to repeat and what to avoid
 
-Updated **26 November 2026** with version-bound #8650 reviews. Review-status labels
-retain the user's 24 November clarification; measured batches below are historical
-checkpoints, not claims about every subsequent task version or platform acceptance.
+Updated **2 December 2026** with user-reported no-media passes for Adobe Slider
+#10978 and Drag #10738. The #8650 evidence remains the 26 November checkpoint.
+Review-status labels retain the user's 24 November clarification; measured batches
+below are historical checkpoints, not claims about every subsequent task version
+or platform acceptance.
 
 **MUI #5232, Tiptap #8650, Glide #1052 and Payload #11579 were good task selections.
 All four are in review or close to it.** They required polishing, but the verifier,
@@ -18,6 +20,8 @@ selections. These are the positive examples to learn from.
 | Tiptap #8619 | Technically worked, but too easy for the intended screen | A clear visual bug can still reduce to a recognizable local repair |
 | Paper.js #2509 | Technically worked; retained for review, but media necessity failed | Graphics work is not automatically multimodal |
 | React Three Fiber #3803 | Discarded after reproduction investigation | Complex source code is useless as a candidate without a verified reproduction |
+| Adobe React Spectrum Slider #10978 | Drop: user reports a no-media pass | A new editable interaction can still be inferred without the recording |
+| Adobe React Spectrum Drag #10738 | Drop: user reports a no-media pass | Coupled gesture handling and a convincing incomplete repair do not prove media necessity |
 
 ## Why the four good tasks worked
 
@@ -147,7 +151,7 @@ repairs in Form, Edit or the provider remain valid. Treat demands for a particul
 preemption policy as scope questions; they do not automatically invalidate an
 otherwise bounded, correct scheduler.
 
-## The three selections that did not pay off
+## Selections that did not pay off
 
 ### Tiptap #8619 — valid behavior, insufficient difficulty
 
@@ -193,6 +197,39 @@ risk, not measured model difficulty.
 visual improvement on the actual execution stack. Nine interconnected source files
 do not compensate for a missing reproduction.
 
+### Adobe React Spectrum #10978 and #10738 — new interactions solved without media
+
+[Slider #10978](https://github.com/adobe/react-spectrum/pull/10978) ·
+[Drag #10738](https://github.com/adobe/react-spectrum/pull/10738)
+
+On **2 December 2026**, the user reported that the no-media agent passed both tasks.
+**Drop both as multimodal candidates and exclude them from future recommendations.**
+Run IDs, task hashes, model identity and check totals were not supplied; these are
+user-reported outcomes, not independently rerun or trace-audited results.
+
+Slider coordinated editable endpoints, thumb values, limits and commit behavior.
+Drag coordinated editable row contents, pointer dragging from a grip and the
+existing keyboard flow. The 1 December selection dossiers argued that each old
+behavior was intentional and the recording would therefore be needed to request
+the new interaction. Real baseline/reference captures and constructed incomplete
+repairs showed reproducibility and some implementation depth. The reported blind
+passes contradict that media-necessity prediction for both task versions.
+
+**Lesson:** a new interaction can still be reconstructed from the prompt, authentic
+source, sibling implementations, demos or familiar control conventions. Inspect
+those possible information sources before investing; the particular cause of these
+two blind solves is unknown without their traces. Identify a requested behavior
+choice that a strong source-only repair would leave undetermined. Classify that as
+an information hypothesis until ablation supports it. Native visual contrast and
+partial repairs alone cannot certify media necessity. Do not remove authentic
+documentation, add unshown requirements or keep polishing a task after a blind pass
+to manufacture a media-dependent result.
+
+Latest feedback is recorded in
+`outputs/task-selection-feedback-20261202/review-feedback.json`. It supersedes the
+two candidates' media-only predictions in `outputs/pr-selection-media-20261201/`.
+Those original dated research artifacts remain preserved.
+
 ## What this means for selecting the next tasks
 
 1. **Use all four good tasks as positive examples.** Their shared strength is a
@@ -201,7 +238,11 @@ do not compensate for a missing reproduction.
    search that becomes stale, restoration before an accepted clear, or stale-state
    protection that leaves a request backlog reveals useful engineering depth.
 3. **Check media necessity early.** Ask what the recording tells the engineer that
-   the source and prompt do not. Paper shows the cost of postponing this check.
+   the source and prompt do not. Audit sibling components, examples and familiar
+   interaction conventions as well as documentation. Paper, Adobe Slider #10978
+   and Drag #10738 show why static reasoning and visual contrast are insufficient.
+   A blind pass rejects the candidate; a blind solver identifying the requested
+   behavior also counts against necessity even if its implementation is incomplete.
 4. **Prove reproduction before heavy authoring.** Especially for native zoom, GPU,
    HMR and service-heavy applications. R3F should have stopped at this checkpoint.
 5. **Keep grading on the public contract.** Accept independent APIs, repair layers
