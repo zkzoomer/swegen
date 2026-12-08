@@ -81,8 +81,9 @@ the supporting media observation or measured starter behavior in the private
 contract table before adding a requirement. A probe asking for another case
 does not establish that the case belongs in scope.
 
-Every F2P needs accurate What/How/Why documentation. Explain why it belongs to the
-same task and why another correct implementation can pass. For chosen tolerances or
+Every added hidden test, including P2P, needs its own accurate What/How/Why
+docstring. Explain why it belongs to the same task and why another correct
+implementation can pass. For chosen tolerances or
 thresholds, explain the harmless variation allowed and why the defect still fails;
 do not claim unmeasured calibration. A relevant case already working on starter
 belongs in P2P. Captured P2P minimum is 15, target 100; justify

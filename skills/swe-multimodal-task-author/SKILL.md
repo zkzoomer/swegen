@@ -79,7 +79,7 @@ commands. Follow
    analyses and review/revision notes in the final agent chat, never as `disputes.md`
    or equivalent task files. Keep proof in staging and use qc-loop.md's short format;
    original QC reports remain in private staging as specified below.
-7. **Finalize reasoning.** Write brief, simple `reasoning.md` using the five headings
+7. **Finalize reasoning.** Write brief, simple `reasoning.md` using the seven headings
    in [authoring.md](references/authoring.md). Save it with outer-save-text and rerun
    affected reasoning judges before the final close. The required filename
    is `.md`, not `.txt`; these prose files need no extra recorded segment.

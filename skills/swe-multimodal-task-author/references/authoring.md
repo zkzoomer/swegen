@@ -107,11 +107,17 @@ Usually one short paragraph per heading is enough. Explain the finished task's c
 repair, media contribution and verified coverage. Keep revision history, calibration
 bookkeeping and statements about what a revision does not claim in the external
 validation summary. Reviewer-facing reasoning must remain outside the solver image.
-Name/link the source PR, base and licence; disclose omitted gold paths, capture
-provenance, ablation model/prompt/result, and leakage evidence (cutoff/publication
-dates and actual external fetch outcomes).
+Link the upstream issue and PR, base and licence. State whether media is existing
+or recreated and how it was captured. Disclose added demo/fixture paths, why they
+ship and the reproduction help they give solvers. Include omitted gold paths,
+ablation model/prompt/result and leakage evidence (cutoff/publication dates and
+actual external fetch outcomes).
 
 ```markdown
+# Category and clues
+
+State the category/subcategory and the visual observations needed for the repair.
+
 # What this task requires
 
 Describe intended behavior and important exclusions.
@@ -123,6 +129,10 @@ Explain the difficulty and why an obvious partial fix is insufficient.
 # Why the media is necessary
 
 Identify the material fact supplied by media and report actual ablation evidence.
+
+# Source
+
+Link the issue and PR. Describe media provenance and any added demos or fixtures.
 
 # The change
 
@@ -153,9 +163,8 @@ Real golden excerpts:
   "The core editor now keeps track of explicit node moves during transactions and
   passes move hints to the Yjs binding."
 
-These files demonstrate the five-section structure. Older examples may omit evidence
-required by current checks; reproduce the facts rather than treating their acceptance
-as a permanent exemption.
+Older examples use five sections. Use the seven sections above, including Category and clues
+and Source, to cover reviewer provenance requirements.
 
 ## Handoff content
 
