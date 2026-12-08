@@ -222,7 +222,7 @@ recorded as disputed and delivered for review. Never silently waive it, edit its
 Return defensible disputes and other author commentary in the final agent chat.
 Do not add `disputes.md`, rollout analyses or equivalent notes to the task folder or
 official task ZIP. Keep proof and the structured `qc-finalize` assessment in private
-staging; required original QC reports still belong in `qc_artifacts/`.
+staging, including original QC reports. No `qc_artifacts/` belongs in the submission.
 
 Rollout trace reviews instead follow [their own format](review-and-calibration.md#trace-review-style)
 and 280 character limit. The longer allowance below applies only to disputes.
@@ -266,24 +266,12 @@ a normal handoff; supported disputes produce a review-handoff; missing, stale or
 unresolved results produce an incomplete recovery handoff. A dispute is not a
 platform acceptance. Keep raw reports unchanged.
 
-## Restore reports before final delivery
+## Preserve reports privately before delivery
 
-QC runs on isolated copies, so its generated reports do not automatically enter the
-managed task. Before closing the recorded inner and running the final local oracle,
-have the inner restore the latest original reports into these task-root paths:
-
-- `qc_artifacts/probes/gameability.md`
-- `qc_artifacts/probes/altsolve.md`
-- `qc_artifacts/probes/leakage.md`
-- `qc_artifacts/probes/media-ablation.md`
-- `qc_artifacts/judges/swemultimodal/<check>.md` for each completed judge.
-
-The controller repository provides `scripts/stage_qc_reports.py STAGING TASK_DIR`.
-It decodes original Markdown artifacts from the saved canonical rv result JSON
-files (`gameability-initial.json`, `gameability-final-rerun5.json`, etc.), retaining
-the latest attempt for each check. The inner invokes it through recorded authoring.
-Keep original FAILs and error statuses; a dispute does not rewrite a report. Keep
-raw jobs, full trajectories, credentials and capture tools outside the task.
-Verify the exported official task ZIP contains all four nonempty probe Markdown
-files. The handoff audit rejects their absence. Copying reports does not require
-rerunning probes.
+Keep the latest original probe and judge Markdown, raw result JSON and retry ledger
+in private staging. Preserve FAILs and errors exactly. Extract Markdown with
+`scripts/stage_qc_reports.py STAGING PRIVATE_REVIEW_DIR` when needed. This helper
+rejects task destinations. Never copy `qc_artifacts/` into a managed task or task ZIP.
+If polishing an older task, preserve its reports privately, then have the recorded
+inner remove the task copy before the final oracle. Return concise findings in chat.
+Keeping reports does not require rerunning probes.

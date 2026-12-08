@@ -75,16 +75,16 @@ commands. Follow
    errors; changing snapshots does not reset counters. Return disputes, rollout
    analyses and review/revision notes in the final agent chat, never as `disputes.md`
    or equivalent task files. Keep proof in staging and use qc-loop.md's short format;
-   required original QC reports still ship as specified below.
+   original QC reports remain in private staging as specified below.
 7. **Finalize reasoning.** Write brief, simple `reasoning.md` using the five headings
    in [authoring.md](references/authoring.md). Save it with outer-save-text and rerun
-   affected reasoning judges before the final report copy/close. The required filename
+   affected reasoning judges before the final close. The required filename
    is `.md`, not `.txt`; these prose files need no extra recorded segment.
-8. **Finish recorded work.** Have the inner copy the latest original probe and judge
-   reports into task-root `qc_artifacts/`, as described in [qc-loop.md](references/qc-loop.md).
-   All four `qc_artifacts/probes/*.md` files must ship in the official task ZIP.
+8. **Finish recorded work.** Preserve original probe/judge reports in private staging,
+   as described in [qc-loop.md](references/qc-loop.md), and return findings in chat.
+   Never ship `qc_artifacts/` in the task folder or official ZIP.
    Inspect the final folder and any exported ZIP for author-added clutter. Keep only
-   task/template files, selected media and required original QC reports; no `disputes.md`,
+   task/template files and selected media; no `disputes.md`,
    batch status, review notes, raw jobs, logs, capture scripts, caches or spare archives.
    Remove such residue through the recorded inner, preserving private evidence.
    End the inner session and verify trace saving. Traces need not be plain task-folder files.
@@ -132,7 +132,8 @@ On this machine, every final task must live under
 Use that linked managed folder as the authoritative working and delivery copy,
 including revisions and future assignments. Do not leave final task changes only
 in outputs, staging, an extracted ZIP, or a remote snapshot. Verify the final
-prompt, tests, gold, environment, media and reviewer reports there before handoff.
+prompt, tests, gold, environment and media there before handoff. Keep reviewer
+reports in private staging.
 Keep ZIP exports, raw jobs, logs, captures, caches and private evidence outside
 these task folders so Helix does not upload generated clutter. Do not move a
 linked folder or rewrite Helix state to enforce the location; download/link it

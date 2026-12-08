@@ -114,7 +114,7 @@ Use the same ledger for the whole job, including errors. An already passed check
 same input snapshot is reused without another model call. Do not run qc-run twice for
 the same initial batch or bypass the counters with manual model calls.
 
-After original reports and final prose are saved and all task inputs freeze:
+After original reports are preserved privately, final prose is saved and task inputs freeze:
 
 ```bash
 node "$helper" qc-finalize

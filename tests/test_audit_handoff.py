@@ -62,11 +62,14 @@ class AuditTests(unittest.TestCase):
     def test_two_file_multimodal_handoff(self):
         self.assertEqual(auditor.audit(self.handoff())['status'],'ok')
 
-    def test_missing_probe_reports_fail_for_task_and_handoff(self):
-        (self.task/'qc_artifacts/probes/gameability.md').unlink()
-        with self.assertRaisesRegex(auditor.AuditError, 'qc_artifacts/probes/gameability.md'):
+    def test_reports_stay_private_and_are_rejected_in_submissions(self):
+        self.assertEqual(auditor.audit(self.bundle())['status'], 'ok')
+        report = self.task/'qc_artifacts/probes/gameability.md'
+        report.parent.mkdir(parents=True)
+        report.write_text('Private original report')
+        with self.assertRaisesRegex(auditor.AuditError, 'residue'):
             auditor.audit(self.bundle())
-        with self.assertRaisesRegex(auditor.AuditError, 'qc_artifacts/probes/gameability.md'):
+        with self.assertRaisesRegex(auditor.AuditError, 'residue'):
             auditor.audit(self.handoff())
 
     def test_audits_bare_task_not_only_special_handoff_names(self):

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Restore rv's original Markdown reports from saved JSON into qc_artifacts."""
+"""Preserve rv's original Markdown reports in private review staging."""
 import argparse
 import base64
 import binascii
@@ -12,7 +12,9 @@ PROBES = ('gameability', 'altsolve', 'leakage', 'media-ablation')
 RESULT_NAME = re.compile(r'^(judgment|gameability|altsolve|leakage|media-ablation)-(initial|[a-z-]*rerun(\d+))\.json$')
 
 
-def stage_reports(staging, task):
+def stage_reports(staging, destination_root):
+    if any((p / 'task.toml').is_file() for p in (destination_root, *destination_root.parents)):
+        raise ValueError('QC reports must stay outside task directories')
     latest = {}
     for source in sorted(staging.glob('*.json')):
         match = RESULT_NAME.fullmatch(source.name)
@@ -69,7 +71,7 @@ def stage_reports(staging, task):
         else:
             raise ValueError(f'Missing original Markdown artifact in {source.name}: {relative}')
         # Derive destinations from validated IDs, never from arbitrary artifact paths.
-        destination = task / 'qc_artifacts' / PurePosixPath(relative)
+        destination = destination_root / 'qc_artifacts' / PurePosixPath(relative)
         prepared.append((destination, data))
         outputs.append({'path': f'qc_artifacts/{relative}', 'source': source.name,
                         'batch_sequence': attempt, 'check_id': check,
@@ -87,9 +89,9 @@ def stage_reports(staging, task):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('staging', type=Path)
-    parser.add_argument('task', type=Path)
+    parser.add_argument('destination', type=Path, help='Private review directory outside task folders')
     args = parser.parse_args()
-    print(json.dumps(stage_reports(args.staging, args.task), indent=2))
+    print(json.dumps(stage_reports(args.staging, args.destination), indent=2))
 
 
 if __name__ == '__main__':

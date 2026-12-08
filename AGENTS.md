@@ -13,7 +13,8 @@ On this machine, every final task must live under
 Use that linked managed folder as the authoritative working and delivery copy,
 including revisions and future assignments. Do not leave final task changes only
 in outputs, staging, an extracted ZIP, or a remote snapshot. Verify the final
-prompt, tests, gold, environment, media and reviewer reports there before handoff.
+prompt, tests, gold, environment and media there before handoff. Keep reviewer
+reports in private staging.
 Keep ZIP exports, raw jobs, logs, captures, caches and private evidence outside
 these task folders so Helix does not upload generated clutter. Do not move a
 linked folder or rewrite Helix state to enforce the location; download/link it
@@ -74,12 +75,10 @@ task must pass the LOCAL `helix task oracle`, via oracle-start/oracle-status, af
 the writer lock is released. Earlier remote reference results do not replace it.
 Any final file edits invalidate that oracle and require a new final local run.
 
-Before closing the recorded inner, have it restore the latest original rv Markdown
-reports into task-root qc_artifacts/probes/{gameability,altsolve,leakage,media-ablation}.md
-and qc_artifacts/judges/swemultimodal/. Use scripts/stage_qc_reports.py with saved
-rv JSON from local staging. These small reviewer reports belong in the task, matching
-the gold examples. Preserve FAILs and disputes; keep raw jobs and traces in staging.
-The final local oracle and official ZIP must include the restored reports.
+Preserve original rv Markdown reports and raw JSON in private staging, including
+FAILs and errors. Use scripts/stage_qc_reports.py STAGING PRIVATE_REVIEW_DIR when
+extracting report Markdown. Never copy qc_artifacts/ into the managed task or official
+ZIP. Return findings and disputes in chat. The final oracle covers the clean task.
 
 Finalize QC on the unchanged task with qc-finalize. Supported disputes require real
 evidence and a structured staging assessment; return the explanation in chat.

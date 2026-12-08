@@ -171,10 +171,10 @@ handoff; supported disputes yield a review-handoff with no clean-QC claim.
 Disputes use reasons and evidence in private staging; return disputes and other author
 commentary in final agent chat, never as files in the submission folder or task ZIP.
 The controller then runs local `helix task zip`, audits the task and creates a handoff ZIP
-containing the official task ZIP plus validation-summary.md. The task ZIP must include
-`qc_artifacts/probes/{gameability,altsolve,leakage,media-ablation}.md` and the latest
-judge reports. The inner restores original rv Markdown with `scripts/stage_qc_reports.py`
-before the final oracle; the archive audit rejects missing probe reports. Upload/hosted evaluation/
+containing the official task ZIP plus validation-summary.md. The task ZIP must contain
+no `qc_artifacts/` or author commentary. Original QC reports and retry ledgers stay
+in private staging. Use `scripts/stage_qc_reports.py STAGING PRIVATE_REVIEW_DIR` to
+extract original Markdown there. The archive audit rejects submitted QC artifacts. Upload/hosted evaluation/
 submission are separate actions and need inclusion in the assignment.
 
 ## Logs and recovery

@@ -13,14 +13,11 @@ import tomllib
 from pathlib import Path, PurePosixPath
 from zipfile import BadZipFile, ZipFile
 
-REQUIRED_PROBE_PATHS = tuple(f'qc_artifacts/probes/{name}.md' for name in
-                             ('gameability', 'altsolve', 'leakage', 'media-ablation'))
-
 REQUIRED_TASK_PATHS = (
     'task.toml', 'instruction.md', 'reasoning.md', 'environment/Dockerfile',
     'solution/solve.sh', 'solution/gold_patch.diff', 'tests/test.sh',
     'tests/config.json', 'tests/test_patch.diff', 'tests/log_parsers.py',
-) + REQUIRED_PROBE_PATHS
+)
 REASONING_HEADINGS = (
     'what this task requires', 'why it is non-trivial', 'why the media is necessary',
     'the change', 'tests',
@@ -141,7 +138,7 @@ def validate_task(root: Path, warnings: list[str]) -> dict[str, object]:
     residue = []
     for p in root.rglob('*'):
         rel = p.relative_to(root)
-        if any(part in RESIDUE for part in rel.parts) or p.suffix in {'.pyc', '.pyo'} or rel.parts[0] in {'jobs','media-jobs','media-tasks'}:
+        if any(part in RESIDUE for part in rel.parts) or p.suffix in {'.pyc', '.pyo'} or rel.parts[0] in {'jobs','media-jobs','media-tasks','qc_artifacts'}:
             residue.append(str(rel))
         if rel.parts[0] in {'.env','.aws','.codex','.rv','.micro1-helix','media-capture-kit'}:
             residue.append(str(rel))

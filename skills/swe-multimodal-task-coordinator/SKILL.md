@@ -56,6 +56,6 @@ Use the author's completion gates and
 Verify current canonical files, saved trace, final local oracle and original QC
 evidence; an outer's exit or ZIP alone proves none of these. Report each task as
 ready, review required, incomplete or dropped, with evidence and the next action.
-Return substantive disputes in chat. Required original QC reports belong in tasks;
-batch files, author notes, logs and other generated clutter do not. Upload, hosted
+Return substantive disputes in chat. Preserve original QC reports in private staging.
+Keep batch files, author notes, logs and other generated clutter outside task folders. Upload, hosted
 evaluation and submission require inclusion in the assignment.
