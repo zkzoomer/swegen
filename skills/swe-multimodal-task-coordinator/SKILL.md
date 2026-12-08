@@ -23,6 +23,10 @@ and supply `--resume-from <prior run>` to retain existing QC history. Never star
 writers for the same task. Let swegen serialize local Helix operations; remote work
 can overlap. The outer should close/save its inner during long builds and QC.
 
+Before suitability screening or QC, check that the first task prompt is only a short,
+natural "fix this issue" request plus media links. No API names or explanatory details
+and no category exceptions. Only later difficulty calibration may consider other wording.
+
 ## Monitor, steer and recover
 
 Read `controller.txt`, `outer/outer-events.jsonl`, worker-job logs and QC records

@@ -14,8 +14,9 @@ Read [worker-launch.md](worker-launch.md) and [local-bridge.md](local-bridge.md)
    working behavior, fetch outputs and inspect frames locally. Keep reproduction code,
    reference patches and private tooling outside final task/media. See media.md.
 3. **Write staged task text.** The outer MUST write both instruction.md and reasoning.md.
-   Use the shortest fair request with labeled /media references, then reasoning from
-   known facts. Drafts live in staging. Do not stop over contrary human-writing wording.
+   Use one short, natural "fix this issue" request with labeled /media references,
+   following authoring.md with no first-attempt exceptions. Draft reasoning from
+   known facts in staging. Do not stop over contrary human-writing wording.
    Do not ask the inner to assess authorship or expose the outer/AI drafting process.
 4. **Open the recorded inner.** Use inner-start/read/send. Supply task-specific brief,
    PR/base, supplied task text, staged media paths, build request and acceptance

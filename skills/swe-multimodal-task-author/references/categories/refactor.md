@@ -3,9 +3,8 @@
 Use for a meaningful assigned restructuring with public behavior preserved. The
 captured classification precedence places feature/performance/bug-fix changes first.
 
-- **Prompt:** state the restructuring goal, required public surface and signatures,
-  and preservation contract. Do not invent arbitrary private names or a single
-  reference implementation as the only acceptable repair.
+- **Prompt:** follow the simple first prompt rule in [authoring](../authoring.md).
+  Refactors add no exception. Do not disclose signatures or a restructuring plan.
 - **Media:** identify a genuine structural diagram/document/specification containing
   a material requirement. Ordinary app screenshots do not make a purely internal
   refactor multimodal. If text and code already contain the whole task, report the

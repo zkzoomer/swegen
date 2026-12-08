@@ -52,10 +52,11 @@ commands. Follow
    before recording; follow the source-search rules in media.md.
    Other categories need genuine source
    material and a supported capture procedure.
-3. **Write the initial prompt.** Use the shared short request and `/media/...` links
-   in [authoring.md](references/authoring.md), adding only what fairness requires.
-   This is the fair lower-bound prompt, not permission to hide requirements. Draft
-   known reasoning facts externally. Choose the category branch below.
+3. **Write the initial prompt.** Use one short, natural variation of "Can you fix the
+   issue shown here?" plus media links. No API names or explanatory details, in any
+   category, with no first-attempt exceptions. Follow [authoring.md](references/authoring.md).
+   Different wording may be considered only during later difficulty calibration.
+   Draft known reasoning facts externally. Choose the category branch below.
 4. **Start the inner session.** Use inner-start to launch local `helix task author`.
    Send the assigned PR/base, scope, exact text, media, and build/validation request.
    Do not identify the outer or discuss how the supplied text was written.
@@ -107,9 +108,8 @@ Select [bug fix](references/categories/bug-fix.md),
 [refactor](references/categories/refactor.md), or
 [performance](references/categories/performance.md).
 Captured classification precedence is `feature > performance > bug_fix > refactor`;
-use the current template's subcategories. Disclose any public names/signatures the
-graded contract requires; a task graded through an existing UI need not prescribe a
-new implementation API.
+use the current template's subcategories. Category never changes the simple first
+prompt rule above.
 
 Use [review-and-calibration.md](references/review-and-calibration.md) when rollouts
 are included. The weak-model screen permits at most one true pass across its configured

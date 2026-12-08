@@ -3,9 +3,8 @@
 Use for an assigned observable efficiency problem while preserving correctness.
 Keep a meaningful reasoning task rather than a hidden one-line optimization target.
 
-- **Prompt:** identify the observable performance issue and applicable constraints;
-  leave the diagnosis and prescribed optimization undisclosed. Do not name upstream
-  answers or hide required workload constants from both prompt and real media.
+- **Prompt:** follow the simple first prompt rule in [authoring](../authoring.md).
+  Performance tasks add no exception. Do not describe the issue or optimization.
 - **Media:** capture the actual workload/state/sequence needed to identify or reproduce
   the issue. It must reveal a material fact. Do not slow the app artificially or rely
   on apparent video speed as the correctness/performance oracle.

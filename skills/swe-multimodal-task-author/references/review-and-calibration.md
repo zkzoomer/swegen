@@ -85,10 +85,13 @@ an exact `scrollIntoView` call object or private sentinel can reject a valid alt
 Use observable visibility/state instead. `needs_review` or "could not decide" means
 unresolved evidence, not automatic failure or permission to invent a pass.
 
-## Fair lower-bound screen and calibration
+## Simple first prompt and later difficulty calibration
 
-Start with the shortest fair report and selected, clearly labeled media under
-[authoring.md](authoring.md) and [media.md](media.md). Keep that version and its evidence.
+Always start with one short, natural "fix this issue" request and selected media
+under [authoring.md](authoring.md). No API names or explanatory details, regardless
+of category or verifier needs. Keep that version and its evidence. Only later,
+during difficulty calibration, may different prompt wording be considered from
+observed rollout evidence. Initial QC, probe or judge feedback is not an exception.
 Follow the live pipeline's model identities and trial counts. The captured ladder
 starts with three weak-model runs, then four Frontier runs; historical platform
 batches may contain more weak attempts. Record the actual configured stage, not a
@@ -97,11 +100,12 @@ model tier guessed from block numbers or redacted aliases.
 | Stage | Difficulty criterion |
 | --- | --- |
 | Weak-model screen | At most one true pass across the configured weak runs. More than one calls for fair hardening or a harder candidate. Zero can advance to Frontier. |
-| Frontier calibration | One or two true passes out of four. Zero needs investigation and fair clarification; more than two calls for fair hardening or a harder candidate. |
+| Frontier calibration | One or two true passes out of four. Zero needs investigation; clarification may be considered. More than two calls for fair hardening or a harder candidate. |
 
 Do not count infrastructure failures, false fails or false passes as difficulty
-evidence. When Frontier has zero passes, address actual confusion with a natural
-clarification where needed, preserving media necessity and the agreed contract.
+evidence. When Frontier has zero passes, investigate actual confusion. Consider a
+natural clarification only when the traces support it, preserving media necessity
+and the agreed contract.
 Four attempts are a small sample; changing both wording and model tier cannot
 isolate a sentence's effect. No wording ensures an exact pass count. Stop rather
 than cycle indefinitely or obscure the prompt to lower scores. Probes/oracle do
@@ -112,16 +116,17 @@ not supply the rollout pass rate.
 - Missing/broken media access: fix paths and packaging.
 - Unclear legitimate attachment roles: label those roles without explaining the fix.
 - Fleeting or illegible evidence: improve the real capture.
-- Missing feature API/constant: disclose the public contract; do not require guessing.
+- Undiscoverable verifier requirement: review media and verifier scope. Do not
+  disclose API names or add details to the first prompt.
 - Correct repair rejected by incidental assertion: fix the verifier.
-- Correct understanding but bad engineering: investigate actual difficulty before
-  repeating the diagnosis in the prompt.
+- Correct understanding but bad engineering: investigate actual difficulty.
 - Unrelated hidden requirements: remove them or settle scope with the owner.
 
-The outer agent writes and saves the prompt with outer-save-text. Keep wording brief, natural,
-and appropriate to the category. New hints may introduce ambiguity or destroy media
-necessity; review actual interpretation and rerun the relevant ablation. Do not
-silently simplify/expand the supplied task or select verdicts to hit a pass band.
+The outer agent writes and saves the prompt with outer-save-text. Later calibration
+wording changes are optional, not automatic, and must not disclose API names or
+implementation hints. They can destroy media necessity; review actual interpretation
+and rerun the relevant ablation. Do not silently simplify/expand the supplied task or
+select verdicts to hit a pass band.
 
 Follow the current platform ladder. Stop once a fair calibration meets its criteria,
 or when the job's budget is exhausted or missing input blocks progress. Keep task

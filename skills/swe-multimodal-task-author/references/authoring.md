@@ -31,12 +31,16 @@ A plain request is enough: "Use the supplied task text and build and verify the
 assigned task." Do not claim human authorship. Keep outer policy, discussion and
 audit outside the inner handoff. Never edit Helix's guidance, journals or upload state.
 
-## Instruction: shared fair lower-bound version
+## First prompt: a simple request and media
 
-Use this bug-fix pattern when both selected attachments have a legitimate role and
-provenance under [media.md](media.md). A broken-only report can also be fair when the
-brief, media and existing interfaces establish the required outcome. Filenames and
-any necessary symptom phrase must reflect the actual selected media:
+For every task category, the first prompt is one short, natural request to fix the
+issue shown in the media. Vary the wording a little, as a user would:
+
+- "Can you fix the issue shown here?"
+- "Can you fix this?"
+- "Look at this issue here and fix it."
+
+Add only the selected media links and simple attachment labels:
 
 ```markdown
 Can you fix the issue shown here?
@@ -48,53 +52,19 @@ Working reference:
 ![recording](/media/working.mp4)
 ```
 
-Use matching screenshots/documents when appropriate and reference every selected
-attachment. If needed for an unambiguous report, add one ordinary symptom phrase,
-such as "The labels overlap." Avoid diagnosing why. Labeling attachment roles is
-part of a fair request, not an optional hint to withhold.
+Use the corresponding links for screenshots or documents. Reference every selected
+attachment at its actual `/media/...` path. Attachment selection and provenance still
+follow [media.md](media.md).
 
-This is a common starting format, not identical bytes or a universal "fix this"
-contract for every category. State the required public contract, including any new
-API the verifier calls by name. Pick the shortest **fair** prompt, not the vaguest
-possible wording. Follow the separate weak-model and Frontier criteria in
-[review-and-calibration.md](review-and-calibration.md); no wording guarantees a pass count.
+The request and media references are the entire first prompt. No API names, issue
+descriptions, requirements or hints. There are **no first-attempt exceptions** for
+any category, verifier or judge. Keep tests within the media and existing public
+behavior; repair mismatched verifier scope instead of expanding the prompt.
 
-
-Use plain words and short sentences. For bug fixes, aim for one to three sentences
-plus attachment references. Features/refactors may need more text to state their
-public contract; keep only necessary detail. Never turn the prompt into the hidden
-test plan, a diagnosis, or a compressed implementation checklist.
-
-Assess what uncertainty each sentence removes. "The last search is fine" can identify
-a negative control; "like typing over the selection" supplies a comparison experiment.
-An expected outcome is not automatically an implementation hint, but spelling it out
-can make the media redundant. Identify what material fact the media still supplies.
-Do not hide required behavior to lower scores or infer a hint's effect from its length.
-
-Reference every submitted attachment at its runtime `/media/...` path, with no missing
-or nonexistent files. Use `![recording](/media/recording.mp4)` for recordings and
-equivalent Markdown image syntax for screenshots; reference documents clearly.
-
-Apply the selected category reference. Bug-fix/performance prompts must not name the
-root cause, buggy implementation path/function, upstream PR/commit, or repair.
-For feature/refactor tasks, disclose new public names, imports, signatures, defaults
-and constants that the graded interface requires. If the existing app/commands define
-that interface, test them and allow different internal APIs rather than inventing a
-required callback name. No hidden-test paths or author-only artifacts belong in the
-prompt. In all categories the media must still supply a material fact that the written
-text and starting repository leave unresolved.
-
-Real golden excerpts:
-
-- [ECharts instruction](examples/echarts-instruction.md): "The labels in these charts
-  are all over the place, and it's the same on our side-by-side charts. Can you fix it?"
-- [Typst instruction](examples/typst-instruction.md): "I noticed that some of the math
-  in our Typst document isn't rendering correctly." The full file points to the PDF.
-- [Lexical heading instruction](examples/lexical-heading-instruction.md): the recording
-  is followed by "please fix the issue". Its separate ground rules are task-specific.
-
-These examples illustrate bug-fix wording. They do not establish adequate feature or
-refactor specifications.
+Only later difficulty calibration may consider different prompt wording, using
+observed rollout evidence and preserving the original version and results. This is
+not permission to disclose API names or implementation hints. See
+[review-and-calibration.md](review-and-calibration.md).
 
 ## Reasoning
 

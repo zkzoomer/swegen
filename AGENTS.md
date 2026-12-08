@@ -8,6 +8,11 @@ Read JOB.md, the runtime context JSON, and $swe-multimodal-task-author. Both age
 run on the operator's machine. The inner is the actual `helix task author` process;
 Daytona is one persistent compute worker, with no Helix pairing or authoring agent.
 
+Every first task prompt is one short, natural variation of "Can you fix the issue
+shown here?" plus media links. No API names or explanatory details. This applies to
+every category with no first-attempt exceptions. Only later difficulty calibration
+may consider different wording, following the author skill.
+
 On this machine, every final task must live under
 `/home/zoomer/Desktop/micro1/swemultimodal/swe_multimodal/tasks/<task-folder>/`.
 Use that linked managed folder as the authoritative working and delivery copy,

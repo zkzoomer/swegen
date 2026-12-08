@@ -17,6 +17,10 @@ to keep investing. Use observed evidence rather than a judge label or elapsed ti
 
 ## A credible solve without media
 
+First verify the prompt followed [the simple first prompt rule](authoring.md).
+A revealing prompt is an authoring defect to correct, not proof of intrinsic media
+independence under the required neutral prompt. Preserve the earlier result and counts.
+
 Bind the finding to the current prompt, source, environment and verifier hashes.
 Check that media was genuinely unavailable, the agent had no prior media context or
 answer artifacts, and the verifier ran normally. Missing Chromium, an interrupted

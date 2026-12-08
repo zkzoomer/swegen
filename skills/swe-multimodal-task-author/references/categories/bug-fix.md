@@ -3,9 +3,8 @@
 Use for restoring a broken public behavior in the assigned source. Keep one coherent
 cause or coupled behavior, rather than every adjacent change in an upstream PR.
 
-- **Prompt:** short symptom/request and attachments. Leave diagnosis, implementation
-  location, repair, and upstream identifiers undisclosed. Describe only what is needed
-  for a fair request; the media must still supply a material state/sequence/output fact.
+- **Prompt:** follow the simple first prompt rule in [authoring](../authoring.md).
+  This category adds no exception or explanatory detail.
 - **Media:** record real starting-source behavior with the installed capture kit.
   Inspect matching broken/working captures privately, then select solver attachments
   under media.md's role, provenance and fairness rules. Ship only selected output,
