@@ -153,6 +153,23 @@ otherwise bounded, correct scheduler.
 
 ## Selections that did not pay off
 
+### Excalidraw #12634 — visual diagnosis, routine repair
+
+On 4 December 2026, downloaded runs `01a2419a-da9d-72bb-9ef9-db8cdf01f77b`
+and `01a2419a-dafb-7cdd-a27a-44fb10ea9fd2` both passed 2 feature and 109
+preservation checks on checksum `f766a99f79c7b81c2a9830b3c915513059b88065d8cc3c074ecab0cdf63c38c3`.
+Both received only the broken clip and independently replaced the stale editing
+snapshot with the current scene element in `getActiveTextElement`, passing the
+scene map from its three callers. Their added regression tests were restored before
+grading. Model identities are redacted in the downloads.
+
+The earlier blind probe fixed an unrelated pan bug. Its failure did not establish
+implementation difficulty. After identifying the control, drawing, clicking, growth, shrinkage
+and rotation all followed from the same live object lookup. The scoped bug repair
+had removed the original PR's new interaction. **Lesson:** reject routine shared
+state refreshes even when media is needed to locate the symptom. Several observable
+checks and deliberately incomplete repairs can overstate the actual engineering depth.
+
 ### Tiptap #8619 — valid behavior, insufficient difficulty
 
 Historical snapshot rendering loses deleted text's earlier formatting. The task

@@ -29,6 +29,11 @@ no-media passes supersede earlier static assessments and rankings; exclude repor
 media-necessity failures. A new interaction, multiple changed files or a constructed
 incomplete repair does not establish that the recording supplies necessary information.
 
+Reject candidates whose scoped repair reduces to a routine stale object lookup shared
+by rendering and hit testing, as in Excalidraw #12634. Multiple visible symptoms,
+rotated inputs and a passing media ablation do not establish implementation difficulty
+when resolving one live object fixes them all. Assess the actual scoped repair.
+
 ## Workflow
 
 Placeholder: derive the operational workflow from the casebook and current pipeline
