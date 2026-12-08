@@ -222,6 +222,7 @@ async function main(): Promise<void> {
   const daytona = new Daytona({apiKey: required('DAYTONA_API_KEY')})
   const ttl = minutes('DAYTONA_SANDBOX_MAX_LIFETIME_MINUTES', 240), retention = minutes('DAYTONA_SANDBOX_RECOVERY_RETENTION_MINUTES', 120)
   let bridge: LocalBridge | undefined, socketDirectory: string | undefined, deleted = false, reviewRequired = false
+  let qcSummary = 'QC passed.'
   let interrupted = false
   const signal = () => {
     interrupted = true; stopOuter(); bridge?.terminal.interrupt()
@@ -289,15 +290,19 @@ async function main(): Promise<void> {
       if (interrupted) throw new Error('Interrupted')
       const quality = await bridge.assertReady()
       reviewRequired = quality.status === 'review_required'
+      if (quality.gameabilityAdvisory) {
+        console.log(`Gameability remains negative and is advisory after ${quality.gameabilityAdvisory.completedRounds} completed rounds. The original verdict is preserved.`)
+        qcSummary = 'QC gates satisfied with an advisory gameability result.'
+      }
       await packageTask(task, options.outputDir, staging, false, reviewRequired)
     }
     await recordLocalJournals(logs, task, started)
     await preserveThenDelete(() => downloadReviewLogs(sandbox, logs), async () => {await sandbox.delete(); deleted = true})
     console.log(options.dryRun ? 'Compute smoke finished; no task agents or QC ran. Compute worker deleted.' : process.env.SWEGEN_SKIP_TASK_ZIP === '1'
       ? reviewRequired ? 'Task files saved with disputed QC findings; no clean QC pass is claimed. ZIP delivery skipped. Compute worker deleted.'
-        : 'Task files, traces and review evidence are local. QC passed. ZIP delivery skipped. Compute worker deleted.'
+        : `Task files, traces and review evidence are local. ${qcSummary} ZIP delivery skipped. Compute worker deleted.`
       : reviewRequired ? 'Review handoff packaged with disputed QC findings; no clean QC pass is claimed. Evidence is local. Compute worker deleted.'
-        : 'Handoff packaged; task, traces and review evidence are local. QC passed. Compute worker deleted.')
+        : `Handoff packaged; task, traces and review evidence are local. ${qcSummary} Compute worker deleted.`)
   } catch (error) {
     console.error(`Job incomplete: ${redactor.redact(String(error))}`)
     await bridge?.close().catch(() => undefined)

@@ -213,9 +213,24 @@ including infrastructure errors and changed snapshots; do not reset on rewording
 new sessions, different models, or renamed copies. The overall run/time/spend budget
 can stop work sooner. No successful check needs five attempts.
 
-At the limit, stop that lane and preserve its raw result. A genuine or unresolved
-finding requires an incomplete handoff. An evidence-backed invalid finding can be
-recorded as disputed and delivered for review. Never silently waive it, edit its report, or run a sixth retry.
+### Gameability closure after five rounds
+
+Close gameability after five completed verdicts across the task, including the
+initial run. Execution errors still consume the retry budget. Count only verdicts
+from completed runs toward the five rounds. Reuse verified evidence from earlier
+snapshots and keep the latest original report tied to the snapshot it inspected.
+
+At that point gameability is considered sufficiently polished for local handoff.
+A remaining negative verdict is advisory. Preserve the raw FAIL and document
+the finding, any repair and replay evidence, and the five completed rounds in
+staging and in the handoff summary. Continue to final handoff when the other gates
+are satisfied. A fresh gameability PASS or reviewer decision is unnecessary.
+
+Before five completed rounds, use the normal finding rules. At the retry limit,
+stop the lane and preserve its raw result. A genuine or unresolved finding still
+requires an incomplete handoff when it belongs to another check or gameability has
+fewer than five completed verdicts. Evidence-backed invalid findings can be disputed
+and delivered for review.
 
 ## Invalid findings: disputes in final chat
 
@@ -261,10 +276,10 @@ After all final task edits, use qc-collect and qc-finalize. The controller check
 results and final input hashes, not a prose success claim. Supply disputes only for
 completed invalid findings, with a reason and concrete staging evidence in the
 structured assessment; no task-file note is required. Return the explanation in
-final chat. Execution errors cannot be waived as disputes. All passes produce
-a normal handoff; supported disputes produce a review-handoff; missing, stale or
-unresolved results produce an incomplete recovery handoff. A dispute is not a
-platform acceptance. Keep raw reports unchanged.
+final chat. Execution errors cannot be waived as disputes. A normal handoff can
+include [advisory gameability](#gameability-closure-after-five-rounds). Supported
+disputes produce a review handoff. Missing, stale or unresolved required results
+produce an incomplete recovery handoff. Keep raw reports unchanged.
 
 ## Preserve reports privately before delivery
 

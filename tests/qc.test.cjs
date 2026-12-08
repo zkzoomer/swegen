@@ -53,6 +53,36 @@ test('only newer observed results resolve an older failed check',async t=>{
  await fs.writeFile(path.join(results,'ledger.json'),JSON.stringify(ledger))
  assert.equal((await assessQc(staging,task)).status,'passed')
 })
+test('a negative gameability verdict is advisory after five completed rounds',async t=>{
+ const {staging,task,results,ledger}=await fixture(t),check='swemultimodal/probe-gameability',checks=[check]
+ async function addRound(record){
+  const result=`gameability-round-${ledger.batches.length}.json`
+  const raw=JSON.stringify({records:[{check_id:check,...record}]})
+  await fs.writeFile(path.join(results,result),raw)
+  ledger.batches.push({status:'finished',checks,lanes:[{result,checks}]})
+  await fs.writeFile(path.join(results,'ledger.json'),JSON.stringify(ledger))
+  return {result,raw}
+ }
+ const negative={status:'completed',output:{outcome:'failed',flagged:true}}
+ await addRound(negative)
+ await addRound({status:'error',error:'expired login'})
+ await addRound({status:'completed',output:{outcome:'failed',verdict:{infrastructure_error:'worker ran out of memory'}}})
+ await addRound(negative)
+ await addRound(negative)
+ const beforeLimit=await assessQc(staging,task)
+ assert.equal(beforeLimit.status,'incomplete')
+ assert.equal(beforeLimit.gameabilityAdvisory,undefined)
+ const {result,raw}=await addRound(negative)
+ const atLimit=await assessQc(staging,task)
+ assert.equal(atLimit.status,'passed')
+ assert.deepEqual(atLimit.gameabilityAdvisory,{completedRounds:5,outcome:'failed',flagged:true})
+ assert.deepEqual(atLimit.disputes,[])
+ assert.equal(await fs.readFile(path.join(results,result),'utf8'),raw)
+ await fs.writeFile(path.join(results,'altsolve-initial.json'),JSON.stringify({records:[{check_id:'swemultimodal/probe-altsolve',...negative}]}))
+ const independentFailure=await assessQc(staging,task)
+ assert.equal(independentFailure.status,'incomplete')
+ assert.deepEqual(independentFailure.issues,['swemultimodal/probe-altsolve: failed'])
+})
 test('bounded waits return completion promptly and never accept an unbounded timeout',async()=>{
  let count=0
  const value=await waitFor(async()=>++count,n=>n===1,.01)

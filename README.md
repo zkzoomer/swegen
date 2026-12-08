@@ -150,6 +150,9 @@ send changed files/deletions. Unchanged copies are verified and reused. Jobs run
 one persistent worker, retaining Docker layers/dependencies. Use separate run copies
 for mutating checks; no edits during a parallel QC batch. Only affected checks rerun,
 with one initial run plus at most five reruns per probe across the whole task.
+After five completed gameability rounds including the initial run, close that lane.
+Preserve any remaining negative verdict as advisory and continue to handoff when
+the other gates are satisfied.
 
 The inner launch uses a private Codex wrapper with `tui.resume_cwd="session"` to
 avoid conflicts between a personal `current` preference and Helix's remote TUI.

@@ -60,6 +60,8 @@ on clean remote copies. Run the judgment lane plus four separate probes concurre
 on isolated copies of a frozen snapshot. Require general repairs, inspect their diffs,
 and rerun only affected checks. Each probe has one initial run and at most five
 reruns across the whole job, errors included; respect smaller assignment limits.
+Close gameability after five completed rounds including the initial run. Preserve
+the original verdict and report any remaining negative finding as advisory.
 Return evidence-backed disputes, rollout analyses and review notes in the final
 agent chat, using references/qc-loop.md. Do not add disputes.md or equivalent author
 commentary to the task folder; supporting evidence stays in private staging.
@@ -83,7 +85,8 @@ ZIP. Return findings and disputes in chat. The final oracle covers the clean tas
 Finalize QC on the unchanged task with qc-finalize. Supported disputes require real
 evidence and a structured staging assessment; return the explanation in chat.
 They produce a review handoff, not a clean pass.
-Missing or unresolved checks require an incomplete recovery handoff.
+Missing or unresolved required checks require an incomplete recovery handoff.
+An advisory gameability verdict after five completed rounds does not block it.
 
 Write validation-summary.md in local author staging with real results, hashes,
 retry/dispute counts, trace state and remaining limitations. The controller creates

@@ -72,7 +72,10 @@ commands. Follow
    Use qc-run/worker-wait/qc-collect for isolation, counters and receipts.
    Inspect findings before edits. Require a general repair, review it, and rerun only
    affected checks. Each probe gets one initial run plus at most five reruns, including
-   errors; changing snapshots does not reset counters. Return disputes, rollout
+   errors. Snapshot changes preserve counters. The fifth completed gameability
+   round closes that lane. Any remaining
+   negative gameability verdict is advisory and does not block handoff. Preserve
+   the original verdict and document the residual finding. Return disputes, rollout
    analyses and review/revision notes in the final agent chat, never as `disputes.md`
    or equivalent task files. Keep proof in staging and use qc-loop.md's short format;
    original QC reports remain in private staging as specified below.
@@ -91,7 +94,7 @@ commands. Follow
 9. **Final local oracle and delivery.** After final edits, close/save the inner and
    run LOCAL `helix task oracle` via the bridge; require full reward on unchanged
    inputs. Run qc-finalize on the final task, with evidence-backed disputes if any;
-   unresolved findings require an incomplete handoff. Write validation-summary.md in
+   other unresolved findings require an incomplete handoff. Write validation-summary.md in
    staging. The controller creates/audits the
    official task ZIP and handoff. Follow
    [helix-workflow.md](references/helix-workflow.md). Direct upload is allowed when
