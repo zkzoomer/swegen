@@ -93,14 +93,22 @@ commands. Follow
    batch status, review notes, raw jobs, logs, capture scripts, caches or spare archives.
    Remove such residue through the recorded inner, preserving private evidence.
    End the inner session and verify trace saving. Traces need not be plain task-folder files.
-9. **Final local oracle and delivery.** After final edits, close/save the inner and
-   run LOCAL `helix task oracle` via the bridge; require full reward on unchanged
-   inputs. Run qc-finalize on the final task, with evidence-backed disputes if any;
-   other unresolved findings require an incomplete handoff. Write validation-summary.md in
-   staging. The controller creates/audits the
-   official task ZIP and handoff. Follow
-   [helix-workflow.md](references/helix-workflow.md). Direct upload is allowed when
-   included in the job; packaging/return is the default endpoint, not submission.
+9. **Post-drafting review.** Review the finished canonical task against the
+   [peer-review questions](references/verification.md#post-drafting-review-before-handoff):
+   reproduction, realism, acceptance of valid fixes and rejection of incomplete ones,
+   and whether probe findings hold up. Reuse verified evidence in one focused pass.
+   Record brief answers and evidence in staging's validation-summary.md. Repair only
+   demonstrated defects, through the established writing roles, within existing probe
+   limits. Recheck affected conclusions after repairs. Supported disputes remain
+   review-required; genuine defects or missing evidence require an incomplete handoff.
+10. **Final local oracle and delivery.** After final edits, close/save the inner and
+    run LOCAL `helix task oracle` via the bridge; require full reward on unchanged
+    inputs. Run qc-finalize on the final task, with evidence-backed disputes if any;
+    other unresolved findings require an incomplete handoff. Finalize staging's
+    validation-summary.md, retaining the post-drafting review answers. The controller
+    creates/audits the official task ZIP and handoff. Follow
+    [helix-workflow.md](references/helix-workflow.md). Direct upload is allowed when
+    included in the job; packaging/return is the default endpoint, not submission.
 
 ## Category and calibration
 

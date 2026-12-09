@@ -286,6 +286,11 @@ is not a posted/accepted platform dispute. See [review-and-calibration.md](revie
 
 ## Final QC gate
 
+Complete the [post-drafting review](verification.md#post-drafting-review-before-handoff)
+before the final local oracle and handoff. Use saved evidence to answer the peer-review
+questions; rerun only checks affected by demonstrated gaps or repairs, within existing
+limits. Keep the answers in staging's validation-summary.md.
+
 After all final task edits, use qc-collect and qc-finalize. The controller checks raw
 results and final input hashes, not a prose success claim. Supply disputes only for
 completed invalid findings, with a reason and concrete staging evidence in the

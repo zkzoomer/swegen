@@ -41,16 +41,23 @@ Read [worker-launch.md](worker-launch.md) and [local-bridge.md](local-bridge.md)
 7. **Review and finalize prose.** The outer writes simple final reasoning.md from
    actual changes/results. Save the prose with outer-save-text. Rerun
    affected reasoning judgments; do not launch all probes after prose-only changes.
-8. **Close and run the final LOCAL oracle.** Exit/save every author segment, confirm
+8. **Post-drafting review.** After QC, final prose and folder cleanup, use
+   [verification.md's peer-review questions](verification.md#post-drafting-review-before-handoff)
+   to check reproduction, realism, verifier fairness and probe conclusions against
+   the finished canonical task. Reuse existing evidence and record brief answers in
+   staging's validation-summary.md. Repair demonstrated defects through the established
+   writing roles and recheck affected conclusions within the existing probe limits.
+9. **Close and run the final LOCAL oracle.** Exit/save every author segment, confirm
    traceSaved=true, then use oracle-start/status. The official local oracle must
    verify reward 1.0 on unchanged inputs. If it fails, repair through the inner and
    repeat affected checks plus the final local oracle. Do not bypass writer locks.
-9. **Deliver.** Finalize QC on the unchanged task with qc-finalize, including
-   evidence-backed disputes when needed. Write validation-summary.md in local staging with actual results,
-   hashes, retry/dispute counts, trace state and limitations. The controller uses
-   local helix task zip, audits the handoff and saves review evidence before deleting
-   the compute worker. On blockers, preserve useful local work and clearly mark the
-   recovery handoff incomplete. Upload/evaluation/submission need job authorization.
+10. **Deliver.** Finalize QC on the unchanged task with qc-finalize, including
+    evidence-backed disputes when needed. Finalize validation-summary.md in local staging
+    with the post-drafting review answers, actual results, hashes, retry/dispute counts,
+    trace state and limitations. The controller uses
+    local helix task zip, audits the handoff and saves review evidence before deleting
+    the compute worker. On blockers, preserve useful local work and clearly mark the
+    recovery handoff incomplete. Upload/evaluation/submission need job authorization.
 
 Task files remain local and authoritative. Local staging/runtime paths come from
 context.json; do not reuse historical author-machine paths. Remote execution paths

@@ -90,6 +90,13 @@ FAILs and errors. Use scripts/stage_qc_reports.py STAGING PRIVATE_REVIEW_DIR whe
 extracting report Markdown. Never copy qc_artifacts/ into the managed task or official
 ZIP. Return findings and disputes in chat. The final oracle covers the clean task.
 
+Before the final local oracle and handoff, perform the author skill's post-drafting
+review of the canonical task: reproduction, realism, whether hidden tests accept
+valid fixes and reject incomplete ones, and whether probe findings hold up. Reuse
+existing evidence and record brief answers with evidence links in staging's
+validation-summary.md. Repair only demonstrated defects, recheck affected conclusions
+within existing limits, and preserve review-required or incomplete status when needed.
+
 Finalize QC on the unchanged task with qc-finalize. Supported disputes require real
 evidence and a structured staging assessment; return the explanation in chat.
 They produce a review handoff, not a clean pass.

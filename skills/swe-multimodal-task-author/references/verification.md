@@ -153,3 +153,65 @@ do not accumulate raw jobs inside the managed task. Missing evidence, expired ke
 permission-denied staging, and timeouts are not clean passes. Read the candidate patch
 and decisive results before accepting the report's conclusion; use
 [review-and-calibration.md](review-and-calibration.md).
+
+## Post-drafting review before handoff
+
+After drafting, QC, final prose and folder cleanup, make one focused author-side
+review of the finished task in its canonical linked folder. Do this before the
+final local oracle, qc-finalize and packaging so any repairs receive final validation.
+Use the operator-supplied peer-review questions below. This prepares for peer review;
+it does not claim that an external reviewer has approved the task.
+
+Start from what the solver receives: the actual prompt, attachments and starter.
+Confirm that they establish one understandable issue and a discoverable success
+condition. Preserve the simple first-prompt rule. Resolve missing or contradictory
+evidence through the appropriate media, environment or verifier repair rather than
+adding API names, solution hints or hidden requirements to the prompt.
+
+
+1. **Does the reproduction establish the issue?** For bug fixes, check that selected
+   media shows real behavior from the pinned starter, that the saved reproduction
+   uses the shipped environment and supported application path, and that comparable
+   working evidence demonstrates the intended change. For other categories, verify
+   authentic source material and the category's baseline/target evidence. Confirm
+   the final build and parsed starter F2P-fail/P2P-pass and reference-success results
+   match the delivered source, tests and configuration. Separate application defects
+   from capture, setup or execution failures.
+2. **Is the task realistic?** Check that a user could encounter the shown issue
+   through normal supported use. Inspect the real public composition and inputs,
+   rather than relying solely on a private helper or capture scaffold. Fixtures may
+   be small, but the defect and required repair must not depend on artificial wiring,
+   arbitrary capture values or author-only knowledge. Keep the requested behavior
+   coherent with the media and relevant existing product behavior.
+3. **Do hidden tests accept valid fixes and reject incomplete ones?** Review the
+   decisive assertions and saved positive/negative replays. Verify that an independent
+   correct fix and reasonable alternative implementation choices are accepted, while
+   realistic incomplete repairs fail for a shown requirement or relevant preserved
+   behavior. Check for bypassed production layers, exact implementation assertions,
+   unfair tolerances, parsing mistakes and accidental baseline runs. A passing gold
+   patch alone does not establish fairness; tests must distinguish observable behavior
+   without requiring its particular implementation or covering unrelated PR changes.
+4. **Do the probe findings hold up?** Match each material finding to its snapshot,
+   actual candidate patch, decisive behavior and verifier result. Reconcile the raw
+   verdict with the evidence, including findings reported by a green summary and
+   negative reports later disputed or repaired. Apply the existing scope rules:
+   gameability repairs address only realistic solver shortcuts on behavior shown by
+   the prompt or media. Explain other findings in the rollout analysis with evidence.
+   Retain infrastructure failures and unresolved questions as such.
+
+Reuse hash-matched captures, controls, replays and reports already inspected. This
+review does not require another full test/probe batch or a new model review. Execute
+only a missing decisive check or one affected by a demonstrated defect, within the
+existing time/spend budget and three substantive runs per probe. Do not invent extra
+attacks or broaden scope to make the review look thorough.
+
+In staging's existing validation-summary.md, record the reviewed task hash/version
+and a short answer to each question with decisive evidence links and any remaining
+issue. Distinguish evidence supporting the answer from gaps it cannot settle. Keep
+review notes outside the task folder and official task ZIP.
+
+If the review exposes a defect, use the recorded inner for technical edits and
+outer-save-text for prose. Revisit only affected review answers and checks, close/save
+any reopened inner, and run the final local oracle on the unchanged repaired task.
+Supported disputes remain review-required; missing evidence or genuine unresolved
+defects require an incomplete handoff. Carry those limits into the final summary.

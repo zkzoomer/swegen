@@ -63,6 +63,11 @@ Do not delete or unclaim tasks or replace assigned PRs under that authority.
 
 Use the author's completion gates and
 [rollout review](../swe-multimodal-task-author/references/review-and-calibration.md).
+Require the author's [post-drafting review](../swe-multimodal-task-author/references/verification.md#post-drafting-review-before-handoff)
+before the final oracle and packaging: brief evidence-backed answers on reproduction,
+realism, verifier fairness and whether probe findings hold up. Keep these in staging's
+validation-summary.md. Reuse existing evidence and steer only demonstrated repairs
+within the established scope and run limits.
 Verify current canonical files, saved trace, final local oracle and original QC
 evidence; an outer's exit or ZIP alone proves none of these. Report each task as
 ready, review required, incomplete or dropped, with evidence and the next action.

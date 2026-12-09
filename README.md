@@ -164,6 +164,13 @@ on the Codex app-server only. The remote terminal receives the UI preference wit
 server sandbox overrides, which Codex rejects with `--remote`.
 Genuine approval prompts remain for the outer to inspect and handle.
 
+Before the final oracle and packaging, perform the author's
+[post-drafting review](skills/swe-multimodal-task-author/references/verification.md#post-drafting-review-before-handoff)
+of the finished canonical task. Answer the peer-review questions about reproduction,
+realism, verifier fairness and probe findings using existing evidence. Save brief
+answers and evidence links in staging's validation-summary.md; repair only concrete
+defects and rerun affected checks within the established probe limits.
+
 Close/save the inner session before the final **local** oracle. The controller requires
 successful exit, explicit full reward in oracle JSON and unchanged task input hashes.
 Trace confirmation checks Helix's matching task journal: a fresh completed capture,
