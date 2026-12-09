@@ -20,6 +20,7 @@ import {provisionProbeLogin, removeProbeLogin} from './probe-auth'
 import {helixLaunchEnvironment} from './helix-launch'
 import {verifyTaskBinding} from './task-binding'
 import {prepareCaptureBrowsers, provisionCaptureBrowsers} from './capture-browsers'
+import {reasoningFileForTask} from './task-text'
 
 dotenv.config({quiet: true})
 const PROJECT = path.resolve(__dirname, '..')
@@ -157,6 +158,19 @@ async function recordLocalJournals(logs: string, task: string, started: number):
   await fs.writeFile(path.join(logs, 'helix-journals.json'), JSON.stringify({journals: matches}, null, 2) + '\n', {mode: 0o600})
 }
 async function packageTask(task: string, output: string, staging: string, incomplete: boolean, reviewRequired = false): Promise<string> {
+  let reasoning: {path: string; sha256: string} | undefined
+  if (!incomplete) {
+    const file = reasoningFileForTask(task)
+    const bytes = await fs.readFile(file)
+    for (const name of ['reasoning.md', 'reasoning.txt', 'reasonings']) {
+      if (await fs.lstat(path.join(task, name)).catch(error => {if (error.code === 'ENOENT') return undefined; throw error}))
+        throw new Error('Platform reasoning must be outside the task: ' + name)
+    }
+    await checked('python3', [path.join(PROJECT, 'scripts/audit_handoff.py'), '--reasoning', file], PROJECT)
+    reasoning = {path: file, sha256: createHash('sha256').update(bytes).digest('hex')}
+    await fs.writeFile(path.join(staging, 'reasoning-handoff.json'), JSON.stringify(reasoning, null, 2) + '\n', {mode: 0o600})
+    console.log('Platform reasoning: ' + file)
+  }
   if (process.env.SWEGEN_SKIP_TASK_ZIP === '1') {
     console.log('ZIP delivery skipped by request. Authoritative task: ' + task)
     return task
@@ -170,7 +184,11 @@ async function packageTask(task: string, output: string, staging: string, incomp
   const script = `import sys,zipfile\np,s,o,n,incomplete=sys.argv[1:]\nwith zipfile.ZipFile(o,'x',zipfile.ZIP_DEFLATED) as z:\n z.write(p,n+('-work-in-progress.zip' if incomplete=='yes' else '.zip'))\n z.write(s,'failure-summary.md' if incomplete=='yes' else 'validation-summary.md')\n`
   await checked('python3', ['-c', script, official, summary, destination, name, incomplete ? 'yes' : 'no'], PROJECT)
   if (!incomplete) {
-    try {await checked('python3', [path.join(PROJECT, 'scripts/audit_handoff.py'), destination], PROJECT)}
+    try {
+      await checked('python3', [path.join(PROJECT, 'scripts/audit_handoff.py'), destination, '--reasoning', reasoning!.path], PROJECT)
+      if (createHash('sha256').update(await fs.readFile(reasoning!.path)).digest('hex') !== reasoning!.sha256)
+        throw new Error('Platform reasoning changed during handoff')
+    }
     catch (error) {await fs.rename(destination, destination.replace(/\.zip$/, '-audit-failed.zip')); throw error}
   }
   const hash = createHash('sha256'); for await (const chunk of createReadStream(destination)) hash.update(chunk)
@@ -278,7 +296,7 @@ async function main(): Promise<void> {
       const context = path.join(logs, 'context.json')
       process.env.SWEGEN_CONTEXT_PATH = context
       await bridge.listen(socket)
-      await fs.writeFile(context, JSON.stringify({socket, taskDir: task, staging, logs, workerId: sandbox.id,
+      await fs.writeFile(context, JSON.stringify({socket, taskDir: task, reasoningFile: reasoningFileForTask(task), staging, logs, workerId: sandbox.id,
         mode: options.polish ? 'polish' : 'author', priorRun: resume?.sourceRun, priorStaging: resume?.priorStaging,
         project: PROJECT, kitDir: runtime.kitDir, captureBrowserImage: browserBundle?.image,
         capturePrepare: '/opt/swegen-agent/prepare_capture.py', remoteStaging: '/home/daytona/author-staging', helper: path.join(PROJECT, 'dist/bridge-client.js')}, null, 2), {mode: 0o600})

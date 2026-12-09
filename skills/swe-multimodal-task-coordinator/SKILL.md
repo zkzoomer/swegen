@@ -69,7 +69,11 @@ realism, verifier fairness and whether probe findings hold up. Keep these in sta
 validation-summary.md. Reuse existing evidence and steer only demonstrated repairs
 within the established scope and run limits.
 Verify current canonical files, saved trace, final local oracle and original QC
-evidence; an outer's exit or ZIP alone proves none of these. Report each task as
+evidence; an outer's exit or ZIP alone proves none of these. Require the matching
+reasonings/<task-folder>/reasoning.md maintained through
+drafting and polishing, containing the platform fields and per-file media provenance.
+Verify its path/hash, that its folder contains only reasoning.md, and that no copy
+is inside the task or ZIP. Report each task as
 ready, review required, incomplete or dropped, with evidence and the next action.
 Return substantive disputes in chat. Preserve original QC reports in private staging.
 Keep batch files, author notes, logs and other generated clutter outside task folders. Upload, hosted

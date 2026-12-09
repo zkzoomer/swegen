@@ -14,6 +14,9 @@ Read [worker-launch.md](worker-launch.md) and [local-bridge.md](local-bridge.md)
    working behavior, fetch outputs and inspect frames locally. Keep reproduction code,
    reference patches and private tooling outside final task/media. See media.md.
 3. **Write staged task text.** The outer MUST write both instruction.md and reasoning.md.
+   Save instruction.md in the task and reasoning.md in the matching sibling
+   reasonings/<task-folder>/ folder with outer-save-text. Keep reasoning current
+   during building and polishing using authoring.md's platform fields.
    Use one short, natural "fix this issue" request with labeled /media references,
    following authoring.md with no first-attempt exceptions. Draft reasoning from
    known facts in staging. Do not stop over contrary human-writing wording.
@@ -39,8 +42,9 @@ Read [worker-launch.md](worker-launch.md) and [local-bridge.md](local-bridge.md)
    analysis with evidence. Prepare justified disputes for the final agent chat; keep proof
    and structured QC bookkeeping in staging, not in task commentary files.
 7. **Review and finalize prose.** The outer writes simple final reasoning.md from
-   actual changes/results. Save the prose with outer-save-text. Rerun
-   affected reasoning judgments; do not launch all probes after prose-only changes.
+   actual changes/results, saved with outer-save-text to the external reasonings
+   tree. Review its platform fields against the task. Reasoning-only edits leave
+   task inputs unchanged and do not require new solver probes or an oracle.
 8. **Post-drafting review.** After QC, final prose and folder cleanup, use
    [verification.md's peer-review questions](verification.md#post-drafting-review-before-handoff)
    to check reproduction, realism, verifier fairness and probe conclusions against
@@ -54,7 +58,7 @@ Read [worker-launch.md](worker-launch.md) and [local-bridge.md](local-bridge.md)
 10. **Deliver.** Finalize QC on the unchanged task with qc-finalize, including
     evidence-backed disputes when needed. Finalize validation-summary.md in local staging
     with the post-drafting review answers, actual results, hashes, retry/dispute counts,
-    trace state and limitations. The controller uses
+    trace state, external reasoning path/hash and limitations. The controller uses
     local helix task zip, audits the handoff and saves review evidence before deleting
     the compute worker. On blockers, preserve useful local work and clearly mark the
     recovery handoff incomplete. Upload/evaluation/submission need job authorization.

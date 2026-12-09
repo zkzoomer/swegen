@@ -104,10 +104,12 @@ returns the ZIP plus a brief validation summary. The controller creates the loca
 execution evidence downloads separately before worker cleanup. Report unsaved provenance or exhausted/unresolved checks honestly and label
 an incomplete handoff. A ZIP alone does not prove traces were saved or checks passed.
 
-Final `reasoning.md` is written by the outer after its review and saved with
-outer-save-text; prose saving alone needs no resumed author session. Its affected
-judge must be current. A requested `reasoning.txt` is a companion outside the task,
-not the required filename.
+The outer keeps `reasonings/<task-folder>/reasoning.md` current during building and
+polishing, then saves the reviewed final platform fields with outer-save-text.
+Return its path/hash for direct entry into the platform. This file stays outside
+the task and official ZIP. External reasoning-only saves need no resumed author
+session or new task oracle; any migration removing task-root reasoning changes task
+inputs and needs the final oracle. Use authoring.md for the exact field mapping.
 
 ## Optional upload and platform gates
 

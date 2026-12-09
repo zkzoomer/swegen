@@ -2,6 +2,10 @@
 const fs=require('node:fs/promises'),http=require('node:http'),path=require('node:path')
 ;(async()=>{
  const c=JSON.parse(await fs.readFile(process.env.SWEGEN_CONTEXT_PATH,'utf8'))
+ const {saveTaskText}=require(path.join(c.project,'dist/task-text.js'))
+ const reasoning=path.join(c.staging,'reasoning.md')
+ await fs.writeFile(reasoning,'# What this task requires\nThe requested behavior.\n# Why it is nontrivial\nState ownership requires reasoning.\n# Why the media is necessary\nThe recording supplies the missing layout.\n# The correct change\nPreserve the visible state.\n# How the change is tested\nExercise the visible transition and retained state.\n# Source\n## Upstream pull request\n\n## How the media was made\nThe product user recorded the application locally in Chromium.\n')
+ await saveTaskText(c,reasoning)
  async function action(action,args={}){return new Promise((resolve,reject)=>{
   const req=http.request({socketPath:c.socket,path:'/action',method:'POST'},res=>{let data='';res.on('data',x=>data+=x);res.on('end',()=>{const p=JSON.parse(data);p.ok?resolve(p.result):reject(new Error(p.error))})});req.on('error',reject);req.end(JSON.stringify({action,...args}))
  })}
@@ -33,7 +37,9 @@ const fs=require('node:fs/promises'),http=require('node:http'),path=require('nod
  }
  await fs.writeFile(review,JSON.stringify({disputes}));await action('qc-finalize',{file:review})
  await action('oracle-start');await until(async()=>{const s=await action('oracle-status');if(!s.running&&!s.passed)throw Error(s.error);return s.passed})
- await action('oracle-start'); // An unchanged passing oracle must be reused.
+ await fs.appendFile(reasoning,'The final source and media were checked.\n')
+ await saveTaskText(c,reasoning)
+ await action('oracle-start'); // External reasoning edits leave the passing task oracle reusable.
  if(process.env.FIXTURE_MUTATE==='yes')await fs.appendFile(path.join(c.taskDir,'task.toml'),'\nchanged-after-oracle=true\n')
  await fs.writeFile(path.join(c.staging,'validation-summary.md'),'# Fixture validation\nTransport test only, no live models or hosted task.\n')
  for(const dispute of disputes)console.log(`${dispute.check_id}: ${dispute.reason}. Evidence retained in author staging; awaiting review.`)

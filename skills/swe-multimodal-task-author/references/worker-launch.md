@@ -59,7 +59,8 @@ laptop is needed. Keep the laptop awake and connected throughout execution.
   child-only settings follow the [Codex configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference). PTY tests establish
   transport behavior, not live task access or upload acceptance.
 - The local task is authoritative. The inner makes technical task edits; the outer
-  writes and saves instruction.md and reasoning.md with outer-save-text. Do not make final edits remotely
+  writes and saves instruction.md in the task and reasoning.md in the sibling
+  reasonings tree with outer-save-text. Do not make final task edits remotely
   and import a ZIP merely to manufacture a recording.
 - Reuse worker filesystem, jobs and Docker cache. Sync sends a full initial snapshot
   and then deltas, verifies hashes and reuses unchanged inputs. Clone execution copies

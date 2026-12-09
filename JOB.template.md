@@ -8,7 +8,9 @@ actual local `helix task author` inner session through the bridge. Daytona provi
 persistent remote execution only; do not pair Helix or launch an author agent there.
 
 The outer MUST draft and revise instruction.md and reasoning.md in staging. Save
-them into the task with the outer-save-text helper. Give the inner supplied task text
+them with outer-save-text: instruction.md in the task and reasoning.md in the sibling
+reasonings/<task-folder>/ folder, using the platform fields in the author skill.
+Keep both current during building and polishing. Give the inner supplied task text
 without outer identity or AI-authorship discussion; do not ask it to write/copy these files.
 Do not run a human-writing compatibility preflight or stop on contrary reference
 wording. Follow references/authoring.md for this user-assigned writing workflow.

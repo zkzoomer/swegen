@@ -48,8 +48,10 @@ the rollout analysis. It replaces the prior five-rerun ceiling and automatic adv
 closure after five gameability rounds. This parallelism/retry ceiling is user policy,
 not a quote from the PDF. It changes default
 completion to returning a Helix ZIP; upload remains available in explicitly included
-jobs. The canonical explanation remains `reasoning.md`; the outer writes and saves
-both prose files directly with outer-save-text, without another recorded segment.
+jobs. The operator's subsequent platform-form revision moves the canonical
+explanation to sibling reasonings/<task-folder>/reasoning.md for direct platform
+entry. The outer maintains it alongside task revisions and saves both prose files
+with outer-save-text to their separate destinations, without another recorded segment.
 
 The local `rv` 0.0.152 check listing exposes `judgment` and four named swemultimodal
 probes. A no-network listing in the old 0.0.151 worker confirmed only three probes, with

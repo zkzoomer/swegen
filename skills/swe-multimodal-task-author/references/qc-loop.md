@@ -84,8 +84,9 @@ managed file still requires investigation; these exceptions do not waive such ed
 | Leakage | `rv check --check 'swemultimodal/probe-leakage' --executor docker` |
 | Media ablation | `rv check --check 'swemultimodal/probe-media-ablation' --executor docker` |
 
-Freeze/hash relevant task files, including prompt, media, environment, gold, tests,
-config, and reasoning. Keep baseline inventory and tool versions outside the task.
+Freeze/hash relevant task files, including prompt, media, environment, gold, tests
+and config. Track external platform reasoning separately by path/hash; it is not a
+task input or part of these execution copies. Keep baseline inventory and tool versions outside the task.
 Create five ordinary/CoW scratch copies, each with its own task path and artifact
 output, outside the configured Helix root. Do not hardlink writable files. Never run
 five writers against the managed folder: `rv` stages and merges reports into the
@@ -202,8 +203,11 @@ change can invalidate media ablation; image/history changes can invalidate leaka
 Review those dependencies. Replay saved alternative/attack patches first; rerun a
 model only when the change materially invalidates its conclusion. A passing
 alternative that still passes replay does not need another model to reinvent it. Do not call old reports current just
-because their lane was previously green. Final reasoning changes need the reasoning
-judge and any other materially affected judgments, not automatically all probes.
+because their lane was previously green. External reasoning-only changes need a
+review of the platform fields, without rerunning solver probes or a task oracle.
+Use a supported current reasoning judge when available. Preserve older checkers'
+task-root reasoning expectations as input-location incompatibilities with evidence;
+do not copy reasoning back into the task or claim they assessed the external text.
 
 Persist one counter per probe/check in outer staging, with snapshot hashes, commands,
 start/end, result, classification, edit summary, evidence path, and next action.

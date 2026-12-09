@@ -27,7 +27,14 @@ through the supported Helix flow before authoring.
 
 The linked local task is authoritative. Technical task edits belong to the recorded inner
 session. The outer writes and saves instruction.md and reasoning.md with the
-outer-save-text helper; these two prose files are the explicit user-assigned exception. Keep outer drafts, captures, controls, generated jobs and evidence in author
+outer-save-text helper: instruction.md in the task and reasoning.md in
+`/home/zoomer/Desktop/micro1/swemultimodal/swe_multimodal/reasonings/<task-folder>/reasoning.md`.
+Mirror the structure under tasks/. Each reasoning folder contains only reasoning.md,
+kept current through building and polishing for direct platform entry. Follow the
+author skill's platform field mapping and existing writing style. Reasoning stays
+outside the task, solver image and ZIP. The helper preserves legacy task-root
+reasoning privately before removing it. These prose operations are the explicit
+user-assigned exception. Keep outer drafts, captures, controls, generated jobs and evidence in author
 staging. Do not directly edit other final task files, Helix sync state or managed guidance.
 Keep the downloaded task identity and managed harness/skills. The outer MUST write
 instruction.md and reasoning.md in staging and revise them from verified facts.
@@ -84,6 +91,8 @@ Finish all inner sessions cleanly and verify traceSaved=true. The final unchange
 task must pass the LOCAL `helix task oracle`, via oracle-start/oracle-status, after
 the writer lock is released. Earlier remote reference results do not replace it.
 Any final file edits invalidate that oracle and require a new final local run.
+An external reasoning-only edit leaves task inputs unchanged; review its content
+without rerunning the oracle or solver probes solely for that edit.
 
 Preserve original rv Markdown reports and raw JSON in private staging, including
 FAILs and errors. Use scripts/stage_qc_reports.py STAGING PRIVATE_REVIEW_DIR when

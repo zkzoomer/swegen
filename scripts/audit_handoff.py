@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -14,19 +15,43 @@ from pathlib import Path, PurePosixPath
 from zipfile import BadZipFile, ZipFile
 
 REQUIRED_TASK_PATHS = (
-    'task.toml', 'instruction.md', 'reasoning.md', 'environment/Dockerfile',
+    'task.toml', 'instruction.md', 'environment/Dockerfile',
     'solution/solve.sh', 'solution/gold_patch.diff', 'tests/test.sh',
     'tests/config.json', 'tests/test_patch.diff', 'tests/log_parsers.py',
 )
 REASONING_HEADINGS = (
-    'what this task requires', 'why it is non-trivial', 'why the media is necessary',
-    'the change', 'tests',
+    'what this task requires', 'why it is nontrivial', 'why the media is necessary',
+    'the correct change', 'how the change is tested', 'how the media was made',
 )
 RESIDUE = {'__pycache__', 'node_modules', '.venv'}
 MIB = 1024 * 1024
 
 class AuditError(RuntimeError):
     pass
+
+
+def validate_reasoning(file: Path) -> dict[str, object]:
+    if file.name != 'reasoning.md' or file.is_symlink() or not file.is_file():
+        raise AuditError('External reasoning.md is missing or is not a regular file')
+    if set(p.name for p in file.parent.iterdir()) != {'reasoning.md'}:
+        raise AuditError('Each reasoning folder must contain only reasoning.md')
+    raw = file.read_bytes()
+    text = raw.decode('utf-8')
+    matches = list(re.finditer(r'^#{1,6}\s+(.+?)\s*#*$', text, re.M))
+    sections = {}
+    for i, match in enumerate(matches):
+        heading = match[1].strip().casefold().replace('-', '')
+        if heading in sections:
+            raise AuditError('reasoning.md contains a duplicate field: ' + heading)
+        sections[heading] = text[match.end():matches[i + 1].start() if i + 1 < len(matches) else len(text)].strip()
+    if not all(sections.get(h) for h in REASONING_HEADINGS) or not {'source', 'upstream pull request'} <= sections.keys():
+        raise AuditError('reasoning.md must contain the platform fields, with all six required fields filled')
+    url = sections['upstream pull request']
+    if url and not re.fullmatch(r'https://[^\s/]+/\S+', url):
+        raise AuditError('Upstream pull request must be an HTTPS URL or empty when absent')
+    if re.search(r'\[REMOVE ME|\[TODO|\[State the task|\[What the media shows', text, re.I):
+        raise AuditError('reasoning.md contains an unfilled template')
+    return {'path': str(file.resolve()), 'sha256': hashlib.sha256(raw).hexdigest(), 'bytes': len(raw)}
 
 
 def safe_members(bundle: ZipFile, label: str) -> list[str]:
@@ -101,14 +126,6 @@ def validate_task(root: Path, warnings: list[str]) -> dict[str, object]:
         raise AuditError('environment/repo is missing or empty')
 
     instruction = (root / 'instruction.md').read_text()
-    reasoning = (root / 'reasoning.md').read_text()
-    headings = [h.strip().casefold() for h in re.findall(r'^#{1,6}\s+(.+?)\s*#*$', reasoning, re.M)]
-    # Accept the same section name without editorial hyphenation.
-    normalized_headings = {h.replace('-', '') for h in headings}
-    if not all(h.replace('-', '') in normalized_headings for h in REASONING_HEADINGS):
-        raise AuditError('reasoning.md must contain the five required sections')
-    if re.search(r'\[REMOVE ME|\[TODO|\[State the task|\[What the media shows', reasoning, re.I):
-        raise AuditError('reasoning.md contains an unfilled template')
 
     media_root = root / 'environment/media'
     media = sorted(p for p in media_root.rglob('*') if p.is_file()) if media_root.is_dir() else []
@@ -138,7 +155,7 @@ def validate_task(root: Path, warnings: list[str]) -> dict[str, object]:
     residue = []
     for p in root.rglob('*'):
         rel = p.relative_to(root)
-        if any(part in RESIDUE for part in rel.parts) or p.suffix in {'.pyc', '.pyo'} or rel.parts[0] in {'jobs','media-jobs','media-tasks','qc_artifacts'}:
+        if any(part in RESIDUE for part in rel.parts) or p.suffix in {'.pyc', '.pyo'} or rel.parts[0] in {'jobs','media-jobs','media-tasks','qc_artifacts','reasoning.md','reasoning.txt','reasonings'}:
             residue.append(str(rel))
         if rel.parts[0] in {'.env','.aws','.codex','.rv','.micro1-helix','media-capture-kit'}:
             residue.append(str(rel))
@@ -222,11 +239,16 @@ def audit(archive_path: Path) -> dict[str, object]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('archive', type=Path)
+    parser.add_argument('archive', type=Path, nargs='?')
+    parser.add_argument('--reasoning', type=Path, help='Validate the external platform-input reasoning file separately')
     args = parser.parse_args()
+    if args.archive is None and args.reasoning is None:
+        parser.error('Supply an archive, --reasoning, or both')
     try:
-        result = audit(args.archive)
-    except AuditError as error:
+        result = audit(args.archive) if args.archive else {'status': 'ok', 'format': 'platform-reasoning'}
+        if args.reasoning:
+            result['reasoning'] = validate_reasoning(args.reasoning)
+    except (AuditError, OSError, ValueError) as error:
         print(json.dumps({'status':'error','error':str(error)}))
         return 1
     print(json.dumps(result))

@@ -139,7 +139,12 @@ The outer controls the real inner session through a private Unix socket and PTY.
 The bridge renders its screen, sends multiline messages and waits for Helix's saved
 session confirmation. This is not a separate SDK thread posing as Helix authoring.
 The local linked task remains authoritative; the inner makes technical task edits.
-The outer writes and saves instruction.md and reasoning.md. It handles operational
+The outer writes both prose files and saves them with outer-save-text: instruction.md
+in the task and reasoning.md in the sibling reasonings/<task-folder>/ folder. This
+mirrors tasks/ and contains only reasoning.md per task, maintained through building
+and polishing for direct entry into the platform fields. The runtime context exposes
+reasoningFile. Reasoning stays outside task folders, solver inputs and task ZIPs.
+The helper preserves a legacy task-root copy privately before removing it. It handles operational
 recovery and scope review through the skill; a third supervising chat is not required.
 Use qc-run/worker-wait/qc-collect for automatic isolation, bounded retries and receipts.
 Close/save the inner during long remote QC to release the shared Helix queue;
@@ -184,7 +189,10 @@ Disputes use reasons and evidence in private staging; return disputes and other 
 commentary in final agent chat, never as files in the submission folder or task ZIP.
 The controller then runs local `helix task zip`, audits the task and creates a handoff ZIP
 containing the official task ZIP plus validation-summary.md. The task ZIP must contain
-no `qc_artifacts/` or author commentary. Original QC reports and retry ledgers stay
+no reasoning.md, `qc_artifacts/` or author commentary. The controller validates the
+external reasoning fields separately and records its path/hash in staging's
+reasoning-handoff.json, also when ZIP delivery is skipped. Reasoning-only edits do
+not invalidate a task oracle. Original QC reports and retry ledgers stay
 in private staging. Use `scripts/stage_qc_reports.py STAGING PRIVATE_REVIEW_DIR` to
 extract original Markdown there. The archive audit rejects submitted QC artifacts. Upload/hosted evaluation/
 submission are separate actions and need inclusion in the assignment.

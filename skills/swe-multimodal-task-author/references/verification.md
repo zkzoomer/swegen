@@ -15,7 +15,9 @@ the solver cannot retrieve the upstream fix.
 The inner session maintains `task.toml`, `environment/{Dockerfile,repo,media,skills}`,
 `solution/{solve.sh,gold_patch.diff}` and
 `tests/{test.sh,config.json,test_patch.diff,log_parsers.py,helpers}`. The outer writes
-and saves `instruction.md` and `reasoning.md`. Follow the active template. Basic Harbor format recognition is only the
+and saves `instruction.md` in the task and `reasoning.md` in the sibling reasonings
+tree for direct platform entry. Follow the active template without restoring the
+obsolete task-root reasoning file. Basic Harbor format recognition is only the
 first gate; every relevant file needs correct content.
 
 Pin appropriate runtimes, package managers, dependencies, browser binaries, fonts,
@@ -167,7 +169,10 @@ Confirm that they establish one understandable issue and a discoverable success
 condition. Preserve the simple first-prompt rule. Resolve missing or contradictory
 evidence through the appropriate media, environment or verifier repair rather than
 adding API names, solution hints or hidden requirements to the prompt.
-
+Review the matching external reasoning.md against the platform fields in
+[authoring.md](authoring.md#reasoning), including the optional PR URL and required
+provenance for every media file. Confirm it agrees with the final task and remains
+outside the task folder and ZIP. Record its path/hash with the reviewed task version.
 
 1. **Does the reproduction establish the issue?** For bug fixes, check that selected
    media shows real behavior from the pinned starter, that the saved reproduction
@@ -211,7 +216,9 @@ issue. Distinguish evidence supporting the answer from gaps it cannot settle. Ke
 review notes outside the task folder and official task ZIP.
 
 If the review exposes a defect, use the recorded inner for technical edits and
-outer-save-text for prose. Revisit only affected review answers and checks, close/save
-any reopened inner, and run the final local oracle on the unchanged repaired task.
+outer-save-text for prose at its assigned destinations. Revisit only affected review
+answers and checks, close/save any reopened inner, and run the final local oracle
+after task-file repairs. An external reasoning-only edit needs content review and
+an updated reasoning hash, without another solver probe or task oracle.
 Supported disputes remain review-required; missing evidence or genuine unresolved
 defects require an incomplete handoff. Carry those limits into the final summary.

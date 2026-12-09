@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import re
 import subprocess
 import tempfile
 import unittest
@@ -22,7 +23,6 @@ class AuditTests(unittest.TestCase):
         files.update({
             'task.toml':'[metadata]\nenvironment_id="swemultimodal"\ninstance_id="demo"\ncategory="bug_fix"\n',
             'instruction.md':'Fix the issue.\n![recording](/media/broken.mp4)\n![recording](/media/working.mp4)\n',
-            'reasoning.md':'\n'.join('# '+h+'\nA concrete explanation.\n' for h in auditor.REASONING_HEADINGS),
             'environment/media/broken.mp4':'recording fixture',
             'environment/media/working.mp4':'reference fixture',
             'environment/repo/source.py':'source fixture\n',
@@ -35,6 +35,10 @@ class AuditTests(unittest.TestCase):
             p=self.task/name
             p.parent.mkdir(parents=True,exist_ok=True)
             p.write_text(text)
+        self.reasoning=self.stage/'reasonings/task/reasoning.md'
+        self.reasoning.parent.mkdir(parents=True)
+        self.reasoning.write_text('\n'.join('# '+h+'\nA concrete explanation.\n' for h in auditor.REASONING_HEADINGS[:5])+
+                                  '\n# Source\n\n## Upstream pull request\n\n## How the media was made\nRecorded broken.mp4 and working.mp4 locally in Chromium by the product user.\n')
 
     def bundle(self,prefix=''):
         archive=self.stage/'renamed-export.zip'
@@ -73,8 +77,9 @@ class AuditTests(unittest.TestCase):
             auditor.audit(self.handoff())
 
     def test_audits_bare_task_not_only_special_handoff_names(self):
-        (self.task/'reasoning.md').unlink()
-        with self.assertRaisesRegex(auditor.AuditError,'reasoning.md'):
+        self.assertEqual(auditor.audit(self.bundle())['status'],'ok')
+        (self.task/'reasoning.md').write_text(self.reasoning.read_text())
+        with self.assertRaisesRegex(auditor.AuditError,'residue'):
             auditor.audit(self.bundle())
 
     def test_missing_empty_and_wrongly_referenced_media_fail(self):
@@ -89,18 +94,42 @@ class AuditTests(unittest.TestCase):
             auditor.audit(self.bundle())
 
     def test_reasoning_section_accepts_natural_nontrivial_spelling(self):
-        reasoning = self.task / 'reasoning.md'
-        reasoning.write_text(reasoning.read_text().replace('non-trivial', 'nontrivial'))
-        auditor.validate_task(self.task, [])
+        original = self.reasoning.read_text()
+        for spelling in ['nontrivial','non-trivial']:
+            self.reasoning.write_text(original.replace('nontrivial',spelling))
+            self.assertEqual(auditor.validate_reasoning(self.reasoning)['bytes'],self.reasoning.stat().st_size)
 
     def test_incomplete_reasoning_and_wrong_realm_fail(self):
-        (self.task/'reasoning.md').write_text('[TODO -- fill up]')
-        with self.assertRaisesRegex(auditor.AuditError,'five required'):
-            auditor.audit(self.bundle())
-        (self.task/'reasoning.md').write_text('\n'.join('# '+h+'\nEvidence.' for h in auditor.REASONING_HEADINGS))
+        self.reasoning.write_text('[TODO -- fill up]')
+        with self.assertRaisesRegex(auditor.AuditError,'platform fields'):
+            auditor.validate_reasoning(self.reasoning)
         (self.task/'task.toml').write_text('[metadata]\nenvironment_id="another-realm"\n')
         with self.assertRaisesRegex(auditor.AuditError,'swemultimodal'):
             auditor.audit(self.bundle())
+
+    def test_external_reasoning_requires_all_platform_fields_but_pr_url_is_optional(self):
+        original=self.reasoning.read_text()
+        self.assertEqual(len(auditor.validate_reasoning(self.reasoning)['sha256']),64)
+        self.reasoning.write_text(original.replace('## Upstream pull request\n','## Upstream pull request\nhttps://github.com/example/project/pull/42\n'))
+        auditor.validate_reasoning(self.reasoning)
+        for heading in auditor.REASONING_HEADINGS:
+            with self.subTest(heading=heading):
+                self.reasoning.write_text(re.sub(r'^#{1,6}\s+'+re.escape(heading)+r'\s*$',
+                                               '# Missing field',original,flags=re.M|re.I))
+                with self.assertRaisesRegex(auditor.AuditError,'platform fields'):
+                    auditor.validate_reasoning(self.reasoning)
+        self.reasoning.write_text(original.replace('## Upstream pull request\n','## Upstream pull request\nhttps://\n'))
+        with self.assertRaisesRegex(auditor.AuditError,'HTTPS URL'):
+            auditor.validate_reasoning(self.reasoning)
+
+    def test_external_reasoning_folder_has_no_other_files_and_cli_audits_both_deliverables(self):
+        result=subprocess.run(['python3',str(ROOT/'scripts/audit_handoff.py'),str(self.bundle()),'--reasoning',str(self.reasoning)],capture_output=True,text=True,check=True)
+        parsed=json.loads(result.stdout)
+        self.assertEqual(parsed['status'],'ok')
+        self.assertEqual(parsed['reasoning']['path'],str(self.reasoning))
+        (self.reasoning.parent/'notes.md').write_text('Private notes do not belong here')
+        with self.assertRaisesRegex(auditor.AuditError,'only reasoning.md'):
+            auditor.validate_reasoning(self.reasoning)
 
     def test_lower_p2p_target_is_warning_not_old_realm_justification_requirement(self):
         p=self.task/'tests/config.json'
@@ -112,11 +141,11 @@ class AuditTests(unittest.TestCase):
         self.assertTrue(any('100-case' in w for w in result['warnings']))
 
     def test_recovery_is_incomplete_not_passed(self):
-        (self.task/'reasoning.md').unlink()
+        (self.task/'instruction.md').unlink()
         self.assertEqual(auditor.audit(self.handoff(recovery=True))['status'],'incomplete')
 
     def test_timestamped_controller_recovery_stays_incomplete(self):
-        (self.task/'reasoning.md').unlink()
+        (self.task/'instruction.md').unlink()
         archive=self.handoff(recovery=True)
         timestamped=archive.with_name('demo-recovery-handoff-1795454764323.zip')
         archive.rename(timestamped)

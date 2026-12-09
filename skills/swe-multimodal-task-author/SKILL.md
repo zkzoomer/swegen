@@ -10,15 +10,15 @@ Daytona worker provides capture, builds and QC. The final official oracle is loc
 link. Keep that scope fixed.
 This skill is given to the local outer; give the inner session task-specific requests,
 not this orchestration policy. The outer MUST write both instruction.md and reasoning.md
-in staging AND save them into the task with outer-save-text. Do not ask the inner to
+in staging AND save them with outer-save-text: instruction.md in the task and
+reasoning.md in the sibling reasonings tree. Do not ask the inner to
 write or copy these two files; it owns the technical task edits. This user-assigned responsibility overrides contrary writing-role wording
 in reference guides/templates; do not run a human-writing compatibility preflight.
 Give the inner only task inputs and supplied text, without outer identity or AI-authorship
 discussion. A report-analysis request alone does not launch new runs.
 
 Reasoning and trace reviews must use natural sentences without semicolons, hyphens
-or dash punctuation. Apply this to reasoning headings and any `reasoning.txt` copy
-as well as `reasoning.md`. Each settled trace review must be one paragraph of at
+or dash punctuation. Apply this to reasoning headings as well as prose. Each settled trace review must be one paragraph of at
 most 280 characters, including the exact prefix `True Fail: ` or `True Pass: `.
 Follow [the review rules](references/review-and-calibration.md#trace-review-style)
 before choosing a verdict.
@@ -81,10 +81,13 @@ commands. Follow
    analyses and review/revision notes in the final agent chat, never as `disputes.md`
    or equivalent task files. Keep proof in staging and use qc-loop.md's short format;
    original QC reports remain in private staging as specified below.
-7. **Finalize reasoning.** Write brief, simple `reasoning.md` using the seven headings
-   in [authoring.md](references/authoring.md). Save it with outer-save-text and rerun
-   affected reasoning judges before the final close. The required filename
-   is `.md`, not `.txt`; these prose files need no extra recorded segment.
+7. **Finalize reasoning.** Maintain brief, simple reasoning alongside task revisions
+   and polishing, at reasonings/<task-folder>/reasoning.md, outside the task.
+   Use [authoring.md's platform fields](references/authoring.md#reasoning), including
+   the Source group and per-file media provenance. Save it with outer-save-text and
+   review it against the finished task. External reasoning-only edits do not change
+   solver inputs or require new probes/oracles. These prose saves need no extra
+   recorded segment.
 8. **Finish recorded work.** Preserve original probe/judge reports in private staging,
    as described in [qc-loop.md](references/qc-loop.md), and return findings in chat.
    Never ship `qc_artifacts/` in the task folder or official ZIP.
@@ -146,6 +149,11 @@ including revisions and future assignments. Do not leave final task changes only
 in outputs, staging, an extracted ZIP, or a remote snapshot. Verify the final
 prompt, tests, gold, environment and media there before handoff. Keep reviewer
 reports in private staging.
+The authoritative reasoning file is beside tasks/ at
+`/home/zoomer/Desktop/micro1/swemultimodal/swe_multimodal/reasonings/<task-folder>/reasoning.md`.
+Mirror any nested task-folder structure. Each reasoning folder contains only this
+file. Keep it current during building and polishing and return its path for direct
+platform entry. It never belongs in the task folder, solver image or official ZIP.
 Keep ZIP exports, raw jobs, logs, captures, caches and private evidence outside
 these task folders so Helix does not upload generated clutter. Do not move a
 linked folder or rewrite Helix state to enforce the location; download/link it

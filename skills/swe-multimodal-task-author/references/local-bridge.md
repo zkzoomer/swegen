@@ -1,8 +1,12 @@
 # Runtime bridge commands
 
 Read the context JSON path supplied in JOB.md / SWEGEN_CONTEXT_PATH. Fields include
-helper, taskDir, staging, logs, workerId, kitDir and remoteStaging. Use the absolute
+helper, taskDir, reasoningFile, staging, logs, workerId, kitDir and remoteStaging. Use the absolute
 helper path in that file. SWEGEN_CONTEXT_PATH is inherited by both local agents.
+outer-save-text saves staged instruction.md inside taskDir and staged reasoning.md
+at reasoningFile in the sibling reasonings tree. Only that file belongs in each
+reasoning folder. The returned taskChanged flag distinguishes task edits (including
+legacy task-root reasoning removal) from external reasoning-only saves.
 When polishing, include the CURRENT absolute context filename and staging path in
 the first inner request. A resumed conversation can remember an old run or inherit
 its old bridge context; use the supplied current file and explicit `--context`
