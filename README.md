@@ -149,10 +149,12 @@ Snapshots are content-addressed. The first transfer sends task inputs; later tra
 send changed files/deletions. Unchanged copies are verified and reused. Jobs run in
 one persistent worker, retaining Docker layers/dependencies. Use separate run copies
 for mutating checks; no edits during a parallel QC batch. Only affected checks rerun,
-with one initial run plus at most five reruns per probe across the whole task.
-After five completed gameability rounds including the initial run, close that lane.
-Preserve any remaining negative verdict as advisory and continue to handoff when
-the other gates are satisfied.
+with at most three substantive runs per probe across the whole task and its revisions:
+one initial run plus two retries, excluding infrastructure failures. Preserve every
+raw attempt and classify infrastructure failures separately. For gameability, fix
+only shortcuts a real solver could take on behavior shown by the prompt or media.
+Otherwise explain why in the rollout analysis with evidence. Stop when settled;
+the cap does not automatically waive negative findings.
 
 The inner launch uses a private Codex wrapper with `tui.resume_cwd="session"` to
 avoid conflicts between a personal `current` preference and Helix's remote TUI.

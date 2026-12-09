@@ -32,8 +32,11 @@ Read [worker-launch.md](worker-launch.md) and [local-bridge.md](local-bridge.md)
    copies. Run judgment plus gameability, altsolve, leakage and media ablation in
    parallel using qc-run/worker-wait/qc-collect as qc-loop.md defines. No final edits during a batch. Inspect evidence
    before requesting general repairs; review diffs and replay controls. Rerun only
-   affected checks. The initial-plus-five rerun ceiling is shared across the job,
-   errors included. Prepare justified disputes for the final agent chat; keep proof
+   affected checks. Each probe has at most three substantive runs across the job,
+   initial plus two retries, excluding infrastructure failures. Preserve raw attempts
+   across revisions. For gameability, repair only realistic solver shortcuts on
+   behavior shown by the prompt or media; explain other findings in the rollout
+   analysis with evidence. Prepare justified disputes for the final agent chat; keep proof
    and structured QC bookkeeping in staging, not in task commentary files.
 7. **Review and finalize prose.** The outer writes simple final reasoning.md from
    actual changes/results. Save the prose with outer-save-text. Rerun

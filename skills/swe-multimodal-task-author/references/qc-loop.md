@@ -3,7 +3,7 @@
 Use after clean starter/reference controls and remote reference reward 1.0 are
 verified. The final official LOCAL oracle runs after QC and all final edits.
 This procedure is the user's automation policy. The master PDF defines the four
-manual probes; it does not prescribe this parallelism or the five-rerun limit.
+manual probes; it does not prescribe this parallelism or the three-run limit.
 
 ## Inspect the installed commands
 
@@ -207,30 +207,44 @@ judge and any other materially affected judgments, not automatically all probes.
 
 Persist one counter per probe/check in outer staging, with snapshot hashes, commands,
 start/end, result, classification, edit summary, evidence path, and next action.
-Each of the four probes gets **one initial run plus at most five reruns** (six total).
-For bounded automation use the same ceiling per individual judge. Count every rerun,
-including infrastructure errors and changed snapshots; do not reset on rewording,
-new sessions, different models, or renamed copies. The overall run/time/spend budget
-can stop work sooner. No successful check needs five attempts.
+Each of the four probes gets **at most three substantive runs total: one initial
+run plus two retries, excluding infrastructure failures**. This ceiling spans the
+whole task, including changed snapshots, wording, sessions, models and resumed jobs.
+Do not reset it after a task revision. Stop earlier when the evidence is sufficient.
+The existing limit for individual judges remains six total attempts, errors included.
 
-### Gameability closure after five rounds
+Keep every raw attempt in the ledger. Record infrastructure failures separately,
+with the actual error and recovery evidence; they do not consume the probe's three
+runs and never count as passes. A completed negative finding still consumes a run,
+even when disputed. An unresolved execution is reserved against the limit until
+classified. The controller derives probe usage from retained results while preserving
+raw attempt counts, including prior runs. Do not clear counters to obtain retries.
+Infrastructure recovery remains bounded by the job's time/spend budget and
+[recovery guidance](recovery.md); exclusion from the probe cap is not unlimited recovery.
 
-Close gameability after five completed verdicts across the task, including the
-initial run. Execution errors still consume the retry budget. Count only verdicts
-from completed runs toward the five rounds. Reuse verified evidence from earlier
-snapshots and keep the latest original report tied to the snapshot it inspected.
+### Gameability scope and stopping
 
-At that point gameability is considered sufficiently polished for local handoff.
-A remaining negative verdict is advisory. Preserve the raw FAIL and document
-the finding, any repair and replay evidence, and the five completed rounds in
-staging and in the handoff summary. Continue to final handoff when the other gates
-are satisfied. A fresh gameability PASS or reviewer decision is unnecessary.
+Apply the platform guidance supplied by the operator to the initial findings:
 
-Before five completed rounds, use the normal finding rules. At the retry limit,
-stop the lane and preserve its raw result. A genuine or unresolved finding still
-requires an incomplete handoff when it belongs to another check or gameability has
-fewer than five completed verdicts. Evidence-backed invalid findings can be disputed
-and delivered for review.
+> Gameability: fix only shortcuts a real solver could take on behaviour the prompt or media shows. Otherwise explain why in your rollout analysis.
+
+Inspect the candidate patch and decisive behavior before requesting a repair. Fix a
+shortcut only when a real solver could take it and it exploits a gap in checking
+behavior established by the prompt or media. Use the smallest general repair and
+replay saved controls. Do not add hidden requirements, unrelated PR coverage or
+tests for each speculative attack.
+
+For other findings, explain in the rollout analysis what the probe claims, what the
+candidate actually does, and why the shortcut is unrealistic or outside the shown
+behavior. Keep the report and supporting evidence in private staging and return
+the explanation in chat. Use the normal evidence-backed dispute path when the raw
+verdict is negative; do not rewrite it as a pass.
+
+Gameability has the same three-run cap as the other probes. Rerun only for an
+affected conclusion after a justified repair; do not seek additional attacks after
+the lane is settled. Reaching the cap does not automatically make a negative
+finding advisory. An unresolved genuine defect requires an incomplete handoff;
+a supported scope dispute produces a review handoff without further hardening.
 
 ## Invalid findings: disputes in final chat
 
@@ -276,9 +290,9 @@ After all final task edits, use qc-collect and qc-finalize. The controller check
 results and final input hashes, not a prose success claim. Supply disputes only for
 completed invalid findings, with a reason and concrete staging evidence in the
 structured assessment; no task-file note is required. Return the explanation in
-final chat. Execution errors cannot be waived as disputes. A normal handoff can
-include [advisory gameability](#gameability-closure-after-five-rounds). Supported
-disputes produce a review handoff. Missing, stale or unresolved required results
+final chat. Execution errors cannot be waived as disputes. Apply
+[gameability scope](#gameability-scope-and-stopping) before deciding whether a repair
+is warranted. Supported disputes produce a review handoff. Missing, stale or unresolved required results
 produce an incomplete recovery handoff. Keep raw reports unchanged.
 
 ## Preserve reports privately before delivery

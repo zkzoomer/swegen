@@ -40,8 +40,13 @@ hosted gates remain unproven. Offline tests do not establish live acceptance.
 
 The 2026-11-20 automation revision adds the outer launch prompt and ordered workflow,
 paired broken/working media policy, fair lower-bound screen, one judgment plus four
-parallel probe lanes, and one initial run plus at most five reruns per probe. This
-parallelism/retry ceiling is user policy, not a quote from the PDF. It changes default
+parallel probe lanes. The operator's 2026-12-09 revision sets at most three substantive
+runs per probe, initial plus two retries, excluding infrastructure failures, across
+all task revisions. It also supplies the platform gameability rule: fix only realistic
+solver shortcuts on behavior the prompt or media shows; otherwise explain why in
+the rollout analysis. It replaces the prior five-rerun ceiling and automatic advisory
+closure after five gameability rounds. This parallelism/retry ceiling is user policy,
+not a quote from the PDF. It changes default
 completion to returning a Helix ZIP; upload remains available in explicitly included
 jobs. The canonical explanation remains `reasoning.md`; the outer writes and saves
 both prose files directly with outer-save-text, without another recorded segment.

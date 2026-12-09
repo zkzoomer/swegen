@@ -72,11 +72,12 @@ commands. Follow
    lane and four separate probes in parallel on isolated copies of one frozen task.
    Use qc-run/worker-wait/qc-collect for isolation, counters and receipts.
    Inspect findings before edits. Require a general repair, review it, and rerun only
-   affected checks. Each probe gets one initial run plus at most five reruns, including
-   errors. Snapshot changes preserve counters. The fifth completed gameability
-   round closes that lane. Any remaining
-   negative gameability verdict is advisory and does not block handoff. Preserve
-   the original verdict and document the residual finding. Return disputes, rollout
+   affected checks. Each probe gets at most three substantive runs total: the initial
+   run plus two retries, excluding infrastructure failures. Snapshot changes preserve
+   counters. For gameability, fix only shortcuts a real solver could take on behavior
+   the prompt or media shows. Otherwise explain why in the rollout analysis, with
+   evidence, instead of expanding the verifier. Stop when checks are satisfied;
+   the limit is not a target. Preserve original verdicts. Return disputes, rollout
    analyses and review/revision notes in the final agent chat, never as `disputes.md`
    or equivalent task files. Keep proof in staging and use qc-loop.md's short format;
    original QC reports remain in private staging as specified below.

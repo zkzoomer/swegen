@@ -290,10 +290,6 @@ async function main(): Promise<void> {
       if (interrupted) throw new Error('Interrupted')
       const quality = await bridge.assertReady()
       reviewRequired = quality.status === 'review_required'
-      if (quality.gameabilityAdvisory) {
-        console.log(`Gameability remains negative and is advisory after ${quality.gameabilityAdvisory.completedRounds} completed rounds. The original verdict is preserved.`)
-        qcSummary = 'QC gates satisfied with an advisory gameability result.'
-      }
       await packageTask(task, options.outputDir, staging, false, reviewRequired)
     }
     await recordLocalJournals(logs, task, started)

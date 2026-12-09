@@ -42,6 +42,8 @@ test('evidenced disputes need no submitted notes, remain review-required and can
  assert.notEqual((await assessQc(staging,task,disputes)).evidence,state.evidence)
  await fs.writeFile(file,JSON.stringify({records:[{check_id:check,status:'error',error:'expired login'}]}))
  assert.equal((await assessQc(staging,task,disputes)).status,'incomplete')
+ await fs.writeFile(file,JSON.stringify({records:[{check_id:check,status:'completed',output:{outcome:'passed',verdict:{infrastructure_error:'worker OOM'}}}]}))
+ assert.equal((await assessQc(staging,task,disputes)).status,'incomplete')
 })
 test('only newer observed results resolve an older failed check',async t=>{
  const {staging,task,results,ledger}=await fixture(t)
@@ -53,7 +55,7 @@ test('only newer observed results resolve an older failed check',async t=>{
  await fs.writeFile(path.join(results,'ledger.json'),JSON.stringify(ledger))
  assert.equal((await assessQc(staging,task)).status,'passed')
 })
-test('a negative gameability verdict is advisory after five completed rounds',async t=>{
+test('repeated gameability negatives require repair or an evidenced scope dispute',async t=>{
  const {staging,task,results,ledger}=await fixture(t),check='swemultimodal/probe-gameability',checks=[check]
  async function addRound(record){
   const result=`gameability-round-${ledger.batches.length}.json`
@@ -69,19 +71,20 @@ test('a negative gameability verdict is advisory after five completed rounds',as
  await addRound({status:'completed',output:{outcome:'failed',verdict:{infrastructure_error:'worker ran out of memory'}}})
  await addRound(negative)
  await addRound(negative)
- const beforeLimit=await assessQc(staging,task)
- assert.equal(beforeLimit.status,'incomplete')
- assert.equal(beforeLimit.gameabilityAdvisory,undefined)
+ assert.equal((await assessQc(staging,task)).status,'incomplete')
  const {result,raw}=await addRound(negative)
  const atLimit=await assessQc(staging,task)
- assert.equal(atLimit.status,'passed')
- assert.deepEqual(atLimit.gameabilityAdvisory,{completedRounds:5,outcome:'failed',flagged:true})
+ assert.equal(atLimit.status,'incomplete')
  assert.deepEqual(atLimit.disputes,[])
+ assert.equal(await fs.readFile(path.join(results,result),'utf8'),raw)
+ await fs.writeFile(path.join(staging,'scope.txt'),'The attack changes an unrelated feature absent from the prompt and media. Saved replay demonstrates the shown behavior still works.')
+ const disputed=await assessQc(staging,task,[{check_id:check,reason:'The candidate targets behavior outside the shown issue.',evidence:['scope.txt']}])
+ assert.equal(disputed.status,'review_required')
  assert.equal(await fs.readFile(path.join(results,result),'utf8'),raw)
  await fs.writeFile(path.join(results,'altsolve-initial.json'),JSON.stringify({records:[{check_id:'swemultimodal/probe-altsolve',...negative}]}))
  const independentFailure=await assessQc(staging,task)
  assert.equal(independentFailure.status,'incomplete')
- assert.deepEqual(independentFailure.issues,['swemultimodal/probe-altsolve: failed'])
+ assert.deepEqual(independentFailure.issues,['swemultimodal/probe-gameability: failed','swemultimodal/probe-altsolve: failed'])
 })
 test('bounded waits return completion promptly and never accept an unbounded timeout',async()=>{
  let count=0

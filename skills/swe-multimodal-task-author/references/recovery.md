@@ -29,7 +29,8 @@ a recoverable fault, a temporary blocker and an unsuitable candidate.
   The launcher makes a live Codex preflight before either task agent starts. If a
   probe later reports expired/missing login, use worker-auth-refresh and worker-wait,
   inspect its outcome, then retry the affected check. Never print keys, change probe
-  agents or copy Helix credentials to the worker. Failed calls retain their counts.
+  agents or copy Helix credentials to the worker. Keep failed calls in the raw ledger;
+  infrastructure failures do not consume the three substantive probe runs.
 - **Approvals:** inspect the actual inner prompt and command. Approve routine task,
   staging and bridge operations already authorized by JOB.md with inner-key. Do not
   wait for another chat to do this, blindly accept menus or alter personal settings.

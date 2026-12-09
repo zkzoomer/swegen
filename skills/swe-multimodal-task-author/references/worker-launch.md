@@ -69,7 +69,8 @@ laptop is needed. Keep the laptop awake and connected throughout execution.
 - Capture uses the kit library directly in the existing worker unless the assignment
   explicitly includes separate capture workers and executor access.
 - Inspect installed rv version/stages. Run judgment and four probes against isolated
-  copies, respecting the assignment budget and shared initial-plus-five retry ceiling.
+  copies, respecting the assignment budget and shared limit of three substantive
+  runs per probe, initial plus two retries, excluding infrastructure failures.
 - After all final edits, close/save inner sessions and use oracle-start. The controller
   requires the LOCAL official oracle, explicit reward 1.0 and unchanged task hashes.
   Remote Harbor reference checks are development evidence, not the final local oracle.

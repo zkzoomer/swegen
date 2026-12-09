@@ -27,6 +27,12 @@ Before suitability screening or QC, check that the first task prompt is only a s
 natural "fix this issue" request plus media links. No API names or explanatory details
 and no category exceptions. Only later difficulty calibration may consider other wording.
 
+Enforce at most three substantive runs per probe across each task and its revisions,
+initial plus two retries, excluding infrastructure failures. Preserve all raw attempts
+and classify infrastructure failures separately. For gameability, fix only realistic
+solver shortcuts on behavior the prompt or media shows. Otherwise require an
+evidence-backed explanation in the rollout analysis rather than broader tests.
+
 ## Monitor, steer and recover
 
 Read `controller.txt`, `outer/outer-events.jsonl`, worker-job logs and QC records

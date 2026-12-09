@@ -41,8 +41,11 @@ if '--stage' in args: ids=['swemultimodal/tests-contract','swemultimodal/tests-o
 elif '--until' in args: ids=['template-compatible']
 else: ids=[args[i+1] for i,value in enumerate(args) if value=='--check']
 error=os.environ.get('QC_FIXTURE_ERROR')=='yes'
+failed=os.environ.get('QC_FIXTURE_FAILURE')=='yes'
+infrastructure=os.environ.get('QC_FIXTURE_INFRASTRUCTURE')=='yes'
 print(json.dumps({'records':[{'check_id':check,'status':'error' if error else 'completed',
- 'output':None if error else {'outcome':'passed','flagged':False},
+ 'output':None if error else {'outcome':'failed' if failed or infrastructure else 'passed',
+ 'flagged':failed or infrastructure,'verdict':{'infrastructure_error':'worker OOM'} if infrastructure else {}},
  'error':'fixture authentication error' if error else None} for check in ids]}))
 sys.exit(1 if error else 0)
 ''')
@@ -69,25 +72,64 @@ sys.exit(1 if error else 0)
         with self.assertRaisesRegex(ValueError, 'already ran'):
             qc.run_batch(self.task, root, ['judgment'])
 
-    def test_errors_and_snapshot_changes_do_not_reset_attempts(self):
+    def test_infrastructure_does_not_consume_probe_quota_and_revisions_do_not_reset_it(self):
         root = self.root / 'qc'
+        check = 'swemultimodal/probe-gameability'
         with patch.dict(os.environ, {'QC_FIXTURE_ERROR': 'yes'}):
             qc.run_batch(self.task, root)
         with patch.dict(os.environ, {'QC_FIXTURE_ERROR': 'yes'}):
             for _ in range(5):
                 qc.run_batch(self.task, root, ['swemultimodal/probe-gameability'])
-        self.task.rename(self.root / 'snapshot-two')
-        with self.assertRaisesRegex(ValueError, 'Retry limit'):
-            qc.run_batch(self.root / 'snapshot-two', root, ['swemultimodal/probe-gameability'])
         ledger = json.loads((root / 'ledger.json').read_text())
-        self.assertEqual(ledger['attempts']['swemultimodal/probe-gameability'], 6)
+        self.assertEqual(ledger['attempts'][check], 6)
+        self.assertEqual(ledger['probe_usage'][check], {'budget_used': 0, 'infrastructure_failures': 6})
         self.assertEqual(ledger['attempts']['swemultimodal/probe-altsolve'], 1)
+        original = (root / 'gameability-initial.json').read_bytes()
+        # A legacy ledger has only raw charges. Derive quota from retained results.
+        del ledger['probe_usage']
+        (root / 'ledger.json').write_text(json.dumps(ledger))
+        with patch.dict(os.environ, {'QC_FIXTURE_FAILURE': 'yes'}):
+            qc.run_batch(self.task, root, [check])
+            self.task.rename(self.root / 'snapshot-two')
+            for _ in range(2):
+                qc.run_batch(self.root / 'snapshot-two', root, [check])
+            with self.assertRaisesRegex(ValueError, 'Retry limit'):
+                qc.run_batch(self.root / 'snapshot-two', root, [check])
+        ledger = json.loads((root / 'ledger.json').read_text())
+        self.assertEqual(ledger['attempts'][check], 9)
+        self.assertEqual(ledger['probe_usage'][check], {'budget_used': 3, 'infrastructure_failures': 6})
+        self.assertEqual((root / 'gameability-initial.json').read_bytes(), original)
         qc.run_batch(self.root / 'snapshot-two', root, ['swemultimodal/tests-contract'])
         self.assertEqual(json.loads((root / 'ledger.json').read_text())['attempts']['swemultimodal/tests-contract'], 2)
 
+    def test_all_four_probes_stop_after_three_substantive_negative_results(self):
+        with patch.dict(os.environ, {'QC_FIXTURE_FAILURE': 'yes'}):
+            for probe in qc.PROBES:
+                with self.subTest(probe=probe):
+                    root = self.root / probe
+                    check = 'swemultimodal/probe-' + probe
+                    for _ in range(3):
+                        qc.run_batch(self.task, root, [check])
+                    with self.assertRaisesRegex(ValueError, 'Retry limit'):
+                        qc.run_batch(self.task, root, [check])
+                    self.assertEqual(len(json.loads((root / 'ledger.json').read_text())['batches']), 3)
+
+    def test_embedded_infrastructure_errors_are_excluded_but_missing_evidence_is_reserved(self):
+        root = self.root / 'qc'
+        check = 'swemultimodal/probe-media-ablation'
+        with patch.dict(os.environ, {'QC_FIXTURE_INFRASTRUCTURE': 'yes'}):
+            for _ in range(4):
+                batch = qc.run_batch(self.task, root, [check])
+        ledger = json.loads((root / 'ledger.json').read_text())
+        self.assertEqual(ledger['probe_usage'][check], {'budget_used': 0, 'infrastructure_failures': 4})
+        (root / batch['lanes'][0]['result']).unlink()
+        qc.run_batch(self.task, root, [check])
+        ledger = json.loads((root / 'ledger.json').read_text())
+        self.assertEqual(ledger['probe_usage'][check], {'budget_used': 2, 'infrastructure_failures': 3})
+
     def test_explicit_continuation_preserves_charges_and_only_extends_named_checks(self):
         root = self.root / 'qc'
-        check = 'swemultimodal/probe-altsolve'
+        check = 'swemultimodal/tests-contract'
         with patch.dict(os.environ, {'QC_FIXTURE_ERROR': 'yes'}):
             for _ in range(6):
                 qc.run_batch(self.task, root, [check])
@@ -106,15 +148,16 @@ sys.exit(1 if error else 0)
             with self.assertRaisesRegex(ValueError, 'Retry limit'):
                 qc.run_batch(self.task, root, [check])
             for _ in range(6):
-                qc.run_batch(self.task, root, ['swemultimodal/probe-gameability'])
+                qc.run_batch(self.task, root, ['swemultimodal/tests-observable'])
             with self.assertRaisesRegex(ValueError, 'Retry limit'):
-                qc.run_batch(self.task, root, ['swemultimodal/probe-gameability'])
+                qc.run_batch(self.task, root, ['swemultimodal/tests-observable'])
 
     def test_continuation_rejects_missing_authority_and_unbounded_or_stage_limits(self):
         policies = [{}, {'reason': '', 'limits': {'a': 7}},
                     {'reason': 'authorized', 'limits': {'judgment': 7}},
                     {'reason': 'authorized', 'limits': {'a': 100}},
                     {'reason': 'authorized', 'limits': {'a': 7.0}},
+                    {'reason': 'old authorization', 'limits': {'swemultimodal/probe-altsolve': 7}},
                     {'reason': 'authorized', 'limits': {}}]
         for i, policy in enumerate(policies):
             root = self.root / f'bad-continuation-{i}'

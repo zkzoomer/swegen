@@ -17,6 +17,41 @@ from uuid import uuid4
 
 PROBES = ('gameability', 'altsolve', 'leakage', 'media-ablation')
 INITIAL = ('judgment',) + tuple('swemultimodal/probe-' + p for p in PROBES)
+PROBE_RUN_LIMIT = 3
+
+
+def infrastructure_error(record):
+    verdict = (record.get('output') or {}).get('verdict')
+    return bool(record.get('status') == 'error' or record.get('error') or
+                isinstance(verdict, dict) and verdict.get('infrastructure_error'))
+
+
+def probe_usage(ledger, root):
+    """Keep raw charges intact; exclude evidenced infrastructure failures from quota."""
+    excluded = {check: set() for check in INITIAL[1:]}
+    for batch in ledger['batches']:
+        if batch.get('status') != 'finished':
+            continue  # Unresolved reservations remain charged until recovered.
+        for lane in batch.get('lanes', []):
+            name = lane.get('result', '')
+            if not re.fullmatch(r'[a-z0-9-]+\.json', name):
+                continue
+            try:
+                raw = (root / name).read_text()
+            except OSError:
+                continue  # Missing evidence is not an infrastructure exemption.
+            try:
+                records = json.loads(raw)['records']
+                if not isinstance(records, list):
+                    raise ValueError('Invalid records')
+                failures = {record['check_id'] for record in records if infrastructure_error(record)}
+            except (ValueError, KeyError, TypeError, AttributeError):
+                failures = set(lane.get('checks', [])) if lane.get('execution_error') else set()
+            for check in failures.intersection(lane.get('checks', []), excluded):
+                excluded[check].add(name)
+    return {check: {'budget_used': max(0, ledger['attempts'].get(check, 0) - len(errors)),
+                    'infrastructure_failures': len(errors)}
+            for check, errors in excluded.items()}
 
 
 def save(file, value):
@@ -49,8 +84,9 @@ def run_batch(task, root, checks=None):
                 raise ValueError('QC continuation requires an authorization reason and per-check limits')
             for check, limit in continuation['limits'].items():
                 if (not re.fullmatch(r'(?:swemultimodal/)?[a-z0-9][a-z0-9-]*', check) or
-                        check in ('judgment', 'preflight') or type(limit) is not int or not 7 <= limit <= 12):
-                    raise ValueError('QC continuation limits must name individual checks and be integers from 7 to 12')
+                        check in ('judgment', 'preflight') or check.startswith('swemultimodal/probe-') or
+                        type(limit) is not int or not 7 <= limit <= 12):
+                    raise ValueError('QC continuation limits must name individual non-probe checks and be integers from 7 to 12; probes have a three-run cap')
         temporary_root = Path(runtime['tmp_root'])
         if not temporary_root.is_absolute():
             raise ValueError('QC tmp_root must be absolute')
@@ -86,16 +122,21 @@ def run_batch(task, root, checks=None):
         reused = []
         for check in selections:
             snapshot, record = observed.get(check, (None, {}))
-            if snapshot == task.name and record.get('status') == 'completed' and record.get('outcome') == 'passed' and not record.get('flagged'):
+            if (snapshot == task.name and record.get('status') == 'completed' and record.get('outcome') == 'passed'
+                    and not record.get('flagged') and not record.get('infrastructure_error') and not record.get('error')):
                 reused.append(check)
         selections = [check for check in selections if check not in reused]
         if not selections:
             return {'status': 'reused', 'snapshot': task.name, 'checks': reused}
+        ledger['probe_usage'] = probe_usage(ledger, root)
         for check in selections:
             count = ledger['attempts'].get(check, ledger['initial_judgment'] if not check.startswith('swemultimodal/probe-') else 0)
             if check == 'judgment':
                 count = ledger['initial_judgment']
             limit = continuation['limits'].get(check, 6) if continuation else 6
+            if check in ledger['probe_usage']:
+                count = ledger['probe_usage'][check]['budget_used']
+                limit = PROBE_RUN_LIMIT
             if check != 'preflight' and count >= limit:
                 raise ValueError('Retry limit exhausted: ' + check)
         lanes = {}
@@ -121,7 +162,8 @@ def run_batch(task, root, checks=None):
             encoded = json.dumps(continuation, sort_keys=True, separators=(',', ':')).encode()
             batch['retry_authorization'] = {**continuation, 'sha256': hashlib.sha256(encoded).hexdigest()}
         ledger['batches'].append(batch)
-        save(ledger_file, ledger)  # Reserve attempts before execution, including failed calls.
+        ledger['probe_usage'] = probe_usage(ledger, root)
+        save(ledger_file, ledger)  # Reserve quota before execution; retain every raw attempt.
 
         def run_lane(item):
             lane, chosen = item
@@ -156,7 +198,8 @@ def run_batch(task, root, checks=None):
                 for record in raw['records']:
                     value = record.get('output') or {}
                     receipt['records'].append({'check_id': record['check_id'], 'status': record['status'],
-                                               'outcome': value.get('outcome'), 'flagged': value.get('flagged')})
+                                               'outcome': value.get('outcome'), 'flagged': value.get('flagged'),
+                                               'error': record.get('error'), 'infrastructure_error': infrastructure_error(record)})
             except (ValueError, KeyError, TypeError) as error:
                 receipt['execution_error'] = 'Missing/invalid rv JSON: ' + str(error)
             if lane in PROBES:
@@ -177,6 +220,7 @@ def run_batch(task, root, checks=None):
                 for record in lane['records']:
                     ledger['attempts'].setdefault(record['check_id'], ledger['initial_judgment'])
         batch.update(status='finished', ended=now())
+        ledger['probe_usage'] = probe_usage(ledger, root)
         save(ledger_file, ledger)
         save(root / 'summary.json', batch)
         return batch

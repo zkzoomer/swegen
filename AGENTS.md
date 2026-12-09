@@ -63,10 +63,13 @@ Have the inner build one coherent task, accept independent correct fixes, reject
 plausible incomplete repairs, and prove starter F2P fail/P2P pass and reference success
 on clean remote copies. Run the judgment lane plus four separate probes concurrently
 on isolated copies of a frozen snapshot. Require general repairs, inspect their diffs,
-and rerun only affected checks. Each probe has one initial run and at most five
-reruns across the whole job, errors included; respect smaller assignment limits.
-Close gameability after five completed rounds including the initial run. Preserve
-the original verdict and report any remaining negative finding as advisory.
+and rerun only affected checks. Each probe has at most three substantive runs total,
+the initial run plus two retries, excluding infrastructure failures, across the whole
+job and its revisions; respect smaller assignment limits. Preserve all raw attempts
+and record infrastructure failures separately without treating them as passes.
+For gameability, fix only shortcuts a real solver could take on behavior the prompt
+or media shows. Otherwise explain why in the rollout analysis with evidence instead
+of expanding tests. Reaching the cap does not waive a genuine unresolved finding.
 Return evidence-backed disputes, rollout analyses and review notes in the final
 agent chat, using references/qc-loop.md. Do not add disputes.md or equivalent author
 commentary to the task folder; supporting evidence stays in private staging.
@@ -91,7 +94,6 @@ Finalize QC on the unchanged task with qc-finalize. Supported disputes require r
 evidence and a structured staging assessment; return the explanation in chat.
 They produce a review handoff, not a clean pass.
 Missing or unresolved required checks require an incomplete recovery handoff.
-An advisory gameability verdict after five completed rounds does not block it.
 
 Write validation-summary.md in local author staging with real results, hashes,
 retry/dispute counts, trace state and remaining limitations. The controller creates
