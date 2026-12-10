@@ -103,9 +103,12 @@ model tier guessed from block numbers or redacted aliases.
 | Frontier calibration | One or two true passes out of four. Zero needs investigation; clarification may be considered. More than two calls for fair hardening or a harder candidate. |
 
 Do not count infrastructure failures, false fails or false passes as difficulty
-evidence. When Frontier has zero passes, investigate actual confusion. Consider a
-natural clarification only when the traces support it, preserving media necessity
-and the agreed contract.
+evidence. Establish correctness on the review's distinguishing controls before
+counting full reward as a true pass. Passing oracles and probes do not resolve a
+known verifier blind spot. The target pass count must not decide whether an ordinary
+input variation belongs in scope. When Frontier has zero passes, investigate actual
+confusion. Consider a natural clarification only when the traces support it,
+preserving media necessity and the agreed contract.
 Four attempts are a small sample; changing both wording and model tier cannot
 isolate a sentence's effect. No wording ensures an exact pass count. Stop rather
 than cycle indefinitely or obscure the prompt to lower scores. Probes/oracle do

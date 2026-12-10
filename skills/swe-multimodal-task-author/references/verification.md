@@ -196,6 +196,14 @@ outside the task folder and ZIP. Record its path/hash with the reviewed task ver
    unfair tolerances, parsing mistakes and accidental baseline runs. A passing gold
    patch alone does not establish fairness; tests must distinguish observable behavior
    without requiring its particular implementation or covering unrelated PR changes.
+   Check whether a credited alternative agrees with the reference only because of
+   the fixture's arrangement. Where a plausible incomplete rule also passes, use a
+   small ordinary input variation to distinguish the rules. Establish the required
+   outcome from the prompt, media or relevant product behavior, not gold alone.
+   Reuse or execute only the decisive controls within existing limits. A different
+   implementation is not automatically a correct positive control. Do not exclude
+   an ordinary variation solely because it is absent from the exact recording;
+   clarify the media if the distinction is not discoverable.
 4. **Do the probe findings hold up?** Match each material finding to its snapshot,
    actual candidate patch, decisive behavior and verifier result. Reconcile the raw
    verdict with the evidence, including findings reported by a green summary and
