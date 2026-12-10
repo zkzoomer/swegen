@@ -13,7 +13,7 @@ import {fullOracleReward, runLocal} from './local-process'
 export class LocalBridge {
   readonly terminal: AuthorTerminal
   private server?: http.Server
-  private oracle?: {running: boolean; passed: boolean; exitCode: number | null; input: string; log: string; error?: string}
+  private oracle?: {running: boolean; passed: boolean; exitCode: number | null; input: string; execution: string; log: string; error?: string}
   private oracleWork?: Promise<void>
   private oracleAbort?: AbortController
   private qc?: {input: string; review: QcState}
@@ -23,10 +23,23 @@ export class LocalBridge {
               private redact: (value: unknown) => string = String) {
     this.terminal = new AuthorTerminal(path.join(project, 'scripts/author_pty.py'), taskDir, logs, redact, undefined, [taskDir, staging])
   }
-  private async fingerprint(): Promise<string> {
-    const r = await runLocal('python3', [path.join(this.project, 'scripts/task_snapshot.py'), 'scan', this.taskDir], this.project)
+  private async fingerprints(oracle = true): Promise<{id: string; oracle_id: string}> {
+    const r = await runLocal('python3', [path.join(this.project, 'scripts/task_snapshot.py'), 'scan', this.taskDir,
+      ...(oracle ? ['--oracle'] : [])], this.project)
     if (r.exitCode) throw new Error(r.stderr)
-    return JSON.parse(r.stdout).id
+    const result = JSON.parse(r.stdout)
+    if (oracle && !/^[a-f0-9]{64}$/.test(result.oracle_id || '')) throw new Error('Missing oracle execution fingerprint')
+    return result
+  }
+  private async fingerprint(): Promise<string> {
+    return (await this.fingerprints(false)).id
+  }
+  private async recordOracleReuse(current: {id: string; oracle_id: string}): Promise<void> {
+    if (this.oracle!.input === current.id) return
+    await fs.writeFile(path.join(this.staging, 'oracle-reuse.json'), JSON.stringify({
+      oracleInput: this.oracle!.input, currentInput: current.id, executionInput: current.oracle_id,
+      log: this.oracle!.log, note: 'Passing local oracle reused after non-executable edits; original receipt input is preserved.',
+    }, null, 2) + '\n', {mode: 0o600})
   }
   async dispatch(request: Record<string, string>): Promise<unknown> {
     const action = request.action
@@ -127,9 +140,13 @@ export class LocalBridge {
         if ((await this.terminal.read()).running) throw new Error('Close the inner session and confirm trace saving before local oracle')
         if (!await this.terminal.confirmed()) throw new Error('No fully saved authoring sessions; ' + this.terminal.segments.filter(s => !s.traceSaved).map(s => s.traceError || 'authoring still running').join('; '))
         if (this.oracle?.running) throw new Error('Local oracle is already running')
-        const input = await this.fingerprint()
-        if (this.oracle?.passed && this.oracle.input === input) return {...this.oracle, reused: true}
-        this.oracle = {running: true, passed: false, exitCode: null, input, log: path.join(this.logs, `oracle-${Date.now()}.txt`)}
+        const current = await this.fingerprints()
+        if (this.oracle?.passed && this.oracle.execution === current.oracle_id) {
+          await this.recordOracleReuse(current)
+          return {...this.oracle, reused: true, currentInput: current.id}
+        }
+        this.oracle = {running: true, passed: false, exitCode: null, input: current.id,
+          execution: current.oracle_id, log: path.join(this.logs, `oracle-${Date.now()}.txt`)}
         const state = this.oracle
         this.oracleAbort = new AbortController()
         console.log(`[local] $ helix task oracle --output json (log: ${state.log})`)
@@ -167,7 +184,9 @@ export class LocalBridge {
   }
   async assertReady(): Promise<QcState> {
     if (!await this.terminal.confirmed()) throw new Error('Inner authoring traces are not all confirmed saved; ' + this.terminal.segments.filter(s => !s.traceSaved).map(s => s.traceError || 'authoring still running').join('; '))
-    if (!this.oracle?.passed || this.oracle.running || this.oracle.input !== await this.fingerprint()) throw new Error('The final unchanged task needs a local Helix oracle with verified reward 1.0')
+    const current = await this.fingerprints()
+    if (!this.oracle?.passed || this.oracle.running || this.oracle.execution !== current.oracle_id) throw new Error('The final executable task needs a local Helix oracle with verified reward 1.0')
+    await this.recordOracleReuse(current)
     const running = await this.worker.running()
     if (running.length) throw new Error('Worker jobs still running: ' + running.join(', '))
     if (!this.qc || this.qc.input !== await this.fingerprint()) throw new Error('Finalize QC on the unchanged final task with qc-finalize')

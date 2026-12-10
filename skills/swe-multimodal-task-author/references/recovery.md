@@ -3,7 +3,9 @@
 Handle these during the assigned run; a third supervising agent is not required.
 Use supported helpers first. Read actual errors and check the installed tool version.
 Keep fixes narrow, record the result in staging, and continue within the same budget.
-Task technical edits still belong to the recorded inner; prose belongs to the outer.
+Substantive technical edits belong to the recorded inner. Apply small revisions
+directly under [the edit policy](verification.md#small-edits-and-oracle-reuse);
+queue delays are not a reason to open a session for prompt/prose changes.
 Apply [stopping.md](stopping.md) before another costly repair cycle to distinguish
 a recoverable fault, a temporary blocker and an unsuitable candidate.
 

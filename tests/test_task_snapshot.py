@@ -11,6 +11,40 @@ spec.loader.exec_module(snapshot)
 
 
 class SnapshotTest(unittest.TestCase):
+    def test_oracle_reuse_preserves_full_qc_identity_and_covers_executable_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source=Path(tmp)
+            values={'task.toml':'[task]\nname="assigned"\ndescription="old"\n[metadata]\ntask_id="id"\ncategory="bug_fix"\n[environment]\ncpus=1\n',
+                    'instruction.md':'Fix this.', 'reasoning.md':'Legacy prose',
+                    'tests/config.json':'{"fail_to_pass":["a"],"test_cmd":"run"}',
+                    'environment/repo/src/main.ts':'starter', 'solution/gold_patch.diff':'gold',
+                    'tests/test_patch.diff':'assertions', 'environment/media/bug.png':'image',
+                    '.helix-workspace':'identity'}
+            for name,text in values.items():
+                p=source/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text)
+            files,_=snapshot.scan(source);full=snapshot.identity(files);execution=snapshot.oracle_identity(source,files)
+            (source/'instruction.md').write_text('Can you fix the issue shown here?')
+            (source/'reasoning.md').unlink()
+            (source/'task.toml').write_text(values['task.toml'].replace('description="old"','description="clarified"').replace('category="bug_fix"','category="feature"')+'\n# formatting\n')
+            (source/'tests/config.json').write_text('{\n "test_cmd": "run", "fail_to_pass": ["a"]\n}')
+            minor,_=snapshot.scan(source)
+            self.assertNotEqual(snapshot.identity(minor),full)
+            self.assertEqual(snapshot.oracle_identity(source,minor),execution)
+            changes={'environment/repo/src/main.ts':'changed source',
+                     'solution/gold_patch.diff':'changed gold','tests/test_patch.diff':'changed assertion',
+                     'tests/config.json':'{"fail_to_pass":["b"],"test_cmd":"run"}',
+                     'environment/media/bug.png':'new attachment','.helix-workspace':'other identity',
+                     'task.toml':values['task.toml'].replace('cpus=1','cpus=2')}
+            for name,text in changes.items():
+                with self.subTest(path=name):
+                    p=source/name;prior=p.read_bytes();p.write_text(text)
+                    changed,_=snapshot.scan(source)
+                    self.assertNotEqual(snapshot.oracle_identity(source,changed),execution)
+                    p.write_bytes(prior)
+            p=source/'environment/repo/src/main.ts';p.chmod(0o755)
+            changed,_=snapshot.scan(source)
+            self.assertNotEqual(snapshot.oracle_identity(source,changed),execution)
+
     def test_full_delta_reuse_and_deletions_preserve_production_jobs(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); source=root/'source'; source.mkdir()

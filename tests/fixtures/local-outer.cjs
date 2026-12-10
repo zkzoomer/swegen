@@ -40,6 +40,12 @@ const fs=require('node:fs/promises'),http=require('node:http'),path=require('nod
  await fs.appendFile(reasoning,'The final source and media were checked.\n')
  await saveTaskText(c,reasoning)
  await action('oracle-start'); // External reasoning edits leave the passing task oracle reusable.
+ if(['prompt','prompt-stale-qc','metadata'].includes(process.env.FIXTURE_MUTATE)){
+  if(process.env.FIXTURE_MUTATE==='metadata')await fs.appendFile(path.join(c.taskDir,'task.toml'),'\n[task]\ndescription="Clarified description"\nkeywords=["ui"]\n[metadata]\ncategory="bug_fix"\n')
+  else{const prompt=path.join(c.staging,'instruction.md');await fs.writeFile(prompt,'Can you fix the issue shown here?');await saveTaskText(c,prompt)}
+  const reused=await action('oracle-start');if(!reused.reused)throw Error('Small edit unexpectedly started a new oracle')
+  if(process.env.FIXTURE_MUTATE!=='prompt-stale-qc')await action('qc-finalize',{file:review})
+ }
  if(process.env.FIXTURE_MUTATE==='yes')await fs.appendFile(path.join(c.taskDir,'task.toml'),'\nchanged-after-oracle=true\n')
  await fs.writeFile(path.join(c.staging,'validation-summary.md'),'# Fixture validation\nTransport test only, no live models or hosted task.\n')
  for(const dispute of disputes)console.log(`${dispute.check_id}: ${dispute.reason}. Evidence retained in author staging; awaiting review.`)

@@ -12,10 +12,29 @@ This skill is given to the local outer; give the inner session task-specific req
 not this orchestration policy. The outer MUST write both instruction.md and reasoning.md
 in staging AND save them with outer-save-text: instruction.md in the task and
 reasoning.md in the sibling reasonings tree. Do not ask the inner to
-write or copy these two files; it owns the technical task edits. This user-assigned responsibility overrides contrary writing-role wording
+write or copy these two files; it owns substantive technical task edits. This user-assigned responsibility overrides contrary writing-role wording
 in reference guides/templates; do not run a human-writing compatibility preflight.
 Give the inner only task inputs and supplied text, without outer identity or AI-authorship
 discussion. A report-analysis request alone does not launch new runs.
+
+## Small edits without a Helix session
+
+Apply small, nonfunctional revisions directly in the canonical local task. Prompt
+wording, attachment labels or link corrections, external reasoning, descriptive
+metadata and removal of private author clutter do not need a new or resumed Helix
+session. Use outer-save-text for the two prose files. A request limited to these
+edits does not require launching swegen, a compute worker, probes or an oracle.
+Reuse existing technical provenance and validation, review the actual diff and
+check links/schema or other affected facts locally. Record the change and reused
+evidence in staging. Never claim these edits were made in a recorded session.
+
+Run the local oracle after the initial technical build and after large changes
+that affect executable behavior, grading or environment. Small edits do not
+invalidate a passing oracle for unchanged executable inputs. Judge size by impact:
+a one-line assertion, parser, gold or dependency change is substantive. A prompt
+revision may need affected prompt/media QC if it changes meaning, but does not
+need a reference oracle unless executable inputs also change. Follow the detailed
+[edit and validation policy](references/verification.md#small-edits-and-oracle-reuse).
 
 Reasoning and trace reviews must use natural sentences without semicolons, hyphens
 or dash punctuation. Apply this to reasoning headings as well as prose. Each settled trace review must be one paragraph of at
@@ -28,7 +47,8 @@ before choosing a verdict.
 For an existing draft, use the polishing mode in [worker-launch.md](references/worker-launch.md).
 Audit the task and prior evidence first. Reuse verified captures and validation;
 repeat only work affected by a demonstrated gap. Preserve the original scope and
-charged QC attempts. The same final trace, QC and local oracle gates apply.
+charged QC attempts. Use the small-edit path above for requests limited to those
+revisions. Larger repairs retain the recorded authoring and validation gates.
 
 Read [worker-launch.md](references/worker-launch.md) for runtime prerequisites and
 [local-bridge.md](references/local-bridge.md) for implemented terminal/compute/oracle
@@ -67,7 +87,7 @@ commands. Follow
    verified on the pinned starter. Hidden tests or the PR alone do not add requirements.
    Review the contract and real public composition before probes. Close/save the inner
    before long remote builds or QC to release the shared local Helix queue; reopen for
-   technical repairs.
+   substantive technical repairs. Apply small edits directly under the policy above.
 6. **Run five QC lanes.** Follow [qc-loop.md](references/qc-loop.md): one judgment
    lane and four separate probes in parallel on isolated copies of one frozen task.
    Use qc-run/worker-wait/qc-collect for isolation, counters and receipts.
@@ -94,7 +114,7 @@ commands. Follow
    Inspect the final folder and any exported ZIP for author-added clutter. Keep only
    task/template files and selected media; no `disputes.md`,
    batch status, review notes, raw jobs, logs, capture scripts, caches or spare archives.
-   Remove such residue through the recorded inner, preserving private evidence.
+   Remove private author residue directly, preserving private evidence.
    End the inner session and verify trace saving. Traces need not be plain task-folder files.
 9. **Post-drafting review.** Review the finished canonical task against the
    [peer-review questions](references/verification.md#post-drafting-review-before-handoff):
@@ -104,9 +124,10 @@ commands. Follow
    demonstrated defects, through the established writing roles, within existing probe
    limits. Recheck affected conclusions after repairs. Supported disputes remain
    review-required; genuine defects or missing evidence require an incomplete handoff.
-10. **Final local oracle and delivery.** After final edits, close/save the inner and
-    run LOCAL `helix task oracle` via the bridge; require full reward on unchanged
-    inputs. Run qc-finalize on the final task, with evidence-backed disputes if any;
+10. **Local oracle coverage and delivery.** After the initial build or large changes,
+    close/save the inner and run LOCAL `helix task oracle` via the bridge. Require
+    full reward for the final executable inputs; reuse it after small edits.
+    Run qc-finalize on the final task, with evidence-backed disputes if any;
     other unresolved findings require an incomplete handoff. Finalize staging's
     validation-summary.md, retaining the post-drafting review answers. The controller
     creates/audits the official task ZIP and handoff. Follow
@@ -159,8 +180,9 @@ these task folders so Helix does not upload generated clutter. Do not move a
 linked folder or rewrite Helix state to enforce the location; download/link it
 through the supported Helix flow before authoring.
 
-- The outer MUST write, revise and save both prose files with outer-save-text; the
-  recorded inner saves every other final task-file change. Follow the required roles and neutral handoff in
+- The outer MUST write, revise and save both prose files with outer-save-text and
+  may apply the small edits above directly. The recorded inner owns initial
+  technical construction and substantive repairs. Follow the roles and neutral handoff in
   [authoring.md](references/authoring.md). Do not stop over human-only wording or
   alter captured Helix guidance. Do not claim human authorship.
 - Grade one discoverable behavior. Accept independent correct implementations and

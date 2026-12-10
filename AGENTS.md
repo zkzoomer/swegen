@@ -25,17 +25,22 @@ these task folders so Helix does not upload generated clutter. Do not move a
 linked folder or rewrite Helix state to enforce the location; download/link it
 through the supported Helix flow before authoring.
 
-The linked local task is authoritative. Technical task edits belong to the recorded inner
-session. The outer writes and saves instruction.md and reasoning.md with the
+The linked local task is authoritative. Initial construction and substantive technical
+edits belong to the recorded inner. Small revisions follow the author skill's
+small-edit policy: apply prompt wording, labels/links, descriptive metadata and
+private-clutter cleanup directly without opening or resuming Helix. For a request
+limited to these edits, do not launch swegen or a worker. Review the diff and affected
+facts locally and record reused evidence in staging. The outer saves instruction.md and reasoning.md with the
 outer-save-text helper: instruction.md in the task and reasoning.md in
 `/home/zoomer/Desktop/micro1/swemultimodal/swe_multimodal/reasonings/<task-folder>/reasoning.md`.
 Mirror the structure under tasks/. Each reasoning folder contains only reasoning.md,
 kept current through building and polishing for direct platform entry. Follow the
 author skill's platform field mapping and existing writing style. Reasoning stays
 outside the task, solver image and ZIP. The helper preserves legacy task-root
-reasoning privately before removing it. These prose operations are the explicit
-user-assigned exception. Keep outer drafts, captures, controls, generated jobs and evidence in author
-staging. Do not directly edit other final task files, Helix sync state or managed guidance.
+reasoning privately before removing it. These prose operations are part of the
+user-assigned small-edit path. Keep outer drafts, captures, controls, generated jobs and evidence in author
+staging. Direct final edits are limited to that small-edit policy. Never edit Helix
+sync state or managed guidance.
 Keep the downloaded task identity and managed harness/skills. The outer MUST write
 instruction.md and reasoning.md in staging and revise them from verified facts.
 This user-assigned writing role overrides contrary wording in reference guides and
@@ -54,7 +59,7 @@ Use qc-run/worker-wait/qc-collect for shared counters and receipts. Review real 
 composition and a finite behavior contract before probes. Local Helix state operations share
 a cross-job queue, including task status; verified doctor diagnostics can run concurrently.
 Close/save the inner before long remote builds or QC, then reopen
-it for technical edits; inspect and handle authorized approval menus. Use bounded waits and batch
+it for substantive technical edits; apply small revisions directly. Inspect and handle authorized approval menus. Use bounded waits and batch
 artifact downloads rather than repeatedly polling through the model.
 Wait for inner-read ready=true before sending any task request; queued/connecting
 processes have no usable terminal. Inspect sent=false instead of assuming delivery.
@@ -87,12 +92,13 @@ before tests/probes mutate source. Reuse the worker and Docker cache; do not cre
 extra workers or invoke Helix inside Daytona. Network restrictions still apply to
 nonessential destinations; report blocked dependencies as infrastructure failures.
 
-Finish all inner sessions cleanly and verify traceSaved=true. The final unchanged
-task must pass the LOCAL `helix task oracle`, via oracle-start/oracle-status, after
-the writer lock is released. Earlier remote reference results do not replace it.
-Any final file edits invalidate that oracle and require a new final local run.
-An external reasoning-only edit leaves task inputs unchanged; review its content
-without rerunning the oracle or solver probes solely for that edit.
+Finish all opened inner sessions cleanly and verify traceSaved=true. Run the LOCAL
+`helix task oracle` after initial construction and large changes affecting execution,
+grading or environment, after releasing the writer lock. Reuse a passing oracle
+when executable inputs match. Small prompt, reasoning and descriptive metadata
+edits require local content/link/schema review, not another Helix session or oracle.
+One-line behavioral changes still count as substantive. Refresh only affected QC;
+earlier remote reference results do not replace a required local oracle.
 
 Preserve original rv Markdown reports and raw JSON in private staging, including
 FAILs and errors. Use scripts/stage_qc_reports.py STAGING PRIVATE_REVIEW_DIR when

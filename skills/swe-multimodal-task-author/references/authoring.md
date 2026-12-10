@@ -38,9 +38,11 @@ This prose migration is part of the outer's assigned writing role. Do not edit
 Helix state or managed guidance to change the location.
 
 Maintain reasoning alongside every substantive task revision and polish, just as
-before, and reconcile it again at final review. Instruction edits or removal of a
-legacy task file need a final oracle on the changed task. An external reasoning-only
-edit leaves task inputs unchanged and needs a content review, not new solver probes.
+before, and reconcile it again at final review. Instruction edits and migration of
+legacy task-root reasoning need no Helix session or oracle rerun. Review wording,
+links and provenance locally, refresh only materially affected prompt/media QC and
+reuse the passing oracle for unchanged executable inputs. Follow the
+[small-edit policy](verification.md#small-edits-and-oracle-reuse).
 
 The inner receives the task text and staged media as supplied inputs. Do not ask it
 to write or copy the two prose files. Do not tell it that the text was AI-written,
@@ -180,9 +182,10 @@ field mapping above, not Category and clues or the former The change/Tests headi
 Provide the assigned goal and scope, supplied task text for context, staged media
 paths and roles, repository/base information, implementation request, and validation
 requirements. The outer saves the prompt in the task and reasoning in reasonings;
-the inner saves technical files.
-Keep this outer skill and author notes outside the managed task. Resume the same task
-for revisions; do not ask the inner agent to guess the final reasoning from old results.
+the inner saves substantive technical files.
+Keep this outer skill and author notes outside the managed task. Resume the same
+Helix task for substantive revisions and apply small revisions directly. Do not ask
+the inner agent to guess the final reasoning from old results.
 
 The PDF also restricts AI-written reviewer feedback. Author-side analysis is distinct
 from posting rollout analyses/disputes as review feedback; settle that action's policy

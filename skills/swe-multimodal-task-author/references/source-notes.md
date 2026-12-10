@@ -53,6 +53,14 @@ explanation to sibling reasonings/<task-folder>/reasoning.md for direct platform
 entry. The outer maintains it alongside task revisions and saves both prose files
 with outer-save-text to their separate destinations, without another recorded segment.
 
+The operator's 2026-12-10 revision permits small nonfunctional task edits directly
+without opening or resuming Helix. This includes prompt/prose, descriptive metadata
+and private-clutter cleanup. A local oracle is required after initial construction
+and substantive execution/grading/environment changes, not after every small edit.
+Reuse existing provenance and oracle evidence for unchanged executable inputs,
+with local diff/link/schema review and only affected QC. This is operator workflow
+policy rather than a requirement from the master PDF; verification.md defines it.
+
 The local `rv` 0.0.152 check listing exposes `judgment` and four named swemultimodal
 probes. A no-network listing in the old 0.0.151 worker confirmed only three probes, with
 media ablation absent. The image pin was therefore advanced to 0.0.152; verify the

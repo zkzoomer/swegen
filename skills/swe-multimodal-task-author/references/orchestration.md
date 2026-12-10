@@ -1,7 +1,10 @@
 # Local outer/inner workflow with remote compute
 
-The outer plans, captures, reviews and supervises. The recorded inner edits final
-local task files. One Daytona worker runs commands and retains Docker/build cache.
+The outer plans, captures, reviews, supervises and applies small revisions directly
+under [verification.md](verification.md#small-edits-and-oracle-reuse). The recorded
+inner constructs the task and makes substantive technical changes. A request only
+for small revisions does not enter the full build workflow below. One Daytona
+worker runs commands and retains Docker/build cache.
 Read [worker-launch.md](worker-launch.md) and [local-bridge.md](local-bridge.md).
 
 1. **Understand the assignment.** The launcher downloads or verifies the supplied
@@ -24,13 +27,13 @@ Read [worker-launch.md](worker-launch.md) and [local-bridge.md](local-bridge.md)
 4. **Open the recorded inner.** Use inner-start/read/send. Supply task-specific brief,
    PR/base, supplied task text, staged media paths, build request and acceptance
    criteria. Do not send this outer orchestration policy as the inner's task brief. The inner
-   saves every technical task-file change and can request remote execution via the bridge.
+   saves substantive technical changes and can request remote execution via the bridge.
 5. **Build and prove behavior remotely.** Sync current task versions. On clean remote
    execution copies, prove starter F2P fail/P2P pass, reference all-pass/reward 1.0,
    valid alternatives accepted and plausible incomplete repairs rejected. Review
    behavior, verifier scope, managed files and leakage before spending on QC. Close/
    save the inner during long remote checks so other jobs can use the local Helix
-   queue; reopen for technical edits and close/save before the final local oracle.
+   queue; reopen for substantive technical edits. Small revisions do not need a session.
 6. **Run five remote QC lanes.** Freeze one snapshot and make independent execution
    copies. Run judgment plus gameability, altsolve, leakage and media ablation in
    parallel using qc-run/worker-wait/qc-collect as qc-loop.md defines. No final edits during a batch. Inspect evidence
@@ -51,10 +54,11 @@ Read [worker-launch.md](worker-launch.md) and [local-bridge.md](local-bridge.md)
    the finished canonical task. Reuse existing evidence and record brief answers in
    staging's validation-summary.md. Repair demonstrated defects through the established
    writing roles and recheck affected conclusions within the existing probe limits.
-9. **Close and run the final LOCAL oracle.** Exit/save every author segment, confirm
-   traceSaved=true, then use oracle-start/status. The official local oracle must
-   verify reward 1.0 on unchanged inputs. If it fails, repair through the inner and
-   repeat affected checks plus the final local oracle. Do not bypass writer locks.
+9. **Verify LOCAL oracle coverage.** Exit/save every opened author segment and
+   confirm traceSaved=true. Run oracle-start/status after initial construction or
+   substantive execution/grading/environment changes. Reuse full reward for
+   unchanged executable inputs after small revisions; do not reopen Helix or
+   rerun the oracle just for those edits. Do not bypass writer locks.
 10. **Deliver.** Finalize QC on the unchanged task with qc-finalize, including
     evidence-backed disputes when needed. Finalize validation-summary.md in local staging
     with the post-drafting review answers, actual results, hashes, retry/dispute counts,

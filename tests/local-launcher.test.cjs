@@ -63,7 +63,7 @@ elif args and args[0]=='save':
    info=tarfile.TarInfo(name);info.size=len(content);tar.addfile(info,io.BytesIO(content))
 else:print('fixture docker ready')
 `,{mode:0o755})
- const env={...process.env,HOME:path.join(root,'local-home'),PATH:bin+path.delimiter+process.env.PATH,FIXTURE_ROOT:root,FIXTURE_MUTATE:mutate?'yes':'no',FIXTURE_QC:qc,FIXTURE_AUTH_FAIL:authFail?'yes':'no',FIXTURE_BROWSER_FAIL:browserFail?'yes':'no',NODE_OPTIONS:'--require '+path.join(__dirname,'fixtures/fake-daytona.cjs'),DAYTONA_API_KEY:'fixture-key',DAYTONA_SNAPSHOT:'fixture-snapshot',MEDIA_CAPTURE_KIT_DIR:kit,OPENROUTER_API_KEY:'fixture-provider-key-123456789',CODEX_MODEL:'fixture-model',CODEX_REASONING_EFFORT:'medium'}
+ const env={...process.env,HOME:path.join(root,'local-home'),PATH:bin+path.delimiter+process.env.PATH,FIXTURE_ROOT:root,FIXTURE_MUTATE:typeof mutate==='string'?mutate:mutate?'yes':'no',FIXTURE_QC:qc,FIXTURE_AUTH_FAIL:authFail?'yes':'no',FIXTURE_BROWSER_FAIL:browserFail?'yes':'no',NODE_OPTIONS:'--require '+path.join(__dirname,'fixtures/fake-daytona.cjs'),DAYTONA_API_KEY:'fixture-key',DAYTONA_SNAPSHOT:'fixture-snapshot',MEDIA_CAPTURE_KIT_DIR:kit,OPENROUTER_API_KEY:'fixture-provider-key-123456789',CODEX_MODEL:'fixture-model',CODEX_REASONING_EFFORT:'medium'}
  // Isolate provider selection from the operator's environment and auth files.
  env.SWEGEN_RV_MODE=settings.rvMode
  env.SWEGEN_SKIP_TASK_ZIP=settings.skipTaskZip?'1':undefined
@@ -139,13 +139,33 @@ test('invalid PR is rejected before local Helix operations or worker creation',a
  assert.match(result.stderr,/--pr must be an HTTPS GitHub pull request URL/)
  assert.deepEqual(events,[])
 })
-test('post-oracle task change cannot produce a completed handoff or delete evidence',async t=>{
+test('post-oracle configuration change cannot produce a completed handoff or delete evidence',async t=>{
  const {root,result,events}=await fixture(t,true)
  assert.notEqual(result.code,0)
  assert.match(result.stderr,/final unchanged task|final LOCAL|final local|unchanged task|final.*oracle/i)
  assert.equal(events.some(x=>x.kind==='delete'),false)
  assert.equal(events.some(x=>x.kind==='stop'),true)
  assert.ok((await fs.readdir(path.join(root,'outputs'))).some(x=>x.includes('recovery-handoff')))
+})
+
+for(const change of ['prompt','metadata'])test(`small ${change} edit reuses the oracle and saved author session`,async t=>{
+ const {root,result,events}=await fixture(t,change)
+ assert.equal(result.code,0,result.stdout+'\n'+result.stderr)
+ const helix=events.filter(x=>x.kind==='helix')
+ assert.equal(helix.filter(x=>x.args[1]==='author').length,1)
+ assert.equal(helix.filter(x=>x.args[1]==='oracle').length,1)
+ const run=path.join(root,'outputs/logs',(await fs.readdir(path.join(root,'outputs/logs')))[0])
+ const reuse=JSON.parse(await fs.readFile(path.join(run,'author-staging/oracle-reuse.json'),'utf8'))
+ assert.notEqual(reuse.oracleInput,reuse.currentInput)
+ assert.match(reuse.executionInput,/^[a-f0-9]{64}$/)
+})
+
+test('oracle reuse after a small edit does not accept a stale QC completion',async t=>{
+ const {result,events}=await fixture(t,'prompt-stale-qc')
+ assert.notEqual(result.code,0)
+ assert.match(result.stderr,/Finalize QC on the unchanged final task/)
+ assert.equal(events.filter(x=>x.kind==='helix'&&x.args[1]==='oracle').length,1)
+ assert.equal(events.some(x=>x.kind==='delete'),false)
 })
 
 test('a passing oracle cannot hide unresolved QC or delete its recovery worker',async t=>{

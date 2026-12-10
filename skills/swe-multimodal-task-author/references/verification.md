@@ -3,6 +3,45 @@
 Use for directing the inner build, reviewing its changes, and validating the task.
 Consult the active template for exact schema and managed-file checks.
 
+## Small edits and oracle reuse
+
+Classify edits by their effect, not line count or queue availability.
+
+- **Small revisions:** prompt wording, labels and media-link corrections; external
+  reasoning; descriptive metadata; semantically identical JSON/TOML formatting;
+  and removing private author clutter. Apply these directly without opening or
+  resuming Helix. Save prose with outer-save-text. Inspect the diff, validate links
+  against the selected files, parse changed metadata/config and check the affected
+  facts. Keep task identity, managed harness and skills intact.
+- **Large or substantive revisions:** initial construction or changes to source
+  behavior, gold, assertions, graded test membership, parser/scoring, executable
+  scripts, dependencies, Docker/runtime settings, or media contents used to establish
+  behavior. Use the recorded inner and run affected controls. Even a one-line
+  behavioral change belongs here. Batch related repairs into one session.
+
+The LOCAL oracle runs after initial technical construction and after substantive
+changes, not after every file save. Reuse an existing full-reward result when its
+executable inputs still match. Prompt, reasoning and descriptive metadata changes
+do not change what the reference executes. The bridge compares an execution
+fingerprint separately from the full task/QC fingerprint. It ignores task prose,
+normalizes JSON/TOML formatting and excludes only task.description, task.keywords
+and metadata.category/subcategory/repo_language from the oracle comparison. Other
+metadata, file contents and modes remain covered. A fresh recorded segment alone
+also does not require a new oracle.
+
+For a request consisting only of small revisions, edit locally using the saved
+context/prose helper as needed. Do not start a build job or join the Helix queue.
+If no prior oracle exists, report that fact; the small edit itself does not require
+creating one. Initial task completion still needs a real passing local oracle.
+Never relabel a remote result as that oracle or alter an old receipt.
+
+Reuse QC only where its dependencies remain valid. Changed prompt meaning or a
+different attachment can require affected prompt/media checks within existing
+probe limits. Do not rerun technical controls or reference execution solely for
+text edits. No edits during an active QC batch or oracle. For each small revision,
+record the changed paths, local checks and reused evidence in the existing staging
+validation-summary.md; keep this bookkeeping outside the task.
+
 ## Contract and environment
 
 Confirm the assigned repository/base and coherent task contract. Captured requirements
@@ -12,7 +51,7 @@ suite. Recheck the active pipeline rather than importing old example exemptions.
 Keep source history needed by author-side checks while flattening runtime history so
 the solver cannot retrieve the upstream fix.
 
-The inner session maintains `task.toml`, `environment/{Dockerfile,repo,media,skills}`,
+The inner session constructs the substantive contents of `task.toml`, `environment/{Dockerfile,repo,media,skills}`,
 `solution/{solve.sh,gold_patch.diff}` and
 `tests/{test.sh,config.json,test_patch.diff,log_parsers.py,helpers}`. The outer writes
 and saves `instruction.md` in the task and `reasoning.md` in the sibling reasonings
@@ -136,8 +175,9 @@ Use full-suite results as additional evidence. A full upstream snapshot suite ca
 legitimately differ after a rendering fix; explain those differences. Do not silently
 ignore unrelated failures or require obsolete output merely because it existed before.
 
-After QC, final edits and the inner trace save, run LOCAL `helix task oracle`
-through oracle-start/status. A scratch mounted
+After initial construction or substantive repairs and the inner trace save, run
+LOCAL `helix task oracle` through oracle-start/status. Reuse a passing oracle after
+small revisions under the policy above. A scratch mounted
 harness replay is useful isolation but does not replace required local/hosted oracle.
 Revalidate after executable changes; do not replay every expensive check after a pure
 documentation change without a material reason.
@@ -223,10 +263,10 @@ and a short answer to each question with decisive evidence links and any remaini
 issue. Distinguish evidence supporting the answer from gaps it cannot settle. Keep
 review notes outside the task folder and official task ZIP.
 
-If the review exposes a defect, use the recorded inner for technical edits and
-outer-save-text for prose at its assigned destinations. Revisit only affected review
-answers and checks, close/save any reopened inner, and run the final local oracle
-after task-file repairs. An external reasoning-only edit needs content review and
-an updated reasoning hash, without another solver probe or task oracle.
+If the review exposes a defect, classify it using the small-edit policy above.
+Apply small revisions directly and substantive repairs through the recorded inner.
+Revisit only affected review answers and checks, close/save any reopened inner,
+and rerun the local oracle only after substantive changes. Review prose and update
+its hash without another author segment or reference execution.
 Supported disputes remain review-required; missing evidence or genuine unresolved
 defects require an incomplete handoff. Carry those limits into the final summary.

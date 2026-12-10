@@ -58,7 +58,9 @@ laptop is needed. Keep the laptop awake and connected throughout execution.
   for the supplied bridge; genuine approval requests still go to the outer. These
   child-only settings follow the [Codex configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference). PTY tests establish
   transport behavior, not live task access or upload acceptance.
-- The local task is authoritative. The inner makes technical task edits; the outer
+- The local task is authoritative. The inner makes substantive technical edits;
+  small revisions follow [the direct local path](verification.md#small-edits-and-oracle-reuse).
+  A request limited to those revisions does not need a launcher/worker. The outer
   writes and saves instruction.md in the task and reasoning.md in the sibling
   reasonings tree with outer-save-text. Do not make final task edits remotely
   and import a ZIP merely to manufacture a recording.
@@ -72,8 +74,9 @@ laptop is needed. Keep the laptop awake and connected throughout execution.
 - Inspect installed rv version/stages. Run judgment and four probes against isolated
   copies, respecting the assignment budget and shared limit of three substantive
   runs per probe, initial plus two retries, excluding infrastructure failures.
-- After all final edits, close/save inner sessions and use oracle-start. The controller
-  requires the LOCAL official oracle, explicit reward 1.0 and unchanged task hashes.
+- After initial construction or substantive changes, close/save inner sessions and
+  use oracle-start. The controller requires a LOCAL oracle with explicit reward1.0
+  covering executable inputs; small revisions can reuse it without another run.
   Remote Harbor reference checks are development evidence, not the final local oracle.
 
 The launcher automatically packages/audits the official local Helix ZIP plus the

@@ -11,6 +11,7 @@ import shutil
 import stat
 import tarfile
 import tempfile
+import tomllib
 
 ROOT_SKIP = {'jobs', 'qc_artifacts', 'outputs', '.agents', '.codex', '.micro1-helix', '.helix', '.aws'}
 ANY_SKIP = {'node_modules', '.venv', '__pycache__', '.pnpm-store'}
@@ -33,6 +34,38 @@ def valid(name):
 
 def identity(files):
     return hashlib.sha256(json.dumps(files, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def oracle_identity(source, files):
+    """Keep reference execution reusable after prose or descriptive-only edits.
+
+    Full snapshot identities still bind QC and transfers to every task byte.
+    Do not exclude source docs, attachments, identity, runtime settings or test IDs.
+    """
+    execution = {name: dict(info) for name, info in files.items()
+                 if name not in {'instruction.md', 'reasoning.md'}}
+    for name in ('task.toml', 'tests/config.json'):
+        if name not in execution:
+            continue
+        raw = (source / name).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != files[name]['sha256']:
+            raise ValueError('source changed during oracle fingerprint: ' + name)
+        if name.endswith('.toml'):
+            value = tomllib.loads(raw.decode('utf-8'))
+            for section, keys in {'task': ('description', 'keywords'),
+                                  'metadata': ('category', 'subcategory', 'repo_language')}.items():
+                if isinstance(value.get(section), dict):
+                    for key in keys:
+                        value[section].pop(key, None)
+                    if not value[section]:
+                        value.pop(section)
+        else:
+            value = json.loads(raw)
+        # TOML date/time values must retain their type distinction from strings.
+        normalized = json.dumps(value, sort_keys=True, separators=(',', ':'),
+                                default=lambda v: {'toml_type': type(v).__name__, 'value': v.isoformat()})
+        execution[name]['sha256'] = hashlib.sha256(normalized.encode()).hexdigest()
+    return identity(execution)
 
 
 def scan(source):
@@ -171,10 +204,14 @@ def main():
     parser.add_argument('bundle', type=Path, nargs='?')
     parser.add_argument('manifest', type=Path, nargs='?')
     parser.add_argument('--base', type=Path)
+    parser.add_argument('--oracle', action='store_true', help='also report the reference execution fingerprint')
     args = parser.parse_args()
     if args.action == 'scan':
         files, excluded = scan(args.directory)
-        print(json.dumps({'id': identity(files), 'excluded': excluded}))
+        result = {'id': identity(files), 'excluded': excluded}
+        if args.oracle:
+            result['oracle_id'] = oracle_identity(args.directory, files)
+        print(json.dumps(result))
     elif args.action == 'pack':
         result = pack(args.directory, args.bundle, args.manifest, args.base)
         print(json.dumps({key: result[key] for key in ['id', 'base', 'changed', 'removed', 'excluded']}))

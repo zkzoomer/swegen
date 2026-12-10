@@ -49,7 +49,10 @@ helix task author
 
 This opens interactive Codex; it is not an ordered form. Supply the task goal,
 scope/exclusions, supplied task text, media paths, technical build request and
-validation criteria. The inner session makes technical task-file changes. It may flag factual
+validation criteria. The inner session makes substantive technical changes. Small
+revisions use the direct local path in
+[verification.md](verification.md#small-edits-and-oracle-reuse), without joining
+the shared Helix queue. It may flag factual
 gaps in supplied text; the outer revises and saves its prose with outer-save-text.
 
 Prepare capture prerequisites in an outer disposable scaffold first. If a preliminary
@@ -68,8 +71,8 @@ absence of a transcript in the task folder does not prove absence of a saved tra
 
 ## Local oracle
 
-After ALL final edits and saved author segments release the writer lock, run on
-the LOCAL machine (the automated flow uses oracle-start/status):
+After initial technical construction or substantive repairs, save/close author
+segments and run on the LOCAL machine (the flow uses oracle-start/status):
 
 ```bash
 helix task oracle
@@ -79,6 +82,9 @@ Helix uses a pinned Harbor runner and Docker. The oracle runs the supplied refer
 solution, collects its change, and grades through the task verifier. It does not ask
 a solver model to implement the task. Independently establish starter failures and
 fair alternatives; a green oracle proves only the reference path passes its verifier.
+Reuse a passing result after small edits when executable inputs still match.
+Prompt/prose or descriptive metadata changes need local review, not another
+session or reference execution. See verification.md for classification and QC reuse.
 Local success does not replace required hosted checks.
 
 The first run needs setup network access. On cancellation, wait for Docker cleanup.
@@ -108,8 +114,8 @@ The outer keeps `reasonings/<task-folder>/reasoning.md` current during building 
 polishing, then saves the reviewed final platform fields with outer-save-text.
 Return its path/hash for direct entry into the platform. This file stays outside
 the task and official ZIP. External reasoning-only saves need no resumed author
-session or new task oracle; any migration removing task-root reasoning changes task
-inputs and needs the final oracle. Use authoring.md for the exact field mapping.
+session or new task oracle. Migration removing legacy task-root reasoning also
+does not change executable inputs. Use authoring.md for the exact field mapping.
 
 ## Optional upload and platform gates
 

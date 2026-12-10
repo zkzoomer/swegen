@@ -7,10 +7,16 @@ outer-save-text saves staged instruction.md inside taskDir and staged reasoning.
 at reasoningFile in the sibling reasonings tree. Only that file belongs in each
 reasoning folder. The returned taskChanged flag distinguishes task edits (including
 legacy task-root reasoning removal) from external reasoning-only saves.
+taskChanged is a full-task/QC change flag, not an instruction to rerun the oracle.
+Small prompt/prose edits need no inner session. For a standalone prose-only request,
+the helper can use the latest closed run's saved `--context` and staging without a
+live bridge; verify that it names the intended canonical task and no writer is active.
+This does not launch a new swegen job or certify old QC against changed wording.
 When polishing, include the CURRENT absolute context filename and staging path in
 the first inner request. A resumed conversation can remember an old run or inherit
 its old bridge context; use the supplied current file and explicit `--context`
-when needed. Do not write new drafts to the previous run. If the conversation is
+when needed. In an active polishing job, write drafts only to that job's staging.
+If the conversation is
 read-only, use the visible supported session menu to open an editable conversation
 within the same Helix process; never rewrite session databases or journals.
 The examples below use shell variables filled from that actual context:
@@ -143,11 +149,14 @@ node "$helper" oracle-wait --timeout 45
 Only after all author sessions have closed with saved traces. This invokes LOCAL
 `helix task oracle --output json` on the linked task. It is asynchronous; poll status
 and inspect its full log. passed requires exit zero, explicit full reward and stable
-input hashes. Reopen the inner for repairs if needed, then save/close and rerun. Any
-final task change invalidates the prior oracle. Do not replace this with a remote
-Harbor result or an agent's verbal pass claim. oracle-start reuses an already
-passing oracle on the same input hash; a fresh inner segment alone is not a reason
-to repeat it.
+input hashes during execution. Run it after initial construction and substantive
+changes under [the edit policy](verification.md#small-edits-and-oracle-reuse).
+Small revisions reuse the passing result for identical executable inputs.
+oracle-start returns reused=true without launching Helix in that case, preserving
+the original input and returning currentInput; staging/oracle-reuse.json records
+the two full hashes and execution hash. Full task hashes still govern QC and
+packaging. Do not replace a required oracle with a remote result or verbal claim.
+A fresh inner segment alone also does not require another oracle.
 
 After QC, final prose saving and the final local oracle, write validation-summary.md
 in local staging. The controller packages the official ZIP and validates the handoff.

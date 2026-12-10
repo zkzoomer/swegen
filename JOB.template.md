@@ -21,7 +21,9 @@ wording. Follow references/authoring.md for this user-assigned writing workflow.
 
 Use the skill's recovery and QC helpers to handle authentication, authorized
 approvals and verifier-scope review within this job. Close/save the inner during
-long remote builds/QC to release the shared local Helix queue; reopen for edits. Narrow job-local runtime-helper repairs in staging are allowed;
+long remote builds/QC to release the shared local Helix queue; reopen for substantive
+technical edits. Apply the skill's small revisions directly without a Helix session
+or oracle rerun. Narrow job-local runtime-helper repairs in staging are allowed;
 record them and preserve task/provenance boundaries. No third supervisor is required.
 
 Apply the skill's stopping criteria before expensive stages and after new findings.
@@ -34,8 +36,10 @@ authorize deleting task files, unclaiming a task or replacing its assigned PR.
 ## Delivery
 
 Capture and run development verification/judges/probes on the compute worker. Keep
-technical task edits recorded locally, close/save every inner session, and pass the FINAL
-LOCAL `helix task oracle` on the unchanged task. Write validation-summary.md in local
+substantive technical edits recorded locally and close/save every opened inner session.
+Run the LOCAL oracle after initial construction or large changes affecting execution,
+grading or environment; reuse full reward for unchanged executable inputs after small
+revisions. Write validation-summary.md in local
 author staging and run qc-finalize. Unresolved QC prevents a normal handoff;
 supported disputes are labeled review-required. The controller creates the official task ZIP and audited handoff,
 saves all available review evidence, and cleans up the compute worker.

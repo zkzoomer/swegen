@@ -72,6 +72,6 @@ export async function saveTaskText(context: {staging: string; taskDir: string; l
   const taskChanged = !external || Boolean(prior)
   await fs.appendFile(path.join(context.logs, 'outer-text-writes.jsonl'), JSON.stringify({timestamp: new Date().toISOString(), name, saved: destination, sha256, bytes: Buffer.byteLength(text), taskChanged}) + '\n', {mode: 0o600})
   return {saved: destination, sha256, bytes: Buffer.byteLength(text), taskChanged, note: taskChanged
-    ? 'Task files changed; a final oracle must cover these inputs'
+    ? 'Task prose changed; review affected prompt/media QC. Unchanged executable inputs can reuse a passing local oracle.'
     : 'External platform reasoning saved; task inputs are unchanged'}
 }

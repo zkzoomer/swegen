@@ -1,7 +1,9 @@
 # Five-lane QC and bounded repairs
 
 Use after clean starter/reference controls and remote reference reward 1.0 are
-verified. The final official LOCAL oracle runs after QC and all final edits.
+verified. The official LOCAL oracle covers initial construction and substantive
+repairs; small revisions reuse it under
+[the edit policy](verification.md#small-edits-and-oracle-reuse).
 This procedure is the user's automation policy. The master PDF defines the four
 manual probes; it does not prescribe this parallelism or the three-run limit.
 
@@ -310,6 +312,6 @@ Keep the latest original probe and judge Markdown, raw result JSON and retry led
 in private staging. Preserve FAILs and errors exactly. Extract Markdown with
 `scripts/stage_qc_reports.py STAGING PRIVATE_REVIEW_DIR` when needed. This helper
 rejects task destinations. Never copy `qc_artifacts/` into a managed task or task ZIP.
-If polishing an older task, preserve its reports privately, then have the recorded
-inner remove the task copy before the final oracle. Return concise findings in chat.
+If polishing an older task, preserve its reports privately, then remove the private
+task copies directly under the small-edit policy. Return concise findings in chat.
 Keeping reports does not require rerunning probes.

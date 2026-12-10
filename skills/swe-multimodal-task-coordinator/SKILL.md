@@ -22,6 +22,12 @@ Use the existing linked folder when supplied. For drafts, use `--polish --task-d
 and supply `--resume-from <prior run>` to retain existing QC history. Never start two
 writers for the same task. Let swegen serialize local Helix operations; remote work
 can overlap. The outer should close/save its inner during long builds and QC.
+For small revisions to an existing draft, follow the author's
+[small-edit policy](../swe-multimodal-task-author/references/verification.md#small-edits-and-oracle-reuse).
+Do not launch a new swegen job, worker or Helix session for a request limited to
+prompt/prose, descriptive metadata or private-clutter cleanup. Have an active worker
+apply these directly and reuse valid oracle evidence. Large changes affecting
+execution, grading or environment require recorded work and a new local oracle.
 
 Before suitability screening or QC, check that the first task prompt is only a short,
 natural "fix this issue" request plus media links. No API names or explanatory details
@@ -68,7 +74,8 @@ before the final oracle and packaging: brief evidence-backed answers on reproduc
 realism, verifier fairness and whether probe findings hold up. Keep these in staging's
 validation-summary.md. Reuse existing evidence and steer only demonstrated repairs
 within the established scope and run limits.
-Verify current canonical files, saved trace, final local oracle and original QC
+Verify current canonical files, saved technical provenance, local oracle coverage
+of executable inputs (including justified reuse after small revisions), and original QC
 evidence; an outer's exit or ZIP alone proves none of these. Require the matching
 reasonings/<task-folder>/reasoning.md maintained through
 drafting and polishing, containing the platform fields and per-file media provenance.
