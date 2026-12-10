@@ -28,7 +28,8 @@ export async function verifyTaskBinding(task: string, taskUrl: string, polishing
         const parsed: unknown = JSON.parse(await fs.readFile(marker, 'utf8'))
         if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) value = parsed as Record<string, unknown>
       } catch (error) { if (!(error instanceof SyntaxError)) throw error }
-      if (value?.contract_name === 'CliWorkspaceMarkerV1' && value.contract_version === 1) {
+      if (value?.contract_name === 'CliWorkspaceMarkerV1' && value.contract_version === 1 ||
+          value?.format === 2 && value.environment === 'production') {
         if (value.task_id !== taskId || !pipelineId || value.pipeline_id !== pipelineId)
           throw new Error('Local Helix workspace marker does not match --task-url task and pipeline')
         if (typeof value.workspace_id !== 'string' || !value.workspace_id)

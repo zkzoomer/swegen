@@ -62,3 +62,54 @@ test('rewriting earlier journal history is rejected even with an updated receipt
  await f.write({append:false,thread:'different-thread-with-longer-content'})
  assert.equal((await verifyAuthorJournal(f.task,baseline,f.roots)).saved,false)
 })
+
+async function nativeFixture(t){
+ const f=await fixture(t)
+ const nativeJournal=path.join(path.dirname(f.journal),'native-session')
+ await fs.rename(f.journal,nativeJournal);f.journal=nativeJournal
+ await fs.writeFile(path.join(f.task,'.helix-workspace'),JSON.stringify({format:2,environment:'production',workspace_id:'workspace',task_id:'task',pipeline_id:'pipeline'}))
+ f.writeNative=async ({append=false,complete=true,recordedAt=Math.floor(Date.now()/1000),...overrides}={})=>{
+  const file=path.join(f.journal,'events.jsonl')
+  const prior=append?await fs.readFile(file).catch(()=>Buffer.alloc(0)):Buffer.alloc(0)
+  const records=[{helix_event:'capture_started',recorded_at:recordedAt,session_id:'native-session'},{helix_event:'capture_ended',recorded_at:recordedAt,complete}]
+  const data=Buffer.concat([prior,Buffer.from(records.map(JSON.stringify).join('\n')+'\n')])
+  await fs.writeFile(file,data)
+  const receipt={session_id:'native-session',workspace_id:'workspace',environment:'production',thread_id:'thread',sent:data.length,
+   parts:[{session_id:'native-session',from:0,server_length:data.length,sending:null,opened:true,closed:true,stored_thread_id:'thread'}],...overrides}
+  await fs.writeFile(path.join(f.journal,'session.json'),JSON.stringify(receipt))
+ }
+ return f
+}
+test('Helix 0.4 native closed append receipts bind the full journal to the workspace',async t=>{
+ const f=await nativeFixture(t),baseline=await snapshotAuthorJournals(f.task,f.roots)
+ await f.writeNative()
+ const proof=await verifyAuthorJournal(f.task,baseline,f.roots)
+ assert.equal(proof.saved,true);assert.equal(proof.journal,f.journal)
+ assert.equal(proof.sha256,crypto.createHash('sha256').update(await fs.readFile(path.join(f.journal,'events.jsonl'))).digest('hex'))
+ const resumed=await snapshotAuthorJournals(f.task,f.roots)
+ assert.equal((await verifyAuthorJournal(f.task,resumed,f.roots)).saved,false)
+ await f.writeNative({append:true})
+ assert.equal((await verifyAuthorJournal(f.task,resumed,f.roots)).saved,true)
+})
+for(const [name,change] of [
+ ['wrong workspace',s=>{s.workspace_id='other'}],['unacknowledged bytes',s=>{s.sent--}],
+ ['incomplete server coverage',s=>{s.parts[0].server_length--}],['unclosed part',s=>{s.parts[0].closed=false}],
+ ['pending send',s=>{s.parts[0].sending={from:0}}],['wrong thread',s=>{s.parts[0].stored_thread_id='other'}],
+ ['gap before part',s=>{s.parts[0].from=1}],['missing parts',s=>{s.parts=[]}],
+ ['duplicate parts',s=>{s.parts.push({...s.parts[0]})}],['missing thread',s=>{s.thread_id=''}],
+])test(`Helix 0.4 rejects ${name}`,async t=>{
+ const f=await nativeFixture(t),baseline=await snapshotAuthorJournals(f.task,f.roots)
+ await f.writeNative()
+ const file=path.join(f.journal,'session.json'),receipt=JSON.parse(await fs.readFile(file,'utf8'));change(receipt)
+ await fs.writeFile(file,JSON.stringify(receipt))
+ assert.equal((await verifyAuthorJournal(f.task,baseline,f.roots)).saved,false)
+})
+test('Helix 0.4 rejects incomplete captures and rewritten prior history',async t=>{
+ const f=await nativeFixture(t),baseline=await snapshotAuthorJournals(f.task,f.roots)
+ await f.writeNative({complete:false})
+ assert.equal((await verifyAuthorJournal(f.task,baseline,f.roots)).saved,false)
+ await f.writeNative();const resumed=await snapshotAuthorJournals(f.task,f.roots)
+ const file=path.join(f.journal,'events.jsonl');await fs.writeFile(file,(await fs.readFile(file,'utf8')).replace('capture_started','capture_changed'))
+ await f.writeNative({append:true})
+ assert.equal((await verifyAuthorJournal(f.task,resumed,f.roots)).saved,false)
+})

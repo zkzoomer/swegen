@@ -21,6 +21,7 @@ import {helixLaunchEnvironment} from './helix-launch'
 import {verifyTaskBinding} from './task-binding'
 import {prepareCaptureBrowsers, provisionCaptureBrowsers} from './capture-browsers'
 import {reasoningFileForTask} from './task-text'
+import {snapshotAuthorJournals} from './helix-journal'
 
 dotenv.config({quiet: true})
 const PROJECT = path.resolve(__dirname, '..')
@@ -144,15 +145,11 @@ async function runOuter(workspace: string, logs: string, context: string): Promi
 // copying and concatenating full sessions into an unrelated console transcript.
 async function recordLocalJournals(logs: string, task: string, started: number): Promise<void> {
   if (!task) return
-  const journals = path.join(os.homedir(), '.micro1-helix/journal/author')
-  let entries: string[] = []
-  try {entries = await fs.readdir(journals)} catch {return}
   const matches: string[] = []
-  for (const name of entries) {
-    const directory = path.join(journals, name)
+  for (const directory of (await snapshotAuthorJournals(task)).entries.keys()) {
     try {
       const metadata = path.join(directory, 'session.json')
-      if ((await fs.stat(metadata)).mtimeMs >= started && (await fs.readFile(metadata, 'utf8')).includes(task)) matches.push(directory)
+      if ((await fs.stat(metadata)).mtimeMs >= started) matches.push(directory)
     } catch {}
   }
   await fs.writeFile(path.join(logs, 'helix-journals.json'), JSON.stringify({journals: matches}, null, 2) + '\n', {mode: 0o600})

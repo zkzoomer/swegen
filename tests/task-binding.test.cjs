@@ -23,6 +23,18 @@ test('a wrong task or pipeline is rejected before status or compute',async t=>{
   await assert.rejects(verifyTaskBinding(dir,url,true,()=>{throw new Error('status must not repair a mismatch')}),/does not match/)
  }
 })
+test('Helix 0.4 format 2 markers verify without status and reject mismatched identity',async t=>{
+ const current={format:2,environment:'production',task_id:'task-id',pipeline_id:'pipeline-id',workspace_id:'workspace-id'}
+ const dir=await draft(t,current)
+ const before=await fs.readFile(path.join(dir,'.helix-workspace'))
+ assert.deepEqual(await verifyTaskBinding(dir,url,true,()=>{throw new Error('status has no task ID in Helix 0.4')}),
+  {method:'native-workspace-marker',taskId:'task-id',pipelineId:'pipeline-id',workspaceId:'workspace-id'})
+ assert.deepEqual(await fs.readFile(path.join(dir,'.helix-workspace')),before)
+ for(const change of [{task_id:'other'},{pipeline_id:'other'},{workspace_id:''}]){
+  const invalid=await draft(t,{...current,...change})
+  await assert.rejects(verifyTaskBinding(invalid,url,true,()=>{throw new Error('must not repair marker')}),/does not match|workspace_id/)
+ }
+})
 test('incomplete native bindings and symlinks are rejected',async t=>{
  const dir=await draft(t,{...marker,workspace_id:''})
  await assert.rejects(verifyTaskBinding(dir,url,true,async()=>''),/workspace_id/)

@@ -27,23 +27,13 @@ def operation(args):
     return args[0] if args else 'help'
 
 
-def read_only(args):
-    """Doctor can bypass the queue; task status opens Helix's state writer."""
-    args = list(args)
-    if args[-2:] == ['--output', 'json']:
-        args = args[:-2]
-    return args == ['doctor']
-
-
 def main():
     executable, *args = sys.argv[1:]
     # These do not take Helix's writer and remain usable inside an author session.
     if not args or any(arg in ('--help', '-h', '--version') for arg in args) or args[0] in ('help', 'version'):
         os.execv(executable, [executable, *args])
-    if read_only(args):
-        env = os.environ.copy()
-        env.pop('SWEGEN_AUTHOR_STATUS_FD', None)
-        os.execve(executable, [executable, *args], env)
+    # Helix 0.4 doctor also acquires run/state.lock. Queue diagnostics alongside
+    # other state operations rather than racing concurrent startup preflights.
     if os.environ.get('SWEGEN_HELIX_ACTIVE'):
         print('Close and save the active Helix author session before running another Helix command.', file=sys.stderr)
         return 75
