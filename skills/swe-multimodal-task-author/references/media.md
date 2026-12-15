@@ -96,16 +96,21 @@ cannot show whether the later scroll was respected. For later edits see the
 
 ## Inspect and package
 
-Watch the whole recording, including pauses. Inspect short transitions at native
-resolution and timing, and stills or document pages in order. Verify duration,
-legibility, relevant before/action/after state, and that required facts survive normal
-sampling. The shipped video workflow extracts frames; do not rely on audio alone.
+Watch the full sequence at normal speed. Inspect short transitions at native
+resolution and timing. Read stills and document pages in order. Check that the
+initial state, action and consequence remain legible under normal frame sampling.
+The reader extracts frames. If speech or sound is essential, show it in faithful
+visible captions or an on-screen transcript, not explanatory hints.
 
-Every attachment must exist, be nonempty, have a purpose, and be named in the prompt
-at `/media/...`. Avoid whitespace, quotes, and brackets in filenames. Captured guidance
-mixes MB/MiB for 25-per-file and 100-total limits; check current enforced byte limits
-and stay comfortably below both interpretations. Use `Recreated Media` for new captures
-and accurate visual role/format metadata.
+Use a plain image or a format the supplied skills can open, such as PDF,
+Office, SVG or video. Verify rendering in the solver environment. Each file
+must be nonempty and **at most 25 MiB**, with **at most 100 MiB total**.
+No whitespace, quotes or brackets in filenames. Use `Recreated Media` for new
+captures and accurate role and format metadata.
+
+Check filenames, metadata, embedded text, visible content and solver-visible
+repository history. Keep personal data, credentials, answers, hidden tests and
+author artifacts out of both the media and the solver workspace.
 
 Open the exact prompt paths in the built image. Compare the full shipped inventory
 with the links in both directions. An unlinked reference can still be read;

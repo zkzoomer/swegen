@@ -15,22 +15,26 @@ trials or replacement of an assignment.
 
 ## Eliminate poor bets first
 
-1. **Verify the source first.** Require a merged upstream PR in an open-source
-   repository with a permissive license allowed by the pipeline. Verify the
-   owner, repo, PR URL, merge and base commit. Check the license at that base,
-   including any separate terms for affected packages and shipped files. Public
-   visibility alone is not a license. A prepared seed cannot replace a PR.
-   Check duplicates, claims, cancellations and prior no-media results. Honor exclusions
-   and don't offer a taken PR as new. Check tests, offline prerequisites and
-   the cost of the real browser or service.
+1. **Verify the source first.** Require a merged upstream GitHub PR in a
+   public open-source repository with a permissive license allowed by the pipeline.
+   Verify owner, repo, PR URL, merge and base commit. Confirm redistribution at
+   that base, including separate terms on affected packages and shipped files.
+   A seeded idea still needs a qualifying PR. Check duplicates, claims,
+   cancellations and prior no-media results before investing. Honor exclusions
+   and don't offer a taken PR as new. Require enough code to investigate and
+   an existing test suite. Check offline setup costs.
 2. **Show where supported use breaks.** Establish the expectation from docs,
    tests or product behavior, not the new patch. Compare the same ordinary input
-   on base and reference. Note the first visible difference and the next action.
+   at the PR's base commit and with its fix. Look for follow-up changes needed
+   to finish the fix. If the merge still fails, test a specific follow-up or
+   drop the candidate when no credible fix remains. Note the first visible
+   difference and next action.
    A still can suffice for a static defect. Reuse matching evidence. A failed
    setup is not a reproduction.
 3. **Separate finding the bug from fixing it.** With only a neutral fix request,
    what does a frame, gesture or document establish that authentic source,
-   demos and siblings don't? Assume the solver knows it. Trace or try the
+   demos and siblings don't? Could the solver identify the cause or make the
+   repair without seeing it? Then assume a correct diagnosis. Trace or try the
    cheapest reasonable repair through the next interaction. What still goes wrong?
    Use the [borderline checks](references/difficulty-and-trace-review.md) if unsure.
 
@@ -43,12 +47,27 @@ trials or replacement of an assignment.
   point and the result that would change the decision.
 - **Go** when the contrast is reproducible, the visual fact matters and real
   repair work remains. Describe how a public check would distinguish the partial
-  repair from upstream while accepting a different correct implementation. A
-  finished verifier and paid ablation are not intake requirements.
+  repair from the working reference while accepting another correct approach.
+  A finished verifier and paid ablation are not intake requirements.
 
-Record the decision and uncertainty privately. Pass the coordinator and author
-the PR URL, base, license evidence, prior support, reproduction and visual fact,
-cheap repair and its counterexample, valid alternative, exclusions and remaining
-risk. Mark observations versus predictions. Keep this out of solver text.
-[Examples](references/past-tasks.md)
-illustrate decisions, not pass-rate forecasts.
+Record each decision and its uncertainty privately. For a Go, pass the PR URL,
+base, license evidence, relevant follow-ups, prior support, reproduction,
+decisive observation and proposed Domain to the coordinator and author.
+Include the cheap repair and counterexample, valid alternative, exclusions and
+risk. Separate observations from predictions. Keep this out of solver text.
+[Examples](references/past-tasks.md) illustrate decisions, not pass-rate forecasts.
+
+## Choose one Helix Domain
+
+Choose by **how you can tell there is a bug**, not the attachment extension.
+For example, a stale selection needs video if the change matters, but is an
+interface state bug if a still shows the displayed and applied values disagree.
+
+| Domain | Decisive evidence |
+| --- | --- |
+| Code is colored incorrectly | Wrong highlighting exposes a grammar, parsing or tokenization defect. |
+| Video or GIF behaviour bug | The order or timing across frames or steps reveals the failure. |
+| Interface state bug | After an interaction, what the UI shows disagrees with what the software does. |
+| Screenshot symptom to debug | A still shows a measurable symptom whose visual clues lead to the cause. |
+
+Domain is a Helix tag. Use the template's task type and subcategory in `task.toml`.

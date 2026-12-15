@@ -52,8 +52,9 @@ audit outside the inner handoff. Never edit Helix's guidance, journals or upload
 
 ## First prompt: a simple request and media
 
-The first prompt is one short, natural request to fix the
-issue shown in the media. Vary the wording a little, as a user would:
+State what the user tried to do in the Helix bug description. Show that action
+or its context in the linked media. For this workflow the first solver prompt
+is just a short, natural request to fix the issue shown, plus the links:
 
 - "Can you fix the issue shown here?"
 - "Can you fix this?"
@@ -75,6 +76,7 @@ Use the corresponding links for screenshots or documents. Reference every select
 attachment at its actual `/media/...` path. Attachment selection and provenance still
 follow [media.md](media.md).
 
+Remove the template comment from `instruction.md` before delivery or upload.
 The request and media references are the entire first prompt. No API names, issue
 descriptions, requirements or hints. There are **no first-attempt exceptions** for
 a verifier or judge. Keep tests within the media and existing public
@@ -122,14 +124,15 @@ open the media would have to guess. Ground this in the actual attachments.
 
 # The correct change
 
-Describe the correct change at a high level, consistent with the final reference
-and the task's observable contract.
+Describe how the reference fixes the cause. Explain any departures from the
+merged production fix, including trims or necessary follow-up changes, and why.
 
 # How the change is tested
 
 Explain what the fail_to_pass tests exercise and how they distinguish a real fix
 from an incorrect or missing one. Summarize rather than listing tests individually.
-Explain relevant preservation checks and any narrow regression coverage honestly.
+Explain relevant preservation checks. If coverage is thin, explain why and
+what the available suite does and does not establish.
 
 # Source
 

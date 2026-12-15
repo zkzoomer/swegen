@@ -40,17 +40,20 @@ can cite matching previous proof without a new launch. Don't rewrite receipts.
 
 ## Contract and environment
 
-Verify the merged PR, repository and base commit against the assignment. Require
-an open-source repository with a permissive license allowed by the pipeline.
+Verify the merged GitHub PR, repository and base commit against the assignment.
+Require a public open-source repository with a permissive license allowed by
+the pipeline and redistribution rights for the material used.
 Check the root license and any package or file-specific terms covering the
 repair and shipped source at that base. Preserve the root license and required
 notices. Record the PR URL, base, license name and supporting paths in staging.
 Reuse verified intake evidence. If proof is missing, hold for the missing fact.
 If there is no qualifying PR or the license is incompatible, stop.
 
-Check the active pipeline's other repository requirements. Captured criteria
-include a real non-toy repository, at least 30 files and ten commits, meaningful
-activity from 2023 onward, and an existing suite.
+Require enough real code to investigate the bug and an existing test suite.
+Put the PR's base commit in `environment/repo/`, not the merge or current tip.
+Use the active template's task type and subcategory values in `task.toml`.
+Check the active pipeline for any additional size or activity criteria. The
+local ZIP audit requires ten readable commits when it finds vendored Git history.
 Keep source history needed by author-side checks while flattening runtime history so
 the solver cannot retrieve the upstream fix.
 
@@ -61,9 +64,11 @@ and saves `instruction.md` in the task and `reasoning.md` in the sibling reasoni
 tree for direct platform entry. Follow the active template without restoring the
 obsolete task-root reasoning file. Preserve supplied managed blocks even inside otherwise editable files.
 
-Pin appropriate runtimes, package managers, dependencies, browser binaries, fonts,
-and renderers. Test the real image at actual CPU/memory limits and offline where
-required. Browser geometry/focus needs a real browser; jsdom alone is insufficient.
+Install all dependencies at image build time, including required fonts,
+rendering tools and browsers. Pin the runtime and package manager. Keep the
+template's separate verifier environment. Test the image at actual CPU/memory
+limits and offline where required. Browser geometry and focus need a real
+browser; jsdom alone is insufficient.
 Preserve template networking/privilege setup, managed harness/parser/helpers, runtime
 skills, and `skills_dir`. Do not add verifier image overrides or separate verifier
 Dockerfiles. Captured agent timeout range is 3600–7200 seconds.
@@ -75,22 +80,24 @@ memory, to diagnose OOMs. Do not change production behavior to accommodate build
 Keep authentic source history ending at the assigned base for author-side repository
 checks. Use a named base branch/ref: a detached shallow checkout can leave .git/refs
 empty, which file-only snapshot/ZIP transports omit and Git then fails to recognize.
-Do not invent commits or fetch later answer-bearing history. Exclude upstream .git
-from the image build context where supported; preserve the managed history-flattening
+Inspect follow-up fixes privately. Never invent commits or bring later
+answer-bearing history into the starter. Exclude upstream .git from the image
+build context where supported; preserve the managed history-flattening
 block and verify the solver has only its clean initial commit.
 
 ## Reference and tests
 
-Use the merged upstream production fix for `gold_patch.diff`. A prepared seed,
-issue or standalone patch cannot replace the PR, even if supplied by the operator.
+Use the merged upstream production fix in `solution/gold_patch.diff` wherever
+it satisfies the task. A seed, issue or standalone patch cannot replace the PR.
+Keep unrelated hunks, documentation and graded tests out. Compare the retained
+hunks with upstream. If the merge is insufficient, check follow-up fixes and
+correct only the demonstrated gap in the assigned scope. Explain what differs
+and why in [The correct change](authoring.md#reasoning). Never present a custom
+equivalent as upstream or change gold to tune difficulty.
 
-Keep gold general across the assigned behavior. Disclosed trims may omit unrelated files
-or hunks, documentation and tests; they must not rewrite upstream logic into a custom
-equivalent. A custom repair is an alternative implementation, not upstream gold.
-The upstream PR does not automatically expand the graded task specification; solvers
-may use other correct implementations. `solve.sh` applies the reference in the supported template.
-Compare retained hunks with the merged diff; re-record or verify the working capture
-against that fix.
+Verify that `solve.sh` applies the reference, that it fixes the cause beyond
+the example and that the working capture matches it. Neither the PR nor a
+follow-up expands what the solver must implement.
 
 Generate hidden tests in `test_patch.diff` using real public interfaces and supported
 compositions. Use representative input/state/boundary variants, not an automatic
@@ -123,25 +130,27 @@ the supporting media observation or measured starter behavior in the private
 contract table before adding a requirement. A probe asking for another case
 does not establish that the case belongs in scope.
 
-Every added hidden test, including P2P, needs its own accurate What/How/Why
-docstring. Explain why it belongs to the same task and why another correct
-implementation can pass. For chosen tolerances or
-thresholds, explain the harmless variation allowed and why the defect still fails;
-do not claim unmeasured calibration. The local ZIP audit requires at least
-15 P2P cases and flags fewer than 100. Justify coverage limitations from the
-available suites. At least one F2P is required; there is no target count.
+Give each hidden F2P a short What/How/Why docstring: what it asserts, how it
+observes the behavior and why that matters. Use the same convention for new
+hidden P2P tests. Justify tolerances from measured variation. Require at least
+15 P2P cases. Aim for 100 when the relevant suite is stable and fast. Explain
+thin coverage in [How the change is tested](authoring.md#reasoning); don't pad
+the suite. At least one F2P is required; there is no target count.
 
-Protect every graded F2P/P2P test file in `protected_paths`; no pattern may overlap a
-production gold path. Move graded inline tests out of editable production source when
+Include every graded test file in `tests/test_patch.diff` and the template's
+`protected_paths`. No protection pattern may overlap a production gold path.
+Move graded inline tests out of editable production source when
 needed, preserve module wiring, and update IDs. Use distinctive hidden filenames such
 as the realm's `sequoia` marker. Managed reconstruction excludes/restores protected
 edits; a modification flag is diagnostic, not automatically proof of cheating or zero.
 
-Configure exact `test_cmd`, `log_parser`, `fail_to_pass`, `pass_to_pass`, and
-`protected_paths` using current schema. Copy IDs from parsed execution, not guessed
-test names. Expose framework report files to parser input where needed. Keep streams
-parseable and ANSI-free through supported runner/config commands; preserve exit codes
-through pipes. Do not patch the managed parser to make a task pass.
+Set the exact `test_cmd`, `log_parser`, `fail_to_pass`, `pass_to_pass` and
+`protected_paths` in `tests/config.json`. Populate IDs from parsed reference
+execution and verify them against the Oracle logs. Never guess names. Expose
+framework reports to the parser, keep streams ANSI-free and preserve exit codes
+through pipes. Missing IDs, unexpected skips, compilation errors and broken
+environments must fail the run, not silently pass or count as intended starter
+failures. Diagnose the cause separately. Don't modify managed scripts or helpers.
 
 ## Before paid probes
 

@@ -53,16 +53,19 @@ for repairs and disputes. Don't append a fixture for every suggestion.
 
 ## Count the hosted attempts
 
-Use the configured stages and authorized budget. The target here is **Cheap
-0–1 genuine full passes in four, then Frontier 1–2 in four on the same version**.
-Zero Cheap passes can advance after a valid screen. A second Cheap or third
-Frontier pass exceeds its ceiling. Don't spend remaining trials just to confirm
-an already impossible split. If the live configuration differs, report what
-ran and what it establishes, not an invented four-run result.
+Open every rollout. The **stages and thresholds displayed by Helix for the
+current version** govern hosted advancement. Respect the job's budget. Report
+any difference from the local calibration target separately.
+
+The local target is **Cheap 0–1 genuine full passes in four, then Frontier
+1–2 in four on the same version**. Under that ladder, zero Cheap passes can
+advance after a valid screen. A second Cheap or third Frontier pass exceeds
+its ceiling. Don't buy optional trials to confirm an impossible split. Complete
+required stages before [submission](helix-workflow.md#optional-upload-and-platform-gates).
 
 Report passes/scored and other slot states by tier, both raw and adjudicated.
 Three successes before a cancellation are 3/3 scored, one cancelled. An absent
-stage is not 0/4. An incomplete or contaminated batch cannot establish the target.
+stage is not 0/4. An incomplete or contaminated batch cannot establish the local target.
 Count the latest valid execution after an evidenced infrastructure retry of
 the same slot, showing the failed execution separately. Keep every genuine
 attempt even if later excluded or retried. Four earlier genuine zeros plus

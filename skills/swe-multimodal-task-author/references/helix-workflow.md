@@ -4,12 +4,22 @@ Use for download, session control, uploads, artifact transfers, and recovery.
 
 ## Intake
 
-The [launcher](worker-launch.md#launch-contract) downloads or verifies the assigned
-task before the outer starts. Use context.taskDir. Do not create another task or
-download over a linked draft. Inspect its template, source, media, solution, tests,
-metadata and receipts first. If needed, use supported local
-`helix task references download` before opening the writer. Keep references
-outside the submission.
+**Before launch:** check for duplicates. If authorized to set up a new assignment,
+claim a qualifying seeded idea or create a task in Helix. Enter the repository
+and merged PR, a short title and a bug description stating what the user tried
+to do. Run **Check existing work**.
+Resolve any match before investing. For an existing assignment verify its record
+instead of claiming another. These platform instructions are for the operator
+and outer workflow, not text to paste into the recorded session or solver prompt.
+
+**Before editing:** use the task from **Files**. The [launcher](worker-launch.md#launch-contract)
+downloads it or verifies the linked folder before the outer starts. Use
+`context.taskDir`; never download over a linked draft. Read the active template
+and inspect source, media, solution, tests, metadata and prior receipts.
+Download any **Idea reference** files separately before opening the writer
+(`helix task references download` where supported). Keep them outside the task.
+For access errors see [recovery](recovery.md). For current download, Oracle and
+upload commands see the [Helix CLI guide](https://helix.micro1.ai/settings?tab=cli&docs=getting-started).
 
 Keep the skill and author staging outside the configured task root. Use persistent
 staging for text drafts, captures, job state, frozen verifiers, and selected evidence;
@@ -100,27 +110,45 @@ does not change executable inputs. Use authoring.md for the exact field mapping.
 
 ## Optional upload and platform gates
 
-Only if JOB.md includes upload, use the reviewed linked task after the local
-gates, before the outer exits. Do not ask for repeat approval:
+Upload, hosted evaluation and submission are separate permissions. Carry out
+only the assigned steps within budget. Do not ask for repeat approval. Report
+unavailable or pending gates honestly; don't invent a CLI for website-only steps.
+
+Only if JOB.md includes upload, use the reviewed linked folder after the local
+gates and before the outer exits. Check status and the inventory first. Resolve
+unexpected files or conflicts before running the second command.
 
 ```bash
 helix task status
 helix task upload
 ```
 
-Inspect unexpected files/conflicts first. Confirm the uploaded task version and match
-all later checks/results to it. Upload is distinct from submission. Hosted oracle,
-checks, final-attempt selection/analysis, judge review, later evaluation stages,
-required metadata, and final submission are separate gates. Follow the live pipeline;
-do not hardcode a historical model ladder.
+Confirm the latest uploaded version. Bind each check, note and decision to it.
 
-Run remote evaluation and final submission only within the initial job's authorization
-and spending/retry limits. Do not repeat approvals already granted. If an interface
-for a website-only gate is unavailable, report that gate instead of inventing a CLI
-command or claiming completion. Listing/downloading results is read-only retrieval.
-
-`helix task zip` also supports website upload, but does not repair broken sync state. `helix task download` fetches updates in a linked folder.
-Resolve conflicts before intentionally discarding either version.
+1. **Check duplicates again.** On **Metadata**, enter the [six required answers](authoring.md#reasoning)
+   and verified upstream PR URL, click **Save** and verify persistence. Set all
+   required tags, including one Domain and one Language. Verify the proposed
+   Domain against how the final media reveals the bug, not the file extension.
+   Don't substitute these tags for the template's task type and subcategory.
+2. **Run required task-page checks**, including the hosted Oracle when required.
+   Fix confirmed defects and rerun affected checks. Retry infrastructure failures
+   within limits. Dispute incorrect results with evidence through the authorized
+   review path. A local dispute is not a posted or accepted dispute.
+3. **Read Realism.** Tier 1 continues. For Tier 2 give a specific reason to
+   continue before advancing. Tier 3 blocks progress. These tiers are unrelated
+   to worker networking. Hosted **Probes** are advisory: verify findings, fix
+   confirmed defects and show counterevidence for incorrect findings. This does
+   not waive the separate [local QC gate](qc-loop.md#final-qc-gate).
+4. **Evaluate on this version.** Follow the stages and thresholds Helix displays.
+   [Review every rollout](review-and-calibration.md#count-the-hosted-attempts),
+   including prior attempts. Select **Use as final** for each attempt to submit,
+   add an **Analyze** note explaining each verdict and flag infrastructure
+   failures separately. Follow the [posting boundaries](review-and-calibration.md#trace-review-style).
+5. **Before submission**, confirm the latest version, saved fields, tags, checks,
+   final selections and analyses still match. If a wrong fix passed or a valid
+   one failed, correct the task and rerun affected evaluations before submitting.
+   Revisit affected local gates and recheck the new upload. Submit only when
+   authorized and the current version meets the required gates.
 
 ## Results outside the task root
 

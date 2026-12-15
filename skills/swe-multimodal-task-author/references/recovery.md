@@ -21,9 +21,10 @@ a recoverable fault, a temporary blocker and an unsuitable candidate.
   report the conflict and continue independent work. Repository guidance is distinct
   from managed pipeline instructions. A rollout stopped at an unavailable prerequisite
   is workflow-blocked evidence, not a completed engineering failure.
-- **Optional idea references:** one PERMISSION_DENIED response is not a reason to
+- **Idea references:** one PERMISSION_DENIED response is not a reason to
   repeat the same request or declare the assigned PR unavailable. Use the supplied
-  PR when it establishes the required bug context. Request genuinely missing
+  PR when it establishes the required bug context. Record the missing reference
+  and hold any conclusion that depends on it. Request genuinely missing
   source details, author identity or required metadata once, without
   inventing them or substituting unrelated scope.
 

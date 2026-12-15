@@ -7,8 +7,8 @@ description: Supervise assigned SWE Multimodal bug_fix batches through swegen. S
 
 **Only bug_fix tasks are accepted. Feature tasks are not accepted.**
 
-Before reservation, launch or polish, require a merged upstream PR in an
-open-source repository with a permissive license allowed by the pipeline.
+Before reservation, launch or polish, require a merged upstream GitHub PR in a
+public open-source repository with a permissive license allowed by the pipeline.
 Hold if the evidence is missing. Do not dispatch a confirmed non-PR task or
 an ineligible repository. Verify which supported behavior broke.
 A mixed PR needs a separately reproducible, isolatable fix. Never reserve,
@@ -18,11 +18,11 @@ Don't relabel it or substitute another PR.
 ## Intake and dispatch
 
 - Use [selection](../swe-multimodal-task-selection/SKILL.md) for discovery.
-  Reuse current evidence: PR URL, base, license and supporting paths, prior
-  support, reproduction, decisive visual fact, cheap repair and where it fails,
-  valid alternative, scope and risk.
-  Hold for the cheapest check that resolves a missing fact. Pass this evidence
-  to the author in the private assignment, not in solver text.
+  Pass the verified selection evidence, including necessary follow-ups and
+  [one Domain](../swe-multimodal-task-selection/SKILL.md#choose-one-helix-domain),
+  to the author privately. Confirm the [intake checks](../swe-multimodal-task-author/references/helix-workflow.md#intake)
+  before launch. Reuse an existing assignment; never claim or create a task
+  without authorization.
   The first solver request is only a short neutral fix request and media links.
 - Route analysis or [small edits](../swe-multimodal-task-author/references/verification.md#small-edits-and-oracle-reuse)
   without launching. For assigned builds use the [launcher](../../README.md#launch)
@@ -58,7 +58,9 @@ when no fair path remains.
    final QC evidence. Check the controller's audit and exported ZIP against that
    version, including media and absence of private files. Report the handoff path
    and hash or the explicit ZIP skip. An exit code alone is not readiness.
-2. **Hosted work only if assigned:** apply the [calibration rules](../swe-multimodal-task-author/references/review-and-calibration.md).
+2. **Hosted work only if assigned:** verify the [platform gates](../swe-multimodal-task-author/references/helix-workflow.md#optional-upload-and-platform-gates)
+   and [rollout evidence](../swe-multimodal-task-author/references/review-and-calibration.md)
+   on the latest uploaded version. A local pass cannot override blocked Realism.
    Advance only on a complete, fair screen for that stage. Check the version
    comparison and actual attempts, including decisive passes and failures where
    present. If an unresolved verdict could change qualification, return that

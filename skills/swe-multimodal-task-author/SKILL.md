@@ -7,7 +7,7 @@ description: Build or polish one assigned SWE Multimodal bug_fix as the local ou
 
 **Only bug_fix tasks are accepted. Feature tasks are not accepted.**
 
-Require a merged upstream PR in an open-source repository with a permissive
+Require a merged upstream GitHub PR in a public open-source repository with a permissive
 license allowed by the pipeline. Verify the [source and license](references/verification.md#contract-and-environment)
 before building or polishing. A prepared seed is not a substitute.
 Confirm the existing supported behavior and its failure on the assigned base.
@@ -32,8 +32,8 @@ scope, use [eligibility](references/categories/bug-fix.md) before spending.
 
 ## Build and verify
 
-1. **Reproduce.** Check the native template, offline prerequisites and supplied
-   selection evidence. Run [static preflight](references/qc-loop.md#automated-path)
+1. **Reproduce.** Check [intake and references](references/helix-workflow.md#intake),
+   offline prerequisites and supplied evidence. Run [static preflight](references/qc-loop.md#automated-path)
    before heavy setup. Reproduce one real interaction on base and reference with
    the [capture kit](references/capture-kit.md). Inspect both privately. Choose
    [solver media](references/media.md) that shows the decisive fact, not the answer.
@@ -44,7 +44,7 @@ scope, use [eligibility](references/categories/bug-fix.md) before spending.
    inner terminal. Supply the fixed scope, text, media and technical request.
    The recorded local Helix inner builds the task and integrates selected media.
 3. **Prove the contract.** On clean copies on the same Daytona worker, check the
-   real public path against starter, upstream gold, an independent correct repair
+   real public path against starter, the reference fix, an independent correct repair
    and a plausible partial repair. Follow [verification](references/verification.md).
    Close and save the inner before long builds or QC. Reopen for substantive repairs.
 4. **Freeze and check.** For initial QC run [five lanes](references/qc-loop.md)

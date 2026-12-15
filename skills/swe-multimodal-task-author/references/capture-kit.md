@@ -42,8 +42,9 @@ and verifies files, but does not invoke capture models.
 
 Verify the environment variable and installed builder before capture. If absent,
 report the provisioning gap; do not fetch an unapproved replacement or reconstruct
-the proprietary implementation. Runtime upload supplies tools only; it does not establish capture executor access
-or prove that interactive inner-session control works.
+the proprietary implementation. If project access is missing, direct the
+operator to [Helix Support](https://helix.micro1.ai/pipelines/01a154d7-9d9d-7533-9c26-85b2563f63bf/support).
+Installing the kit does not prove a successful capture.
 
 ## Prepare a capture task
 
@@ -90,8 +91,9 @@ The kit's Harbor trial audit requires an actual trial, not a direct capture.
 
 Check that the bug capture uses the unfixed source, the fixed capture uses identical
 steps, and the repository is restored afterward. Reject copied reference media,
-fake interfaces, overlays, exaggerated settings, and input-driver artifacts. Use the
-kit's native input channel while recording. Open actual frames in temporal order;
+fake interfaces, explanatory overlays, exaggerated settings and input-driver
+artifacts. Follow the [caption rule for essential audio](media.md#inspect-and-package).
+Use the kit's native input channel while recording. Open actual frames in temporal order;
 the kit reward checks basic artifacts, not visual correctness or media necessity.
 
 Use [media selection](media.md#capture-lifecycle) to decide which verified
