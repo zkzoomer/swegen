@@ -94,7 +94,11 @@ export class RuntimeSession {
     this.update('intake', {owner: 'author', action: 'read_assignment'})
     this.receipt('ready', {context: this.context, assignment: path.join(this.logs, 'JOB.md')})
   }
-  provisioned(id: string) {this.workerId = id; this.publish()}
+  workerAllocated(id: string) {this.workerId = id; this.publish()}
+  workerReady() {
+    const operation = [...this.active.values()].find(item => /^(worker|qc)-/.test(item.action))
+    if (!this.finishing && this.phase === 'provisioning' && operation) this.update(operation.action)
+  }
   interact() {this.lastInteraction = Date.now()}
   busy(prefix = '') {return [...this.active.values()].some(op => op.action.startsWith(prefix))}
   get closing() {return this.finishing}

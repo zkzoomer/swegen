@@ -310,7 +310,7 @@ async function control(options: ReturnType<typeof parseArgs>, logs: string, rvMo
         envVars: {MEDIA_CAPTURE_KIT_DIR: runtime.kitDir}}, {timeout: 600})
       console.log(`Compute worker: ${sandbox.id}`)
       workerDeadline = setTimeout(signal, ttl * 60_000)
-      session?.provisioned(sandbox.id)
+      session?.workerAllocated(sandbox.id)
       session?.stop.signal.throwIfAborted()
       if (interrupted) throw new Error('Interrupted during worker creation')
       await prepareWorker(sandbox, rvKey)
@@ -330,7 +330,10 @@ async function control(options: ReturnType<typeof parseArgs>, logs: string, rvMo
       await provisionRuntimeAssets(sandbox, runtime)
       if (interrupted) throw new Error('Interrupted during worker preparation')
       session?.stop.signal.throwIfAborted()
-      if (session) writeContext()
+      if (session) {
+        writeContext()
+        session.workerReady()
+      }
       return new ComputeWorker(sandbox, PROJECT, staging, logs, redactor.redact)
     }
     const acquire = () => worker ??= provision().catch(error => {

@@ -87,6 +87,29 @@ test('status includes queue timing and detects stale controllers instead of trea
  await assert.rejects(awaitResult(session.context,'../unrelated',new AbortController().signal),/Invalid/)
 })
 
+test('first remote job reports execution after lazy setup, without hiding concurrent input',async t=>{
+ const {session}=await fixture(t)
+ let finish
+ const pending=new Promise(resolve=>{finish=resolve})
+ const request=session.schedule('worker-run',async()=>{
+  session.update('provisioning')
+  session.workerAllocated('fake-worker')
+  return pending
+ })
+ try{
+  assert.equal(readStatus(request.context).phase,'provisioning')
+  session.workerReady()
+  assert.equal(readStatus(request.context).phase,'worker-run')
+  session.update('provisioning')
+  const prompt=session.schedule('inner-start',async()=>({event:'input_required'}))
+  await awaitResult(prompt.context,prompt.operation,AbortSignal.timeout(2000))
+  session.workerReady()
+  assert.equal(readStatus(request.context).next.action,'inspect_inner_prompt')
+ }finally{finish({exitCode:0})}
+ await awaitResult(request.context,request.operation,AbortSignal.timeout(2000))
+ assert.equal(readStatus(request.context).next.action,'inspect_inner_prompt')
+})
+
 test('unattended writer deadline does not expire an actively monitored request',async t=>{
  t.mock.timers.enable({apis:['Date','setInterval'],now:Date.now()})
  const {session}=await fixture(t)
