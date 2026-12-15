@@ -119,13 +119,16 @@ test('completion waits ignore an idle composer, stale turns, wrong IDs and parti
  await terminal.sendTracked('Please work')
  await assert.rejects(terminal.sendTracked('Please work'),/pending/)
  const finished=record('turn/completed','new')
+ const usage=JSON.stringify({direction:'server',message:{method:'thread/tokenUsage/updated',params:{
+  threadId:'author',turnId:'new',tokenUsage:{last:{inputTokens:123,cachedInputTokens:100,outputTokens:20},total:{totalTokens:9000}}
+ }}})+'\n'
  await fs.appendFile(events,record('turn/start')+record('turn/started','new')+record('turn/completed','old')+
-    record('turn/completed','new','another')+finished.slice(0,55))
+    record('turn/completed','new','another')+usage+usage+finished.slice(0,55))
  await assert.rejects(terminal.waitForEvent(AbortSignal.timeout(150)),{name:'AbortError'})
  await fs.appendFile(events,finished.slice(55))
  const result=await terminal.waitForEvent(signal)
  assert.equal(result.event,'turn_finished')
- assert.deepEqual(result.turn,{id:'new',status:'completed'})
+ assert.deepEqual(result.turn,{id:'new',status:'completed',usage:{samples:1,input:123,cached:100,output:20}})
  assert.equal(result.traceSaved,false)
  assert.equal(result.screen,undefined)
  terminal.exit()

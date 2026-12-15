@@ -101,3 +101,38 @@ test('unattended writer deadline does not expire an actively monitored request',
  assert.equal(session.closing,true)
  assert.match(await session.done,/Unattended/)
 })
+
+test('runtime measurements separate observed responses from aggregated CLI turns',async t=>{
+ const {metrics}=require('../dist/runtime-metrics.js')
+ const {logs,session}=await fixture(t)
+ session.ready(()=>false)
+ session.record({type:'request',action:'inner-read'})
+ session.update('capture')
+ session.record({type:'inner-usage',usage:{samples:2,input:105,cached:5,output:4}})
+ const usage=path.join(logs,'usage.jsonl')
+ const {context}=session
+ const status=readStatus(context)
+ await fs.writeFile(path.join(logs,'runtime.json'),JSON.stringify({...status,threadId:'fixture-chat'}))
+ await fs.writeFile(path.join(logs,'helix-times.jsonl'),JSON.stringify({enteredAt:Date.parse(status.changedAt)/1000,queuedMs:8000,heldMs:505}))
+ const runtime=await metrics(context)
+ assert.equal(runtime.total.queuedMs,8000)
+ assert.equal(runtime.total.helixMs,505)
+ assert.equal(runtime.total.outer,null)
+ assert.equal(runtime.phases.intake.statusCalls,1)
+ assert.equal(runtime.total.inner.uncached,100)
+ const tokens={input_tokens:140,cached_input_tokens:102,output_tokens:74,reasoning_output_tokens:50}
+ const cli=[{type:'thread.started',thread_id:'fixture-chat'},{type:'item.completed',item:{tool:'swegen_wait'}},{type:'turn.completed',usage:tokens}]
+ await fs.writeFile(usage,cli.map(JSON.stringify).join('\n'))
+ const aggregate=await metrics(context,usage)
+ assert.equal(aggregate.total.outer.uncached,38)
+ assert.equal(aggregate.total.responseCalls,null)
+ assert.equal(aggregate.waitToolCalls,1)
+ assert.equal(aggregate.phases.capture.outer,null)
+ const record={type:'token_usage_record',timestamp:status.changedAt,payload:{thread_id:'fixture-chat',response_id:'first',usage:tokens}}
+ await fs.writeFile(usage,[...cli,record,record,{...record,payload:{...record.payload,thread_id:'unrelated',response_id:'second'}},
+  {...record,timestamp:'2021-01-01',payload:{...record.payload,response_id:'old'}}].map(JSON.stringify).join('\n'))
+ const matched=await metrics(context,usage)
+ assert.equal(matched.total.responseCalls,1)
+ assert.equal(matched.phases.capture.outer.cached,102)
+ assert.equal(matched.total.outer.output,74)
+})

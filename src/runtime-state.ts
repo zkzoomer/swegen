@@ -7,7 +7,7 @@ import {setTimeout as delay} from 'node:timers/promises'
 type Next = {owner: 'author' | 'operator' | 'none'; action: string}
 type Active = {operation: string; action: string; startedAt: string; job?: string}
 type Outcome = 'running' | 'completed' | 'review_required' | 'incomplete'
-type Result = {error?: string; exitCode?: number; turn?: {status: string}; event?: string;
+type Result = {error?: string; exitCode?: number; turn?: {status: string; usage?: object}; event?: string;
   traceSaved?: boolean; sent?: boolean; passed?: boolean; qc?: {status: string}}
 const now = () => new Date().toISOString()
 const idle: Next = {owner: 'none', action: 'wait'}
@@ -146,9 +146,10 @@ export class RuntimeSession {
       this.interact()
       this.active.delete(operation)
       this.lastOperation = operation
+      const value = result as Result
+      if (value.turn?.usage) this.record({type: 'inner-usage', phase: 'inner-send', usage: value.turn.usage})
       this.receipt(operation, {operation, action, job: active.job, result})
       if (this.finishing) return
-      const value = result as Result
       const failed = value.error || value.exitCode || value.passed === false || value.sent === false ||
         value.turn && value.turn.status !== 'completed' || value.event === 'closed' && !value.traceSaved
       if (action.startsWith('inner-'))

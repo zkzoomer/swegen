@@ -31,6 +31,7 @@ class Ticket:
             raise RuntimeError('Helix ticket directory must be private')
         self.name = name
         self.entered = time.time()
+        self.queued_at = time.monotonic()
         self.started = None
         self.position = None
         self.status = os.environ.get('SWEGEN_QUEUE_STATUS')
@@ -96,7 +97,13 @@ class Ticket:
                 history[self.name] = history.get(self.name, [])[-19:] + [round(time.monotonic() - self.started, 2)]
                 replace_json(self.history, history)
         if self.status:
-            Path(self.status).unlink(missing_ok=True)
+            status = Path(self.status)
+            status.unlink(missing_ok=True)
+            end = time.monotonic()
+            with status.with_name('helix-times.jsonl').open('a') as log:
+                print(json.dumps(dict(operation=self.name, enteredAt=self.entered,
+                                      queuedMs=round(1000 * ((self.started or end) - self.queued_at)),
+                                      heldMs=round(1000 * (end - self.started)) if self.started else None)), file=log)
 
 
 def author_status(event):

@@ -8,6 +8,8 @@ export class TurnWatch {
   private positions = new Map<string, number>()
   private request?: {file: string; thread: string; turn?: string}
   private sentAt = Date.now()
+  private lastTotal = 0
+  private tokens = {samples: 0, input: 0, cached: 0, output: 0}
   private constructor(private task: string, private roots: string[]) {}
 
   static async beforeSend(task: string, roots: string[]) {
@@ -32,8 +34,20 @@ export class TurnWatch {
     if (!this.request || this.request.file !== file || thread !== this.request.thread || direction !== 'server') return
     const turn = params.turn
     if (method === 'turn/started' && turn?.id && !this.request.turn) this.request.turn = turn.id
+    if (method === 'thread/tokenUsage/updated' && this.request.turn && params.turnId === this.request.turn) {
+      const {last, total} = params.tokenUsage ?? {}
+      if (total?.totalTokens > this.lastTotal && last &&
+          [last.inputTokens, last.cachedInputTokens, last.outputTokens].every(n => Number.isSafeInteger(n) && n >= 0) &&
+          last.cachedInputTokens <= last.inputTokens) {
+        this.lastTotal = total.totalTokens
+        this.tokens.samples++
+        this.tokens.input += last.inputTokens
+        this.tokens.cached += last.cachedInputTokens
+        this.tokens.output += last.outputTokens
+      }
+    }
     if (method === 'turn/completed' && this.request.turn && turn?.id === this.request.turn)
-      return {id: this.request.turn, status: String(turn.status ?? 'unknown')}
+      return {id: this.request.turn, status: String(turn.status ?? 'unknown'), usage: this.tokens.samples ? this.tokens : undefined}
   }
 
   async poll() {

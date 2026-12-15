@@ -3,11 +3,13 @@ import * as fs from 'node:fs/promises'
 import * as path from 'node:path'
 import {createInterface} from 'node:readline'
 import {awaitResult, readStatus} from './runtime-state'
+import {metrics} from './runtime-metrics'
 import * as dotenv from 'dotenv'
 
 const usage = `Task-chat runtime (no SDK outer)
   start --task-url URL --pr URL [--task-dir DIR] [--brief-file FILE] [--output-dir DIR]
   status --context FILE
+  metrics --context FILE [--usage JSONL]
   wait --context FILE --operation ready|ID|finished
   mcp [--output-dir DIR]  # read-only swegen_wait over stdio
 Use the context's bridge helper for task operations, runtime-finish and runtime-abort.`
@@ -96,6 +98,7 @@ async function main() {
   const context = option('context') || process.env.SWEGEN_CONTEXT_PATH
   if (!context) throw new Error('Expected --context from runtime start')
   if (command === 'status') return console.log(JSON.stringify(readStatus(context)))
+  if (command === 'metrics') return console.log(JSON.stringify(await metrics(context, option('usage'))))
   if (command !== 'wait') throw new Error(usage)
   console.log(JSON.stringify(await awaitResult(context, option('operation') || 'ready', AbortSignal.timeout(9 * 3600_000))))
 }
