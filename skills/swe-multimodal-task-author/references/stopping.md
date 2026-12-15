@@ -28,8 +28,12 @@ Bind the finding to the current prompt, source, environment and verifier hashes.
 Check that media was genuinely unavailable, the agent had no prior media context or
 answer artifacts, and the verifier ran normally. Missing Chromium, an interrupted
 trial, a vague diagnosis or an unsupported score is not a demonstrated no-media solve.
-A materially complete diagnosis can establish unnecessary media even when the code
-is unfinished, but record exactly which requirements it established without visuals.
+Knowing the general cause or fixing one path neither proves nor disproves
+necessity. Map each material behavior the visuals were meant to establish to
+the blind trace. If genuine source and the prompt supplied all of them, the
+media was unnecessary even if implementation failed. Distinguish that finding
+from an independently correct blind repair and from partial progress. Don't
+rescue necessity with an incidental visual detail or an unrelated hidden test.
 Use [media.md](media.md) and [rollout review](review-and-calibration.md) for the audit.
 
 An accidental author fixture, verbose prompt, exposed gold or searchable demo label

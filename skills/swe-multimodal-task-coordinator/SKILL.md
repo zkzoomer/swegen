@@ -18,11 +18,14 @@ Don't relabel it or substitute another PR.
 ## Intake and dispatch
 
 - Use [selection](../swe-multimodal-task-selection/SKILL.md) for discovery.
-  Pass the verified selection evidence, including necessary follow-ups and
-  [one Domain](../swe-multimodal-task-selection/SKILL.md#choose-one-helix-domain),
-  to the author privately. Confirm the [intake checks](../swe-multimodal-task-author/references/helix-workflow.md#intake)
-  before launch. Reuse an existing assignment; never claim or create a task
-  without authorization.
+  Never claim or create a task without authorization. Immediately before
+  reserving, [recheck local and live matches](../swe-multimodal-task-selection/references/screening.md#clear-duplicates)
+  and hold unresolved matches. Reuse an existing assignment.
+- Confirm [intake](../swe-multimodal-task-author/references/helix-workflow.md#intake)
+  before launch. Pass the author the private source and runtime evidence,
+  scope, contrary findings, difficulty risks and [one Domain](../swe-multimodal-task-selection/SKILL.md#choose-one-helix-domain).
+  Reproduction alone proves neither media necessity nor calibration. Don't
+  require paid trials at intake or report an unmeasured split as verified.
   The first solver request is only a short neutral fix request and media links.
 - Route analysis or [small edits](../swe-multimodal-task-author/references/verification.md#small-edits-and-oracle-reuse)
   without launching. For assigned builds use the [launcher](../../README.md#launch)

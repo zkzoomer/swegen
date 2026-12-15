@@ -50,7 +50,15 @@ Reuse verified intake evidence. If proof is missing, hold for the missing fact.
 If there is no qualifying PR or the license is incompatible, stop.
 
 Require enough real code to investigate the bug and an existing test suite.
-Put the PR's base commit in `environment/repo/`, not the merge or current tip.
+Reuse the selector's verified before/after SHAs and production comparison.
+If missing or changed, establish the merge base and PR head or the pre-merge
+parent and landed result. Verify the affected files against that result and
+account for any differences. A clean apply alone is insufficient. Put the
+verified before commit in `environment/repo/`, not the merge or current tip.
+Confirm the actual capture and test builds load the intended code on both
+sides, not an installed copy or stale bundle. Keep resolution evidence in
+staging and recheck when the build or import path changes.
+
 Use the active template's task type and subcategory values in `task.toml`.
 Check the active pipeline for any additional size or activity criteria. The
 local ZIP audit requires ten readable commits when it finds vendored Git history.
@@ -98,6 +106,12 @@ equivalent as upstream or change gold to tune difficulty.
 Verify that `solve.sh` applies the reference, that it fixes the cause beyond
 the example and that the working capture matches it. Neither the PR nor a
 follow-up expands what the solver must implement.
+
+Don't discard a failing supported variation just because another demo works.
+Reuse the intake comparison or isolate the trigger on starter and reference
+with a valid consumer. Correct setup errors and document evidence for any
+independent defect. If the repair misses the same bug or introduces a regression,
+resolve it before proceeding. An unexplained failure isn't a scope exclusion.
 
 Generate hidden tests in `test_patch.diff` using real public interfaces and supported
 compositions. Use representative input/state/boundary variants, not an automatic

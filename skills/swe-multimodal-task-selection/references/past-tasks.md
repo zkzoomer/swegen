@@ -8,5 +8,6 @@
 | Several operations guarantee depth. | Slate #6323: even with incoming edits, undo and redo, all scored attempts passed. Look for an existing transform that handles the whole family. |
 | A selected value proves a clear was accepted. | Base UI #5232: distinguish a requested clear from a committed one. Check what happens when the input keeps its old value. |
 
-Use version-specific evidence. An earlier review stage is not approval, a cancelled
-reservation isn't a diagnosis, and a regrade isn't a fresh attempt.
+Check the [private ledger](screening.md#private-ledger) for exclusions, not this
+list of examples. An earlier review stage is not approval, a cancelled reservation
+isn't a diagnosis, and a regrade isn't a fresh attempt.

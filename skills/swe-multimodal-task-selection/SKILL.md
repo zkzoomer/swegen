@@ -15,46 +15,44 @@ trials or replacement of an assignment.
 
 ## Eliminate poor bets first
 
-1. **Verify the source first.** Require a merged upstream GitHub PR in a
-   public open-source repository with a permissive license allowed by the pipeline.
-   Verify owner, repo, PR URL, merge and base commit. Confirm redistribution at
-   that base, including separate terms on affected packages and shipped files.
-   A seeded idea still needs a qualifying PR. Check duplicates, claims,
-   cancellations and prior no-media results before investing. Honor exclusions
-   and don't offer a taken PR as new. Require enough code to investigate and
-   an existing test suite. Check offline setup costs.
-2. **Show where supported use breaks.** Establish the expectation from docs,
-   tests or product behavior, not the new patch. Compare the same ordinary input
-   at the PR's base commit and with its fix. Look for follow-up changes needed
-   to finish the fix. If the merge still fails, test a specific follow-up or
-   drop the candidate when no credible fix remains. Note the first visible
-   difference and next action.
-   A still can suffice for a static defect. Reuse matching evidence. A failed
-   setup is not a reproduction.
-3. **Separate finding the bug from fixing it.** With only a neutral fix request,
-   what does a frame, gesture or document establish that authentic source,
-   demos and siblings don't? Could the solver identify the cause or make the
-   repair without seeing it? Then assume a correct diagnosis. Trace or try the
-   cheapest reasonable repair through the next interaction. What still goes wrong?
-   Use the [borderline checks](references/difficulty-and-trace-review.md) if unsure.
+1. **Check identity before checkout.** Even a seed needs a merged upstream
+   GitHub PR in a public open-source repository. Confirm owner, repo, PR and
+   merge. Check the [private ledger, then live Helix](references/screening.md#clear-duplicates)
+   before deep research. Resolve similar matches by scope, not title alone.
+2. **Verify eligibility.** Require a permissive license allowed by the pipeline.
+   Check redistribution at the base, including package and file exceptions.
+   Confirm an existing suite, enough code to investigate, feasible offline
+   setup and evidence of prior support independent of the patch.
+3. **Reproduce the break.** [Verify both revisions and what ran](references/screening.md#prove-the-comparison).
+   Compare the same input on base and reference. Note the first visible
+   difference and what happens next. Check for follow-up fixes. Hold on
+   unexplained failures of supported variants. Setup failure isn't reproduction.
+4. **Separate diagnosis from difficulty.** What does the media establish that
+   a neutral request and genuine source don't? Now assume the solver knows
+   the diagnosis and intended outcome. Where does the cheapest plausible fix
+   fail? Can the solver still finish a general repair?
+   [Check both risks](references/difficulty-and-trace-review.md).
 
 ## Decide and hand off
 
-- **Drop** if ineligible, intrinsically solvable without visuals, routine after
-  diagnosis, or impossible to demonstrate and grade fairly. Don't add another
-  bug, suppress genuine evidence or rely on tuning a hint to make it harder.
+- **Drop** if excluded, ineligible, solvable without media, routine after
+  diagnosis, intractable within budget or impossible to grade fairly. Don't
+  add another bug, hide contrary evidence or count on finding a magic hint.
 - **Hold** for a specific missing fact. Name the cheapest check, its stopping
   point and the result that would change the decision.
-- **Go** when the contrast is reproducible, the visual fact matters and real
-  repair work remains. Describe how a public check would distinguish the partial
-  repair from the working reference while accepting another correct approach.
-  A finished verifier and paid ablation are not intake requirements.
+- **Go** when the candidate is eligible and cleared, the bug reproduces and
+  the media supplies a material fact. Sketch a general repair that is challenging
+  but feasible within the solver budget. Describe a public check that rejects
+  the partial repair and accepts the reference and a different correct approach.
+  No finished verifier or paid trials are needed at intake.
 
-Record each decision and its uncertainty privately. For a Go, pass the PR URL,
-base, license evidence, relevant follow-ups, prior support, reproduction,
-decisive observation and proposed Domain to the coordinator and author.
-Include the cheap repair and counterexample, valid alternative, exclusions and
-risk. Separate observations from predictions. Keep this out of solver text.
+Record each decision privately. For a Go, give the coordinator and author the
+PR URL, duplicate receipt, license evidence, prior support, verified source pair,
+runtime proof, follow-ups, reproduction, decisive observation and proposed Domain.
+Include the partial repair and counterexample, valid alternative, justified
+exclusions and risks of both a routine and an excessively broad repair.
+Report reproduction, blind testing and calibration separately. Say “not run”
+where applicable and label predictions. Keep this out of solver text.
 [Examples](references/past-tasks.md) illustrate decisions, not pass-rate forecasts.
 
 ## Choose one Helix Domain

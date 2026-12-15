@@ -4,13 +4,13 @@ Use for download, session control, uploads, artifact transfers, and recovery.
 
 ## Intake
 
-**Before launch:** check for duplicates. If authorized to set up a new assignment,
-claim a qualifying seeded idea or create a task in Helix. Enter the repository
-and merged PR, a short title and a bug description stating what the user tried
-to do. Run **Check existing work**.
-Resolve any match before investing. For an existing assignment verify its record
-instead of claiming another. These platform instructions are for the operator
-and outer workflow, not text to paste into the recorded session or solver prompt.
+**Before launch:** verify the existing assignment and duplicate receipt. Don't
+mistake the assigned task itself for a competing claim. For authorized new
+setup, enter the repository and merged PR, short title and bug description
+stating what the user tried to do. Refresh local exclusions and run Helix
+**Check existing work** immediately before claiming an idea or creating a task.
+Resolve warnings by upstream identity and scope first. These instructions are
+for the operator and outer workflow, not the recorded session or solver prompt.
 
 **Before editing:** use the task from **Files**. The [launcher](worker-launch.md#launch-contract)
 downloads it or verifies the linked folder before the outer starts. Use

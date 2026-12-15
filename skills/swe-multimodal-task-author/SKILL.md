@@ -34,7 +34,8 @@ scope, use [eligibility](references/categories/bug-fix.md) before spending.
 
 1. **Reproduce.** Check [intake and references](references/helix-workflow.md#intake),
    offline prerequisites and supplied evidence. Run [static preflight](references/qc-loop.md#automated-path)
-   before heavy setup. Reproduce one real interaction on base and reference with
+   before heavy setup. [Verify the source pair and runtime](references/verification.md#contract-and-environment),
+   reusing matching evidence. Capture the same interaction on both builds with
    the [capture kit](references/capture-kit.md). Inspect both privately. Choose
    [solver media](references/media.md) that shows the decisive fact, not the answer.
 2. **Write and direct.** First prompt: one short natural request to fix the issue
