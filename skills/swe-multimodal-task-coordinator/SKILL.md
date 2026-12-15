@@ -7,16 +7,20 @@ description: Supervise assigned SWE Multimodal bug_fix batches through swegen. S
 
 **Only bug_fix tasks are accepted. Feature tasks are not accepted.**
 
-Before reserving or allocating work, match the task and source to an existing
-supported behavior that broke. A mixed PR needs a separately reproducible,
-isolatable fix. Never reserve, launch, resume or polish a feature, including an
-old draft labelled “fix”. Don't relabel it or substitute another PR.
+Before reservation, launch or polish, require a merged upstream PR in an
+open-source repository with a permissive license allowed by the pipeline.
+Hold if the evidence is missing. Do not dispatch a confirmed non-PR task or
+an ineligible repository. Verify which supported behavior broke.
+A mixed PR needs a separately reproducible, isolatable fix. Never reserve,
+launch, resume or polish a feature, including an old draft labelled “fix”.
+Don't relabel it or substitute another PR.
 
 ## Intake and dispatch
 
 - Use [selection](../swe-multimodal-task-selection/SKILL.md) for discovery.
-  Reuse current evidence: PR/base, prior support, reproduction, decisive visual
-  fact, cheap repair and where it fails, valid alternative, scope and risk.
+  Reuse current evidence: PR URL, base, license and supporting paths, prior
+  support, reproduction, decisive visual fact, cheap repair and where it fails,
+  valid alternative, scope and risk.
   Hold for the cheapest check that resolves a missing fact. Pass this evidence
   to the author in the private assignment, not in solver text.
   The first solver request is only a short neutral fix request and media links.

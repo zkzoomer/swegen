@@ -94,10 +94,10 @@ than dash bullets. URLs and literal file paths retain their spelling. Usually on
 short paragraph per field is enough; media provenance needs an entry for each file.
 
 The form has five explanation fields, followed by a **Source group**, not another
-free text field. Source contains an optional **Upstream pull request** URL and the
-required **How the media was made** field. Thus six text fields are required and the
-PR URL is optional. Source supports duplicate checks and review and is never shown
-to the evaluated solver. `Write`, `Preview` and `Required to submit` are form controls or
+free text field. The form requires six text fields including **How the media
+was made**. Although the form marks **Upstream pull request** optional, always
+enter the verified merged PR URL for this workflow. Source supports duplicate
+checks and review. Solvers never see it. `Write`, `Preview` and `Required to submit` are form controls or
 labels, not content. Use the mapping below in the external Markdown file. The heading
 `Why it is nontrivial` maps to the platform's `Why it is non-trivial` label while
 preserving the writing style.
@@ -135,7 +135,7 @@ Explain relevant preservation checks and any narrow regression coverage honestly
 
 ## Upstream pull request
 
-The actual upstream PR URL, if any. Leave this field empty when there is no PR.
+Enter the verified upstream PR URL alone.
 
 ## How the media was made
 

@@ -8,6 +8,8 @@ Read JOB.md, the runtime context JSON, and $swe-multimodal-task-author. Both age
 run on the operator's machine. The inner is the actual `helix task author` process;
 Daytona is one persistent compute worker, with no Helix pairing or authoring agent.
 
+Require a merged upstream PR in an open-source repository with a permissive
+license allowed by the pipeline. A prepared seed cannot replace the PR.
 Only build or polish a `bug_fix` restoring existing supported behavior. Stop on
 a new capability, pure refactor or optimization. A mixed PR qualifies only for
 a separately reproducible, isolatable repair. Never relabel a feature.

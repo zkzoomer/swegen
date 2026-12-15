@@ -7,6 +7,9 @@ description: Build or polish one assigned SWE Multimodal bug_fix as the local ou
 
 **Only bug_fix tasks are accepted. Feature tasks are not accepted.**
 
+Require a merged upstream PR in an open-source repository with a permissive
+license allowed by the pipeline. Verify the [source and license](references/verification.md#contract-and-environment)
+before building or polishing. A prepared seed is not a substitute.
 Confirm the existing supported behavior and its failure on the assigned base.
 A mixed PR qualifies only for a separately reproducible, isolatable repair.
 Do not start, resume, calibrate or polish a feature, even a legacy draft labelled

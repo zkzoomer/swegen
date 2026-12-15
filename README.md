@@ -49,8 +49,10 @@ restricts other nonessential dependency/service domains; report real blockers.
 
 ## Launch
 
-Before reserving or launching, including polish, verify a `bug_fix` that restores
-existing supported behavior. Never dispatch a feature, pure refactor or optimization.
+Before reserving or launching, including polish, verify a merged upstream PR
+in an open-source repository with a permissive license allowed by the pipeline.
+Require a `bug_fix` that restores existing supported behavior. Never dispatch
+a feature, pure refactor or optimization.
 A mixed PR needs an independently reproducible, isolatable repair. Use
 [selection](skills/swe-multimodal-task-selection/SKILL.md) for uncertain candidates.
 The launcher checks identity and setup, not product eligibility.
@@ -72,9 +74,8 @@ npm run start -- \
   --pr 'https://github.com/OWNER/REPO/pull/NUMBER'
 ```
 
-Add `--brief-file /absolute/path/to/notes.md` only for special instructions or limits.
-Those notes supplement the assigned PR in the generated `JOB.md`. Existing
-brief-only commands are also supported. An explicitly supplied brief must be nonempty.
+Use a nonempty `--brief-file` for special instructions or limits. A brief-only
+command must identify the merged PR. A prepared seed cannot replace it.
 
 `JOB.template.md` plus these inputs produces local `JOB.md`. Shared behavior and
 default limits come from AGENTS.md and the [skill](skills/swe-multimodal-task-author/SKILL.md).
@@ -127,7 +128,8 @@ npm run start -- --polish \
 ```
 
 This audits and repairs the existing draft; it does not replace it with a new task.
-A PR is optional. Add `--brief-file` for specific reviewer feedback or limits. The
+Omit `--pr` if the draft or its receipts already identify the qualifying PR.
+Add `--brief-file` for specific reviewer feedback or limits. The
 prior run must belong to the same canonical folder. Original QC results and retry
 counts are copied byte-for-byte before new work; failed/error findings stay intact.
 A worker with newer QC state is never overwritten. Supply `--resume-from` whenever

@@ -10,10 +10,12 @@ Helix pairing or task-authoring agent. The final official oracle runs locally.
 For an assigned [bug fix](categories/bug-fix.md) use the existing Helix URL
 (`/pipelines/PIPELINE_ID/tasks?task_id=TASK_ID`) and `--pr`. Derive the base,
 behavior and reproduction from the PR, issue and supplied references. A nonempty
-`--brief-file` can add limits or supply the assignment instead of a PR flag.
+`--brief-file` can add limits or identify the merged PR instead of a PR flag.
 
-For substantive polish, use `--polish --task-dir <linked-folder>`. A PR is
-optional. Do not download over the draft. When prior QC exists, supply the
+For substantive polish, use `--polish --task-dir <linked-folder>`. The `--pr`
+flag can be omitted when the draft or its records identify the same qualifying
+PR. [Source eligibility](verification.md#contract-and-environment) still applies.
+Do not download over the draft. When prior QC exists, supply the
 matching `--resume-from <prior-run>` even if task-root reports were removed.
 On resume, read the prior context and staging plus the new polish-resume.json.
 Collect restored results before deciding which checks remain valid. Missing

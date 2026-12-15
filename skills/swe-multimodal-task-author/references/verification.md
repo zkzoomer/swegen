@@ -40,10 +40,17 @@ can cite matching previous proof without a new launch. Don't rewrite receipts.
 
 ## Contract and environment
 
-Confirm the assigned repository/base and coherent task contract. Captured requirements
-include a permissive license with its root license preserved, a real non-toy repository,
-at least 30 files and ten commits, meaningful activity from 2023 onward, and an existing
-suite. Recheck the active pipeline rather than importing old example exemptions.
+Verify the merged PR, repository and base commit against the assignment. Require
+an open-source repository with a permissive license allowed by the pipeline.
+Check the root license and any package or file-specific terms covering the
+repair and shipped source at that base. Preserve the root license and required
+notices. Record the PR URL, base, license name and supporting paths in staging.
+Reuse verified intake evidence. If proof is missing, hold for the missing fact.
+If there is no qualifying PR or the license is incompatible, stop.
+
+Check the active pipeline's other repository requirements. Captured criteria
+include a real non-toy repository, at least 30 files and ten commits, meaningful
+activity from 2023 onward, and an existing suite.
 Keep source history needed by author-side checks while flattening runtime history so
 the solver cannot retrieve the upstream fix.
 
@@ -74,10 +81,8 @@ block and verify the solver has only its clean initial commit.
 
 ## Reference and tests
 
-Use the merged upstream production fix for `gold_patch.diff`. The optional PR
-flag and URL field do not establish provenance. If a brief supplies only a
-prepared seed, identify its actual source and report any unresolved authority
-for using that reference. Never invent a PR or silently substitute a patch.
+Use the merged upstream production fix for `gold_patch.diff`. A prepared seed,
+issue or standalone patch cannot replace the PR, even if supplied by the operator.
 
 Keep gold general across the assigned behavior. Disclosed trims may omit unrelated files
 or hunks, documentation and tests; they must not rewrite upstream logic into a custom

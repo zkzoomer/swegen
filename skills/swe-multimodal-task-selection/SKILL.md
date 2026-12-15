@@ -15,11 +15,14 @@ trials or replacement of an assignment.
 
 ## Eliminate poor bets first
 
-1. **Verify the candidate.** Follow the report to the actual owner, repository,
-   merged PR and base. Check duplicate and claim history, including cancellations
-   and prior no-media results. Honor recorded exclusions. Don't offer a taken PR
-   as new. Check licence, existing tests, offline guidance and the cost of the
-   real browser or service.
+1. **Verify the source first.** Require a merged upstream PR in an open-source
+   repository with a permissive license allowed by the pipeline. Verify the
+   owner, repo, PR URL, merge and base commit. Check the license at that base,
+   including any separate terms for affected packages and shipped files. Public
+   visibility alone is not a license. A prepared seed cannot replace a PR.
+   Check duplicates, claims, cancellations and prior no-media results. Honor exclusions
+   and don't offer a taken PR as new. Check tests, offline prerequisites and
+   the cost of the real browser or service.
 2. **Show where supported use breaks.** Establish the expectation from docs,
    tests or product behavior, not the new patch. Compare the same ordinary input
    on base and reference. Note the first visible difference and the next action.
@@ -44,7 +47,8 @@ trials or replacement of an assignment.
   finished verifier and paid ablation are not intake requirements.
 
 Record the decision and uncertainty privately. Pass the coordinator and author
-the PR/base, prior support, reproduction and visual fact, cheap repair and its
-counterexample, valid alternative, exclusions and remaining risk. Mark observations
-versus predictions. Keep this out of solver text. [Examples](references/past-tasks.md)
+the PR URL, base, license evidence, prior support, reproduction and visual fact,
+cheap repair and its counterexample, valid alternative, exclusions and remaining
+risk. Mark observations versus predictions. Keep this out of solver text.
+[Examples](references/past-tasks.md)
 illustrate decisions, not pass-rate forecasts.

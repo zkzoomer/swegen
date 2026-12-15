@@ -19,9 +19,9 @@ wording. Follow references/authoring.md for this user-assigned writing workflow.
 
 {{TASK_BRIEF}}
 
-Verify that the assigned scope restores existing supported behavior, including
-when polishing. Follow the bug_fix-only rule in AGENTS.md. Stop and report an
-ineligible assignment without relabelling it or substituting another PR.
+Verify the merged PR, open-source repository, eligible permissive license and
+restoration of supported behavior under AGENTS.md, including when polishing.
+Stop and report an ineligible assignment. Never relabel it or substitute another PR.
 
 Use the skill's recovery and QC helpers to handle authentication, authorized
 approvals and verifier-scope review within this job. Close/save the inner during
