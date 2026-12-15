@@ -86,6 +86,27 @@ record('end')
         events = self.records()
         self.assertLess(events.index({'name':'first','event':'end'}), events.index({'name':'second','event':'start'}))
 
+    def test_fifo_order_survives_abandoned_and_cancelled_tickets(self):
+        first = self.launch('holder', HOLD='20')
+        self.wait_for(lambda: bool(self.records()))
+        waiters = []
+        for i in range(1, 10):
+            status = self.root / f'position-{i}.json'
+            waiters.append(self.launch(f'job-{i}', HOLD='0.02', SWEGEN_QUEUE_STATUS=str(status)))
+            self.wait_for(status.exists)
+            self.assertEqual(json.loads(status.read_text())['position'], i)
+        waiters[2].kill()
+        waiters[4].terminate()
+        self.wait_for(lambda: json.loads(status.read_text())['position'] == 7)
+        first.terminate()
+        first.communicate(timeout=3)
+        for p in waiters:
+            p.communicate(timeout=5)
+        self.assertEqual([e['name'] for e in self.records() if e['event'] == 'start'],
+                         ['holder', 'job-1', 'job-2', 'job-4', 'job-6', 'job-7', 'job-8', 'job-9'])
+        self.assertFalse(status.exists())
+        self.assertFalse(list((self.root / 'private/queue.lock.queue').glob('*.ticket')))
+
     def test_cancelled_waiter_never_starts_helix(self):
         first = self.launch('first', HOLD='0.6')
         self.wait_for(lambda: bool(self.records()))

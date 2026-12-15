@@ -1,14 +1,102 @@
 #!/usr/bin/env python3
 """Queue local Helix commands without changing Helix's own locks or sync state."""
 import fcntl
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
 import signal
 import stat
+import statistics
 import subprocess
 import sys
 import time
+
+
+def replace_json(path, value):
+    temp = path.with_suffix('.tmp-' + str(os.getpid()))
+    temp.write_text(json.dumps(value))
+    temp.replace(path)
+
+
+class Ticket:
+    """Order contenders under a short directory mutex. Execution still needs
+    the original writer lock. Death releases the ticket's flock, even on SIGKILL."""
+
+    def __init__(self, lock, name):
+        self.root = lock.with_name(lock.name + '.queue')
+        self.root.mkdir(mode=0o700, exist_ok=True)
+        info = self.root.lstat()
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+            raise RuntimeError('Helix ticket directory must be private')
+        self.name = name
+        self.entered = time.time()
+        self.started = None
+        self.position = None
+        self.status = os.environ.get('SWEGEN_QUEUE_STATUS')
+        self.history = self.root / 'durations.json'
+        with self.mutex():
+            number = max((int(p.stem) for p in self.root.glob('*.ticket')), default=0) + 1
+            self.path = self.root / f'{number:020d}.ticket'
+            self.file = self.path.open('x+')
+            fcntl.flock(self.file, fcntl.LOCK_EX)
+            self.file.write(name)
+            self.file.flush()
+
+    @contextmanager
+    def mutex(self):
+        fd = os.open(self.root, os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            yield
+        finally:
+            os.close(fd)
+
+    def durations(self):
+        try:
+            return json.loads(self.history.read_text())
+        except (FileNotFoundError, ValueError):
+            return {}
+
+    def report(self, position, estimate=None):
+        if not self.status or self.position == position:
+            return
+        self.position = position
+        replace_json(Path(self.status), dict(operation=self.name, position=position,
+                                             enteredAt=self.entered, updatedAt=time.time(),
+                                             etaSeconds=estimate))
+
+    def first(self):
+        ahead = []
+        with self.mutex():
+            for other in sorted(self.root.glob('*.ticket')):
+                if other == self.path:
+                    break
+                with other.open() as ticket:
+                    try:
+                        fcntl.flock(ticket, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    except BlockingIOError:
+                        ahead.append(ticket.read())
+                    else:
+                        other.unlink()
+            if ahead and self.status and self.position != len(ahead):
+                samples = self.durations()
+                estimate = None
+                if all(samples.get(k) for k in ahead):
+                    estimate = round(sum(statistics.median(samples[k]) for k in ahead))
+                self.report(len(ahead), estimate)
+        return not ahead
+
+    def close(self):
+        with self.mutex():
+            self.path.unlink(missing_ok=True)
+            self.file.close()
+            if self.started is not None:
+                history = self.durations()
+                history[self.name] = history.get(self.name, [])[-19:] + [round(time.monotonic() - self.started, 2)]
+                replace_json(self.history, history)
+        if self.status:
+            Path(self.status).unlink(missing_ok=True)
 
 
 def author_status(event):
@@ -65,11 +153,14 @@ def main():
     waiting = False
     job = os.environ.get('SWEGEN_HELIX_JOB', '')
     deadline = time.monotonic() + 14400
+    ticket = Ticket(lock_path, operation(args))
     try:
         while not acquired:
             if cancelled:
                 return 128 + cancelled
             try:
+                if not ticket.first():
+                    raise BlockingIOError()
                 fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 acquired = True
             except BlockingIOError:
@@ -81,6 +172,8 @@ def main():
                     print('Close and save this job\'s active author session before requesting another Helix command.', file=sys.stderr)
                     return 75
                 if not waiting:
+                    if ticket.position is None:  # Existing pre-ticket writer.
+                        ticket.report(1)
                     author_status('helix_queued')
                     print('[swegen] Waiting for another local Helix operation to finish; remote compute can continue.', file=sys.stderr, flush=True)
                     waiting = True
@@ -89,6 +182,8 @@ def main():
                 time.sleep(0.1)
         if cancelled:
             return 128 + cancelled
+        ticket.started = time.monotonic()
+        ticket.report(0, 0)
         owner = json.dumps({'pid': os.getpid(), 'job': job, 'operation': operation(args)}).encode()
         os.ftruncate(fd, 0)
         os.pwrite(fd, owner, 0)
@@ -96,6 +191,7 @@ def main():
             print('[swegen] Local Helix queue acquired.', file=sys.stderr, flush=True)
         env = os.environ.copy()
         env.pop('SWEGEN_AUTHOR_STATUS_FD', None)
+        env.pop('SWEGEN_QUEUE_STATUS', None)
         if operation(args) == 'task author':
             env['SWEGEN_HELIX_ACTIVE'] = 'author'
         author_status('helix_started')
@@ -112,6 +208,7 @@ def main():
         if acquired:
             os.ftruncate(fd, 0)
         os.close(fd)
+        ticket.close()
 
 
 if __name__ == '__main__':
