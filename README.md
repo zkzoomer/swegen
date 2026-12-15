@@ -49,6 +49,12 @@ restricts other nonessential dependency/service domains; report real blockers.
 
 ## Launch
 
+Before reserving or launching, including polish, verify a `bug_fix` that restores
+existing supported behavior. Never dispatch a feature, pure refactor or optimization.
+A mixed PR needs an independently reproducible, isolatable repair. Use
+[selection](skills/swe-multimodal-task-selection/SKILL.md) for uncertain candidates.
+The launcher checks identity and setup, not product eligibility.
+
 For several assignments, use the
 [batch coordinator skill](skills/swe-multimodal-task-coordinator/SKILL.md)
 to track launches, steer outer workers and recover interrupted work. Each worker
@@ -79,12 +85,9 @@ their agents. Downloads, recorded sessions, packaging and local oracles wait the
 turn instead of colliding on Helix's writer lock. Remote builds and QC can run in
 parallel. Close/save recorded sessions before long remote work to release the queue;
 requesting another Helix write operation while your own session is open fails promptly
-with an explanation. Verified read-only `helix doctor` forms (with optional
-`--output json`), plus CLI help/version, remain available without taking this queue.
-`helix task status` also queues because Helix 0.1.3 opens its local state writer.
-Unknown options still queue. Native Helix locks are
-unchanged. The queue uses a private
-file under `~/.cache/swegen/`, never Helix's database or native locks.
+with an explanation. Helix 0.4 uses the state lock even for `helix doctor`.
+Both doctor and task status queue. Help and version bypass the queue.
+Native Helix locks are unchanged. The queue uses a private file under `~/.cache/swegen/`, never Helix's database or native locks.
 The terminal bridge reports `phase` and `ready`; it sends no task message until the
 real Codex composer is connected. Cancelling a queued launch creates no trace and
 does not invalidate later saved author segments. A completed task still needs at
@@ -127,8 +130,10 @@ This audits and repairs the existing draft; it does not replace it with a new ta
 A PR is optional. Add `--brief-file` for specific reviewer feedback or limits. The
 prior run must belong to the same canonical folder. Original QC results and retry
 counts are copied byte-for-byte before new work; failed/error findings stay intact.
-A worker with newer QC state is never overwritten. Saved probe reports require
-`--resume-from`, so a fresh worker cannot silently reset the task's retry budget.
+A worker with newer QC state is never overwritten. Supply `--resume-from` whenever
+prior QC exists, even after task-root reports were cleaned up. Only omit it for
+a draft with no QC history. The launcher can detect leftover probe reports but
+cannot infer missing private history.
 The agent reviews prior evidence and reruns only checks affected by actual changes.
 For requests limited to small revisions, use the skill's direct local path without
 launching another job or Helix session. Substantive repairs retain recorded
@@ -183,16 +188,20 @@ defects and rerun affected checks within the established probe limits.
 
 Run the **local** oracle after initial technical construction and substantive
 execution, grading or environment changes, with the inner closed/saved. The controller
-requires successful exit and explicit full reward. It reuses that result when
-executable inputs match, even after prompt/prose, descriptive metadata or config
-formatting edits. Original oracle inputs remain intact; oracle-reuse.json records
-the current full-task hash and matching execution hash. Full hashes still govern QC.
-Trace confirmation checks Helix's matching task journal: a fresh completed capture,
-no pending upload, and an upload digest matching the complete journal bytes. It does
-not depend on console wording. Retrying upload-only with uploaded=0 is normal when
+requires successful exit and explicit full reward. Within that job, a passing
+oracle can be reused when execution fingerprints match. Shipped media count;
+prompt text does not. The original inputs stay intact and oracle-reuse.json
+records both full hashes and the matching execution hash. Full hashes govern QC.
+A polish resume restores QC records, not another bridge's live oracle or traces.
+
+Trace confirmation checks a fresh complete capture and stable upload receipts
+covering the entire journal. Native 0.4 uses closed byte ranges; legacy journals
+use a matching digest with no pending snapshot. Console wording is not proof.
+Retrying upload-only with uploaded=0 is normal when
 the trace is already uploaded. Missing reward evidence or an unconfirmed trace
-produces an incomplete result. qc-finalize also checks raw QC records against the
-final task and concrete dispute evidence. Missing/unresolved QC yields a recovery
+produces an incomplete result. Review changed dependencies before qc-finalize:
+it checks raw records and dispute evidence and binds the result to the current
+snapshot, not each older lane to its current inputs. Missing/unresolved QC yields a recovery
 handoff; supported disputes yield a review-handoff with no clean-QC claim.
 Disputes use reasons and evidence in private staging; return disputes and other author
 commentary in final agent chat, never as files in the submission folder or task ZIP.
@@ -201,9 +210,9 @@ containing the official task ZIP plus validation-summary.md. The task ZIP must c
 no reasoning.md, `qc_artifacts/` or author commentary. The controller validates the
 external reasoning fields separately and records its path/hash in staging's
 reasoning-handoff.json, also when ZIP delivery is skipped. Reasoning-only edits do
-not invalidate a task oracle. Small prompt edits likewise need content/link review
-and affected QC, without another recorded segment or oracle run. Original QC reports and retry ledgers stay
-in private staging. Use `scripts/stage_qc_reports.py STAGING PRIVATE_REVIEW_DIR` to
+not invalidate a task oracle. For small prompt edits alone, review content and links locally.
+Refresh affected QC for full delivery, not as part of a standalone text edit.
+Original QC reports and retry ledgers stay in private staging. Use `scripts/stage_qc_reports.py STAGING PRIVATE_REVIEW_DIR` to
 extract original Markdown there. The archive audit rejects submitted QC artifacts. Upload/hosted evaluation/
 submission are separate actions and need inclusion in the assignment.
 

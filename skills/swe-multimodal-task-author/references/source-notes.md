@@ -35,8 +35,8 @@ inputs, the installed outer skill, local Helix authentication, private probe log
 handoffs. Runtime kit/skill provisioning and the [capture guide](capture-kit.md) were
 added on 2026-11-20. A supervised 2026-11-21 run exercised local inner recording,
 real paired capture, remote probes and the final local oracle. That run required
-integration repairs; unattended operation, other category evidence procedures and
-hosted gates remain unproven. Offline tests do not establish live acceptance.
+integration repairs; unattended operation and hosted gates remain
+unproven by that run. Offline tests do not establish live acceptance.
 
 The 2026-11-20 automation revision adds the outer launch prompt and ordered workflow,
 paired broken/working media policy, fair lower-bound screen, one judgment plus four

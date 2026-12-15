@@ -1,87 +1,70 @@
 ---
 name: swe-multimodal-task-coordinator
-description: Coordinate a batch of assigned SWE Multimodal tasks through swegen, tracking outer workers, steering progress and recovering interrupted runs. Use for batch supervision; each task worker uses swe-multimodal-task-author.
+description: Supervise assigned SWE Multimodal bug_fix batches through swegen. Screen before launch, steer or recover workers and verify readiness. Never dispatch features.
 ---
 
-# SWE Multimodal Task Coordinator
+# Coordinate a bug-fix batch
 
-Supervise the batch from the swegen repo. Follow [README.md](../../README.md) for
-launch and polish commands. Each launch owns one outer agent, its recorded Helix
-inner and one compute worker. Delegate task construction and quality decisions to
-[swe-multimodal-task-author](../swe-multimodal-task-author/SKILL.md).
+**Only bug_fix tasks are accepted. Feature tasks are not accepted.**
 
-## Track and launch
+Before reserving or allocating work, match the task and source to an existing
+supported behavior that broke. A mixed PR needs a separately reproducible,
+isolatable fix. Never reserve, launch, resume or polish a feature, including an
+old draft labelled “fix”. Don't relabel it or substitute another PR.
 
-Keep `outputs/batches/<batch>/status.md` with each task URL, PR, canonical task folder,
-run directory, controller PID, worker ID, phase, latest evidence and next action.
-Update it at meaningful transitions. On chat recovery, reconcile it with live
-processes, each run's `context.json` and saved results before launching anything.
+## Intake and dispatch
 
-Start one swegen process per assignment, concurrently within the authorized budget.
-Use the existing linked folder when supplied. For drafts, use `--polish --task-dir ...`
-and supply `--resume-from <prior run>` to retain existing QC history. Never start two
-writers for the same task. Let swegen serialize local Helix operations; remote work
-can overlap. The outer should close/save its inner during long builds and QC.
-For small revisions to an existing draft, follow the author's
-[small-edit policy](../swe-multimodal-task-author/references/verification.md#small-edits-and-oracle-reuse).
-Do not launch a new swegen job, worker or Helix session for a request limited to
-prompt/prose, descriptive metadata or private-clutter cleanup. Have an active worker
-apply these directly and reuse valid oracle evidence. Large changes affecting
-execution, grading or environment require recorded work and a new local oracle.
+- Use [selection](../swe-multimodal-task-selection/SKILL.md) for discovery.
+  Reuse current evidence: PR/base, prior support, reproduction, decisive visual
+  fact, cheap repair and where it fails, valid alternative, scope and risk.
+  Hold for the cheapest check that resolves a missing fact. Pass this evidence
+  to the author in the private assignment, not in solver text.
+  The first solver request is only a short neutral fix request and media links.
+- Route analysis or [small edits](../swe-multimodal-task-author/references/verification.md#small-edits-and-oracle-reuse)
+  without launching. For assigned builds use the [launcher](../../README.md#launch)
+  within budget. Never run two writers for the same task. Each job has one
+  local outer, one recorded local inner and one compute worker. Independent jobs
+  may overlap. The [author](../swe-multimodal-task-author/SKILL.md) owns
+  construction and QC.
+- Track URL, PR, linked folder, run directory, PID, worker, phase, evidence and
+  next action in `outputs/batches/<batch>/status.md`. Reconcile with live processes,
+  context.json and receipts at transitions and before any relaunch.
 
-Before suitability screening or QC, check that the first task prompt is only a short,
-natural "fix this issue" request plus media links. No API names or explanatory details
-and no category exceptions. Only later difficulty calibration may consider other wording.
+## Steer or recover
 
-Enforce at most three substantive runs per probe across each task and its revisions,
-initial plus two retries, excluding infrastructure failures. Preserve all raw attempts
-and classify infrastructure failures separately. For gameability, fix only realistic
-solver shortcuts on behavior the prompt or media shows. Otherwise require an
-evidence-backed explanation in the rollout analysis rather than broader tests.
+Read controller.txt, outer/outer-events.jsonl, worker logs and QC records.
+Quiet or queued isn't stalled. Let swegen serialize Helix operations; have the
+outer close and save the inner before long remote work. Never bypass locks.
 
-## Monitor, steer and recover
+Send a specific correction and evidence paths atomically in the current context's
+staging `coordinator-inbox.md` (regular file, at most 12,000 bytes). Check its
+SHA256 in `coordinator-inbox.ack` for receipt, then check the result for completion.
 
-Read `controller.txt`, `outer/outer-events.jsonl`, worker-job logs and QC records
-under the recorded run directory. Distinguish queued, progressing, blocked and
-exited workers. Quiet output alone does not establish a stall or failed task.
+Fix a failed startup before retrying. For substantive work on a draft, use
+[polish](../../README.md#polish-an-existing-draft) with the linked folder and
+`--resume-from` when prior QC exists. Preserve all attempts and the [shared limits](../swe-multimodal-task-author/references/qc-loop.md#targeted-reruns-counters-and-stale-evidence).
+Never start clean to clear a finding. Follow [recovery](../swe-multimodal-task-author/references/recovery.md)
+for temporary faults and [stopping](../swe-multimodal-task-author/references/stopping.md)
+when no fair path remains.
 
-Steer a live outer through its CURRENT `context.json` staging path:
-`<staging>/coordinator-inbox.md`. Give a concrete task-specific correction and evidence
-paths. Write the notice atomically. The next bridge-helper call surfaces it; check the matching SHA256 in
-`coordinator-inbox.ack` before assuming receipt. Acknowledgement is not completion.
-Keep these messages and the batch status outside task folders.
+## Advance, return or stop
 
-Investigate the actual error before restarting. Let the live outer repair recoverable
-issues within scope. If it has exited after authoring, preserve its evidence and
-resume through polishing with the previous run directory. For a failed startup
-before authoring, repair that startup failure first. Never reset QC counts, bypass
-native locks or overwrite Helix state. Route recovery through the author's
-[recovery guide](../swe-multimodal-task-author/references/recovery.md).
-Use the shared [stopping criteria](../swe-multimodal-task-author/references/stopping.md)
-before expensive stages and when new evidence appears. A credible solve without
-media is a suitability failure even if a static judge passes. Require a specific,
-bounded recovery plan for a fixable cause. Distinguish dropped candidates from
-temporary blockers and exhausted-budget incomplete work. When dropping is authorized,
-set unsuitable tasks aside and continue the batch, preserving files and evidence.
-Do not delete or unclaim tasks or replace assigned PRs under that authority.
-
-## Review and hand off
-
-Use the author's completion gates and
-[rollout review](../swe-multimodal-task-author/references/review-and-calibration.md).
-Require the author's [post-drafting review](../swe-multimodal-task-author/references/verification.md#post-drafting-review-before-handoff)
-before the final oracle and packaging: brief evidence-backed answers on reproduction,
-realism, verifier fairness and whether probe findings hold up. Keep these in staging's
-validation-summary.md. Reuse existing evidence and steer only demonstrated repairs
-within the established scope and run limits.
-Verify current canonical files, saved technical provenance, local oracle coverage
-of executable inputs (including justified reuse after small revisions), and original QC
-evidence; an outer's exit or ZIP alone proves none of these. Require the matching
-reasonings/<task-folder>/reasoning.md maintained through
-drafting and polishing, containing the platform fields and per-file media provenance.
-Verify its path/hash, that its folder contains only reasoning.md, and that no copy
-is inside the task or ZIP. Report each task as
-ready, review required, incomplete or dropped, with evidence and the next action.
-Return substantive disputes in chat. Preserve original QC reports in private staging.
-Keep batch files, author notes, logs and other generated clutter outside task folders. Upload, hosted
-evaluation and submission require inclusion in the assignment.
+1. **Local delivery:** require the author's [review](../swe-multimodal-task-author/references/verification.md#post-drafting-review-before-handoff),
+   canonical files, external reasoning path/hash, saved traces, local oracle and
+   final QC evidence. Check the controller's audit and exported ZIP against that
+   version, including media and absence of private files. Report the handoff path
+   and hash or the explicit ZIP skip. An exit code alone is not readiness.
+2. **Hosted work only if assigned:** apply the [calibration rules](../swe-multimodal-task-author/references/review-and-calibration.md).
+   Advance only on a complete, fair screen for that stage. Check the version
+   comparison and actual attempts, including decisive passes and failures where
+   present. If an unresolved verdict could change qualification, return that
+   specific gap. Never use an unseen regression to claim visual difficulty.
+   Track versions to the first defensible split separately from returns. Check
+   activity for later decisions and regrades on older versions. Manager or
+   administrative review is not completion. Upload, rollouts and submission
+   are separate permissions.
+3. **Report per task:** ready for the verified stage, review required for
+   supported disputes, incomplete for missing proof, unresolved defects or
+   exhausted budget, or dropped when authorized to set an unsuitable task aside.
+   Give evidence, limitations and next action. Preserve records, return disputes
+   in chat and continue other authorized work. Never delete or unclaim a task.

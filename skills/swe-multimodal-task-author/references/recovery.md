@@ -24,10 +24,11 @@ a recoverable fault, a temporary blocker and an unsuitable candidate.
 - **Optional idea references:** one PERMISSION_DENIED response is not a reason to
   repeat the same request or declare the assigned PR unavailable. Use the supplied
   PR when it establishes the required bug context. Request genuinely missing
-  feature specifications, author identity or required metadata once, without
+  source details, author identity or required metadata once, without
   inventing them or substituting unrelated scope.
 
-- **Authentication:** OpenRouter judges and Codex probes use separate credentials.
+- **Authentication:** In OpenRouter mode judge credentials are separate from the Codex
+  probe login. Codex judge mode does not need an OpenRouter key.
   The launcher makes a live Codex preflight before either task agent starts. If a
   probe later reports expired/missing login, use worker-auth-refresh and worker-wait,
   inspect its outcome, then retry the affected check. Never print keys, change probe

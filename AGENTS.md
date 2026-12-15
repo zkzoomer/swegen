@@ -8,10 +8,12 @@ Read JOB.md, the runtime context JSON, and $swe-multimodal-task-author. Both age
 run on the operator's machine. The inner is the actual `helix task author` process;
 Daytona is one persistent compute worker, with no Helix pairing or authoring agent.
 
-Every first task prompt is one short, natural variation of "Can you fix the issue
-shown here?" plus media links. No API names or explanatory details. This applies to
-every category with no first-attempt exceptions. Only later difficulty calibration
-may consider different wording, following the author skill.
+Only build or polish a `bug_fix` restoring existing supported behavior. Stop on
+a new capability, pure refactor or optimization. A mixed PR qualifies only for
+a separately reproducible, isolatable repair. Never relabel a feature.
+The first solver prompt is one short natural variation of “Can you fix the issue
+shown here?” plus neutral media links. No API names, hints or exceptions. Only
+later calibration may adjust wording or media for difficulty from observed attempts.
 
 On this machine, every final task must live under
 `/home/zoomer/Desktop/micro1/swemultimodal/swe_multimodal/tasks/<task-folder>/`.
@@ -57,7 +59,7 @@ replace the recorded technical-authoring workflow.
 The outer owns operational recovery and scope review; follow references/recovery.md.
 Use qc-run/worker-wait/qc-collect for shared counters and receipts. Review real public
 composition and a finite behavior contract before probes. Local Helix state operations share
-a cross-job queue, including task status; verified doctor diagnostics can run concurrently.
+a cross-job queue, including task status and doctor. Help and version bypass it.
 Close/save the inner before long remote builds or QC, then reopen
 it for substantive technical edits; apply small revisions directly. Inspect and handle authorized approval menus. Use bounded waits and batch
 artifact downloads rather than repeatedly polling through the model.
@@ -93,9 +95,9 @@ extra workers or invoke Helix inside Daytona. Network restrictions still apply t
 nonessential destinations; report blocked dependencies as infrastructure failures.
 
 Finish all opened inner sessions cleanly and verify traceSaved=true. Run the LOCAL
-`helix task oracle` after initial construction and large changes affecting execution,
-grading or environment, after releasing the writer lock. Reuse a passing oracle
-when executable inputs match. Small prompt, reasoning and descriptive metadata
+`helix task oracle` after initial construction and changes affecting the execution
+fingerprint, including shipped media. Release the writer lock first. Reuse a
+passing result in this job when execution inputs match. Small prompt, reasoning and descriptive metadata
 edits require local content/link/schema review, not another Helix session or oracle.
 One-line behavioral changes still count as substantive. Refresh only affected QC;
 earlier remote reference results do not replace a required local oracle.

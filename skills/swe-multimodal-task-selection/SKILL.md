@@ -1,45 +1,50 @@
 ---
 name: swe-multimodal-task-selection
-description: Screen and compare candidate SWE Multimodal tasks before authoring, using evidence from past tasks to assess visual necessity, scope, verifier fairness, difficulty and reproduction cost. Currently a scaffold with a completed historical casebook.
+description: Find and compare SWE Multimodal bug_fix PRs before authoring. Decide go, hold or drop and hand off a reproducible visual defect. Not for claims or paid runs.
 ---
 
-# SWE Multimodal Task Selection
+# Select a visual bug fix
 
-This skill is intentionally a scaffold. The selection workflow and decision templates
-are not written yet. Only [the past-task casebook](references/past-tasks.md) contains
-completed analysis. Read that file for evidence and lessons; do not treat the other
-files' planned sections as an implemented or validated procedure.
+**Only bug_fix tasks are accepted. Feature tasks are not accepted.**
 
-## Planned reference files
+A fix restores existing supported behavior. Reject a new capability, pure refactor
+or optimization, even in a legacy draft or a PR labelled “fix”. A mixed PR qualifies
+only for a separately reproducible defect whose production fix can be isolated.
+Never relabel a feature. Screening does not authorize reservations, launches, paid
+trials or replacement of an assignment.
 
-| File | Intended use | Status |
-| --- | --- | --- |
-| [Candidate screening](references/candidate-screening.md) | Find candidates, check eligibility, compare initial hypotheses | Outline only |
-| [Visual evidence](references/visual-evidence.md) | Establish necessary information, realism and reproducible contrast | Outline only |
-| [Scope and verifier](references/scope-and-verifier.md) | Define one observable contract and grade alternatives fairly | Outline only |
-| [Feasibility and cost](references/feasibility-and-cost.md) | Bound setup, capture and verification effort | Outline only |
-| [Difficulty and trace review](references/difficulty-and-trace-review.md) | Separate genuine solves/failures from refusals, retrieval and grading defects | Outline only |
-| [Selection handoff](references/selection-handoff.md) | Record a go, hold or reject decision with evidence | Outline only |
-| [Past tasks](references/past-tasks.md) | Good selections, misses and subsequent media-ablation outcomes | Written |
+## Eliminate poor bets first
 
-## Current review outcomes
+1. **Verify the candidate.** Follow the report to the actual owner, repository,
+   merged PR and base. Check duplicate and claim history, including cancellations
+   and prior no-media results. Honor recorded exclusions. Don't offer a taken PR
+   as new. Check licence, existing tests, offline guidance and the cost of the
+   real browser or service.
+2. **Show where supported use breaks.** Establish the expectation from docs,
+   tests or product behavior, not the new patch. Compare the same ordinary input
+   on base and reference. Note the first visible difference and the next action.
+   A still can suffice for a static defect. Reuse matching evidence. A failed
+   setup is not a reproduction.
+3. **Separate finding the bug from fixing it.** With only a neutral fix request,
+   what does a frame, gesture or document establish that authentic source,
+   demos and siblings don't? Assume the solver knows it. Trace or try the
+   cheapest reasonable repair through the next interaction. What still goes wrong?
+   Use the [borderline checks](references/difficulty-and-trace-review.md) if unsure.
 
-Read the [casebook](references/past-tasks.md) before selecting candidates. Recorded
-no-media passes supersede earlier static assessments and rankings; exclude reported
-media-necessity failures. A new interaction, multiple changed files or a constructed
-incomplete repair does not establish that the recording supplies necessary information.
+## Decide and hand off
 
-Reject candidates whose scoped repair reduces to a routine stale object lookup shared
-by rendering and hit testing, as in Excalidraw #12634. Multiple visible symptoms,
-rotated inputs and a passing media ablation do not establish implementation difficulty
-when resolving one live object fixes them all. Assess the actual scoped repair.
+- **Drop** if ineligible, intrinsically solvable without visuals, routine after
+  diagnosis, or impossible to demonstrate and grade fairly. Don't add another
+  bug, suppress genuine evidence or rely on tuning a hint to make it harder.
+- **Hold** for a specific missing fact. Name the cheapest check, its stopping
+  point and the result that would change the decision.
+- **Go** when the contrast is reproducible, the visual fact matters and real
+  repair work remains. Describe how a public check would distinguish the partial
+  repair from upstream while accepting a different correct implementation. A
+  finished verifier and paid ablation are not intake requirements.
 
-## Workflow
-
-Placeholder: derive the operational workflow from the casebook and current pipeline
-requirements in a later revision. This skill does not start paid runs, claim tasks,
-replace an assigned PR, or authorize external actions.
-
-The existing `swe-multimodal-task-author` skill covers implementation after selection.
-Historical outcomes concern particular versions, not guarantees about a repository,
-model family or future pass rate.
+Record the decision and uncertainty privately. Pass the coordinator and author
+the PR/base, prior support, reproduction and visual fact, cheap repair and its
+counterexample, valid alternative, exclusions and remaining risk. Mark observations
+versus predictions. Keep this out of solver text. [Examples](references/past-tasks.md)
+illustrate decisions, not pass-rate forecasts.

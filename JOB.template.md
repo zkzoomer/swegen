@@ -19,6 +19,10 @@ wording. Follow references/authoring.md for this user-assigned writing workflow.
 
 {{TASK_BRIEF}}
 
+Verify that the assigned scope restores existing supported behavior, including
+when polishing. Follow the bug_fix-only rule in AGENTS.md. Stop and report an
+ineligible assignment without relabelling it or substituting another PR.
+
 Use the skill's recovery and QC helpers to handle authentication, authorized
 approvals and verifier-scope review within this job. Close/save the inner during
 long remote builds/QC to release the shared local Helix queue; reopen for substantive
@@ -37,10 +41,10 @@ authorize deleting task files, unclaiming a task or replacing its assigned PR.
 
 Capture and run development verification/judges/probes on the compute worker. Keep
 substantive technical edits recorded locally and close/save every opened inner session.
-Run the LOCAL oracle after initial construction or large changes affecting execution,
-grading or environment; reuse full reward for unchanged executable inputs after small
-revisions. Write validation-summary.md in local
-author staging and run qc-finalize. Unresolved QC prevents a normal handoff;
+Run the LOCAL oracle after initial construction or changes to execution inputs,
+including shipped media, grading or environment. Reuse full reward in this job
+when execution inputs match. Record the post-drafting review in staging before
+the oracle, then run qc-finalize and finish validation-summary.md. Unresolved QC prevents a normal handoff;
 supported disputes are labeled review-required. The controller creates the official task ZIP and audited handoff,
 saves all available review evidence, and cleans up the compute worker.
 

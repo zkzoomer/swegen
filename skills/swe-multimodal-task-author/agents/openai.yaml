@@ -1,4 +1,4 @@
 interface:
   display_name: "SWE Multimodal Task Author"
-  short_description: "Local Helix authoring with persistent Daytona compute"
-  default_prompt: "Use $swe-multimodal-task-author to download the assigned Helix task, coordinate its recorded authoring session, capture real broken/working media, validate judges and four probes, and return the task ZIP."
+  short_description: "Build, review or polish an assigned visual bug fix"
+  default_prompt: "Use $swe-multimodal-task-author to verify the assigned bug fix and complete the requested work within its scope."

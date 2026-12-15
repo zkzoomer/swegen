@@ -16,10 +16,10 @@ When polishing, include the CURRENT absolute context filename and staging path i
 the first inner request. A resumed conversation can remember an old run or inherit
 its old bridge context; use the supplied current file and explicit `--context`
 when needed. In an active polishing job, write drafts only to that job's staging.
-If the conversation is
-read-only, use the visible supported session menu to open an editable conversation
+If the conversation is read-only, use the supported menu to open an editable one
 within the same Helix process; never rewrite session databases or journals.
-The examples below use shell variables filled from that actual context:
+The examples below are separate actions, not a script to paste as a batch. Fill
+shell variables from the current context and inspect each result before continuing.
 
 ```bash
 node "$helper" inner-start
@@ -44,18 +44,18 @@ before acting. Local Helix write operations share a cross-job queue: a waiting l
 not a failure. Close/save the session before long remote builds or QC so other jobs
 can author, then reopen it for repairs. Download references before opening it; other
 Helix write operations within the same active session fail promptly to avoid deadlock.
-Verified `helix doctor` forms, with optional `--output json`, can run concurrently
-without taking the outer queue. `helix task status` also queues because Helix 0.1.3
-opens its local state writer. Native Helix locks remain intact; unknown options still queue.
+The controller queues `helix doctor` and `helix task status` too. Only help and
+version queries bypass this state queue. Do not bypass native locks.
 For genuine menus, inner-key --key enter/up/down/escape/tab/y/n sends a bounded
 terminal key; read the prompt and act within the job authorization.
 If needed, inner-interrupt sends one Ctrl-C; it does not certify a saved trace.
 
-Use inner-exit only when the inner is ready to close. Poll inner-read until running
-is false and traceSaved is true. Verification reads Helix's journal for this task:
-the current segment must append a completed capture, pending_snapshot must be null,
-and uploaded_digest must equal the SHA-256 of events.jsonl. A console success phrase
-is not required or sufficient. inner-read reports the journal path or traceError.
+For a started session, use inner-exit when ready to close. Use bounded waits and
+check inner-read for running=false and traceSaved=true. The bridge verifies a
+new complete capture and stable upload evidence for this task. Native Helix 0.4
+requires closed, contiguous thread-bound receipts covering every byte. Legacy
+journals require pending_snapshot=null and uploaded_digest matching events.jsonl.
+A console message is not proof. Inspect the returned journal path or traceError.
 For a queued launch that has never started Helix, inner-exit cancels the wait instead
 of typing into a disconnected terminal. It returns queuedCancelled=true; wait for
 running=false. There is no authoring trace to save for that entry. It cannot certify
@@ -64,7 +64,9 @@ any edits, and final delivery still requires at least one real saved author segm
 If upload recovery is needed, use supported local `helix task author --upload-only`,
 then poll inner-read to recheck the receipt. uploaded=0 means no additional sessions
 were uploaded; it is not a failure. Never edit journals, receipts or save state.
-An unresolved or incomplete capture remains a blocker.
+If only upload failed, retain the original nonzero exit and verify the recovered
+journal and traceSaved after upload-only. A forced exit, incomplete capture or
+unresolved upload remains a blocker.
 
 ## Compute
 
@@ -109,9 +111,10 @@ worker-auth-refresh, then worker-wait on the returned job. Credentials stay priv
 node "$helper" qc-run --checks preflight
 node "$helper" worker-wait --job "$job_id" --timeout 45
 node "$helper" qc-collect
-# Once starter/reference and contract review pass, start the initial five lanes:
+# After the completed draft preflight and controls, start the initial five lanes:
 node "$helper" qc-run
-# After a repair, use the actual affected IDs:
+# Wait for the returned job, then qc-collect after each batch.
+# For a targeted retry, use the actual affected IDs:
 node "$helper" qc-run --checks swemultimodal/probe-gameability,swemultimodal/tests-exercise-observable-behavior
 ```
 
@@ -120,21 +123,22 @@ batch. Wait for its returned job before qc-collect. Results and counters persist
 worker /home/daytona/author-staging/qc and local staging/qc-results; original model
 JSON also appears at staging root for stage_qc_reports.py. These commands reduce
 mechanical work; the outer still reviews patches, trajectories and verifier evidence.
-Use the same ledger for the whole job, including errors. An already passed check on the
-same input snapshot is reused without another model call. Do not run qc-run twice for
+Use the same ledger for the whole job, including errors. Inspect the receipt for reused
+checks; only matching, clean passes are eligible for automatic reuse. Do not run qc-run twice for
 the same initial batch or bypass the counters with manual model calls.
 
-After original reports are preserved privately, final prose is saved and task inputs freeze:
+After collecting results, preserving reports privately, completing review and
+confirming local oracle coverage, finalize on the unchanged task:
 
 ```bash
 node "$helper" qc-finalize
-# Or supply {"disputes":[{"check_id":"...","reason":"...","evidence":["relative/staging-file"]}]}:
+# Instead, for supported disputes, supply an assessment file:
 node "$helper" qc-finalize --file "$staging/qc-review.json"
 ```
 
-Each disputed completed finding needs a reason and actual staging evidence in the
-assessment JSON. Return the explanation in final chat; no task commentary file is
-required. qc-completion.json records passed, review_required or
+Use `{"disputes":[{"check_id":"...","reason":"...","evidence":["relative/staging-file"]}]}`
+with real staging proof for each disputed completed finding. Return explanations
+in chat, never in task files. qc-completion.json records passed, review_required or
 incomplete. Final task or evidence changes invalidate the gate. Finalize again only
 after resolving the change; do not rerun successful models just to refresh a receipt.
 
@@ -146,17 +150,19 @@ node "$helper" oracle-status
 node "$helper" oracle-wait --timeout 45
 ```
 
-Only after all author sessions have closed with saved traces. This invokes LOCAL
-`helix task oracle --output json` on the linked task. It is asynchronous; poll status
-and inspect its full log. passed requires exit zero, explicit full reward and stable
+A launched job needs at least one real recorded segment in this bridge, all
+started segments closed with saved traces, and no active writer. This invokes LOCAL
+`helix task oracle --output json` on the linked task. Use oracle-wait for asynchronous
+execution and inspect the full log. passed requires exit zero, explicit full reward and stable
 input hashes during execution. Run it after initial construction and substantive
 changes under [the edit policy](verification.md#small-edits-and-oracle-reuse).
-Small revisions reuse the passing result for identical executable inputs.
+A matching passing result in this bridge can be reused.
 oracle-start returns reused=true without launching Helix in that case, preserving
 the original input and returning currentInput; staging/oracle-reuse.json records
 the two full hashes and execution hash. Full task hashes still govern QC and
 packaging. Do not replace a required oracle with a remote result or verbal claim.
 A fresh inner segment alone also does not require another oracle.
 
-After QC, final prose saving and the final local oracle, write validation-summary.md
-in local staging. The controller packages the official ZIP and validates the handoff.
+Record review answers in validation-summary.md before the final oracle. Finish
+it with actual oracle and QC results in local staging. The controller handles
+[delivery](helix-workflow.md#package-and-return-default-endpoint).

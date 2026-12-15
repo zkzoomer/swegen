@@ -10,16 +10,19 @@ to keep investing. Use observed evidence rather than a judge label or elapsed ti
 | --- | --- |
 | Media is unnecessary | A credible agent solves the intended task without media, or derives all material requirements from the prompt and genuine starter source. Inspect the trace and verifier, not just the score. If the task is intrinsically discoverable without its visuals, drop it. A green static media judge does not override this evidence. |
 | No reproducible visual difference | Verified attempts with the assigned base, reference and intended interaction cannot demonstrate the reported defect or corrected result. A reference that shares the symptom is not working media. Stop when no concrete remaining experiment can establish the contrast within budget. |
-| No legitimate visual input | The feature needs a design, reference application or other authoritative input that is unavailable. Gold output cannot manufacture that authority. Drop or hold for the missing input rather than inventing the target. |
+| Ineligible assignment | Do not invest in a feature, pure refactor or optimization. Check [mixed PR scope](categories/bug-fix.md) first. |
+| No legitimate visual input | No credible solver evidence establishes the target. Hold for a missing real input if recoverable; never invent authority from a gold replay. |
+| Routine after diagnosis | The obvious repair satisfies the whole honest contract, including the next normal interaction. Don't add another defect to create depth. |
 | No fair coherent contract | The intended task cannot be specified and graded without unrelated defects, hidden requirements, a prescribed private implementation or unavoidable answer exposure. First assess a finite scope or verifier repair. If ordinary correct alternatives still cannot be graded fairly, drop the candidate. |
 | Environment or eligibility is infeasible | Required hardware, services, dependencies, licence or assigned source cannot be supplied under the actual platform and job constraints. Distinguish a structural incompatibility from a temporary access or installation fault. Preserve a blocked result when external recovery remains plausible. |
 | Difficulty cannot be calibrated fairly | When hosted calibration is authorized, version-matched true outcomes remain outside the required band and no fair bounded adjustment remains. Do not hide requirements, add unrelated checks or repeatedly sample prompts to manufacture a pass rate. Unrun calibration is not evidence of this failure. |
 
 ## A credible solve without media
 
-First verify the prompt followed [the simple first prompt rule](authoring.md).
-A revealing prompt is an authoring defect to correct, not proof of intrinsic media
-independence under the required neutral prompt. Preserve the earlier result and counts.
+Check the [initial request](authoring.md#first-prompt-a-simple-request-and-media)
+and the actual wording under test. An over-revealing first prompt or later cue
+can invalidate that version without proving the neutral task intrinsically
+solvable. Preserve the earlier result and counts.
 
 Bind the finding to the current prompt, source, environment and verifier hashes.
 Check that media was genuinely unavailable, the agent had no prior media context or
@@ -42,7 +45,7 @@ Before another repair cycle, record the hypothesis, smallest corrective action,
 observable success condition and remaining time or retry allowance in private staging.
 Continue while new evidence or a changed condition makes that plan credible. Stop
 repeating the same failing approach without new information. Respect the job's actual
-budgets and shared QC counters, including errors, and reserve time to preserve work.
+budgets and [QC accounting](qc-loop.md#targeted-reruns-counters-and-stale-evidence), and reserve time to preserve work.
 
 Expired credentials, a Helix queue, a missing browser, one probe allegation or a known
 compatibility notice alone does not make the candidate unsuitable. Apply the

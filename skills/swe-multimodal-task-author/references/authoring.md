@@ -37,11 +37,10 @@ reasoning, it preserves the original privately in staging before removing that c
 This prose migration is part of the outer's assigned writing role. Do not edit
 Helix state or managed guidance to change the location.
 
-Maintain reasoning alongside every substantive task revision and polish, just as
-before, and reconcile it again at final review. Instruction edits and migration of
-legacy task-root reasoning need no Helix session or oracle rerun. Review wording,
-links and provenance locally, refresh only materially affected prompt/media QC and
-reuse the passing oracle for unchanged executable inputs. Follow the
+Keep reasoning current through each revision and reconcile it at final review.
+Instruction edits and migration of legacy task-root reasoning need no Helix
+session or oracle rerun. Review wording,
+links and provenance locally. For full delivery refresh only affected QC. Follow the
 [small-edit policy](verification.md#small-edits-and-oracle-reuse).
 
 The inner receives the task text and staged media as supplied inputs. Do not ask it
@@ -53,14 +52,14 @@ audit outside the inner handoff. Never edit Helix's guidance, journals or upload
 
 ## First prompt: a simple request and media
 
-For every task category, the first prompt is one short, natural request to fix the
+The first prompt is one short, natural request to fix the
 issue shown in the media. Vary the wording a little, as a user would:
 
 - "Can you fix the issue shown here?"
 - "Can you fix this?"
 - "Look at this issue here and fix it."
 
-Add only the selected media links and simple attachment labels:
+Add only the selected media links and neutral role labels:
 
 ```markdown
 Can you fix the issue shown here?
@@ -78,11 +77,11 @@ follow [media.md](media.md).
 
 The request and media references are the entire first prompt. No API names, issue
 descriptions, requirements or hints. There are **no first-attempt exceptions** for
-any category, verifier or judge. Keep tests within the media and existing public
+a verifier or judge. Keep tests within the media and existing public
 behavior; repair mismatched verifier scope instead of expanding the prompt.
 
-Only later difficulty calibration may consider different prompt wording, using
-observed rollout evidence and preserving the original version and results. This is
+Only later calibration may adjust wording or media for difficulty, based on
+observed solver attempts. Preserve the original version and results. This is
 not permission to disclose API names or implementation hints. See
 [review-and-calibration.md](review-and-calibration.md).
 
@@ -106,22 +105,19 @@ preserving the writing style.
 ```markdown
 # What this task requires
 
-State the task as behavior matching its category. For a bug fix, describe the faulty
-and correct behavior. For a feature, describe the new behavior or contract. For a
-refactor, describe the structure being changed and behavior preserved. For performance,
-describe the slow path and required optimization.
+Describe the existing supported behavior, how it fails on the starter and what
+the user should observe after the repair.
 
 # Why it is nontrivial
 
 Explain the actual reasoning needed about the codebase, such as control or data flow,
 ordering, ownership, state, concurrency, an edge case or a derived constant. Explain
-why this is more than a pattern match or routine one line change. For a bug fix,
-also explain how a developer could realistically have introduced the defect.
+why a routine edit is insufficient and how the defect could realistically have arisen.
 
 # Why the media is necessary
 
-Identify what the media shows that instruction.md does not say and the repair depends
-on, such as a value, layout, chart shape or frame. Explain what a solver unable to
+Identify the decisive moment, value or state the repair depends on that neither
+the request nor authentic starter establishes. Explain what a solver unable to
 open the media would have to guess. Ground this in the actual attachments.
 
 # The correct change
@@ -153,10 +149,10 @@ application is distinct from copying an upstream attachment.
 Draft known facts early and revise them during building and polishing. Remove all
 template directions and placeholders from the finished file. Verify the category,
 behavior, final patch, coverage and per-file provenance during the post-drafting
-review, then save the final text with outer-save-text. Keep detailed reproduction
-commands, source/base/license records, fixture disclosures, omitted gold paths,
-ablation results, leakage evidence and revision history in private validation
-evidence, using them to substantiate the fields rather than adding new form fields.
+review, then save the final text with outer-save-text. Summarize material starter changes,
+licence omissions, trims to upstream and relevant ablation or leakage findings
+in the matching fields. Keep detailed commands, receipts and revision history
+in staging. Do not add old form headings.
 Never invent results, independence claims or completed hosted checks.
 
 The canonical reasoning.md stays outside the task, solver image and official ZIP.
@@ -165,7 +161,7 @@ If an older checker expects task-root reasoning.md, retain the input-location
 incompatibility and actual external-file evidence for review; do not restore the
 obsolete task file or claim that checker assessed the external text.
 
-Real golden excerpts:
+Historical [examples and sources](source-notes.md):
 
 - [Lexical heading reasoning](examples/lexical-heading-reasoning.md), media section:
   "the short request does not describe either mistake. the recording supplies the
@@ -187,6 +183,4 @@ Keep this outer skill and author notes outside the managed task. Resume the same
 Helix task for substantive revisions and apply small revisions directly. Do not ask
 the inner agent to guess the final reasoning from old results.
 
-The PDF also restricts AI-written reviewer feedback. Author-side analysis is distinct
-from posting rollout analyses/disputes as review feedback; settle that action's policy
-and authorization before automated posting.
+For rollout notes and posting boundaries see [trace review](review-and-calibration.md#trace-review-style).

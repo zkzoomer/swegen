@@ -4,19 +4,12 @@ Use for download, session control, uploads, artifact transfers, and recovery.
 
 ## Intake
 
-The job supplies an assigned PR (with optional extra instructions) or a task brief,
-and an existing Helix URL. Download that task rather than creating a different one:
-
-```bash
-helix status
-helix doctor
-helix task download '<task-url>'
-```
-
-Work in the printed folder. Inspect its template, source, media, solution, tests,
-metadata, and current results before deciding what remains. Download idea references
-separately with `helix task references download`; they stay outside the submission.
-For lookup, use `helix task list --pipeline swe_multimodal`.
+The [launcher](worker-launch.md#launch-contract) downloads or verifies the assigned
+task before the outer starts. Use context.taskDir. Do not create another task or
+download over a linked draft. Inspect its template, source, media, solution, tests,
+metadata and receipts first. If needed, use supported local
+`helix task references download` before opening the writer. Keep references
+outside the submission.
 
 Keep the skill and author staging outside the configured task root. Use persistent
 staging for text drafts, captures, job state, frozen verifiers, and selected evidence;
@@ -37,23 +30,19 @@ infrastructure. Never copy Helix credentials or sync databases to the worker. Th
 launcher's private Codex login transfer is the documented rv probe exception.
 
 The terminal controller provides real PTY input/output and screen reconstruction.
-Fixture tests are not live trace-upload evidence: require an actual clean exit and
-Helix save confirmation in each author segment. Do not substitute another SDK agent
+Fixture tests are not proof of trace upload. Require [journal confirmation](local-bridge.md)
+for each started segment, including after upload-only recovery. Do not substitute another SDK agent
 for the recorded session, fabricate save messages, remove locks or edit journals.
 
 ## Recorded authoring
 
-```bash
-helix task author
-```
-
+Use [inner-start](local-bridge.md) for the real local `helix task author`.
 This opens interactive Codex; it is not an ordered form. Supply the task goal,
 scope/exclusions, supplied task text, media paths, technical build request and
 validation criteria. The inner session makes substantive technical changes. Small
 revisions use the direct local path in
 [verification.md](verification.md#small-edits-and-oracle-reuse), without joining
-the shared Helix queue. It may flag factual
-gaps in supplied text; the outer revises and saves its prose with outer-save-text.
+the shared Helix queue. The inner may flag factual gaps in supplied text; the outer revises and saves its prose with outer-save-text.
 
 Prepare capture prerequisites in an outer disposable scaffold first. If a preliminary
 recorded session is necessary, save it and record the ordering exception. Resume for
@@ -71,12 +60,9 @@ absence of a transcript in the task folder does not prove absence of a saved tra
 
 ## Local oracle
 
-After initial technical construction or substantive repairs, save/close author
-segments and run on the LOCAL machine (the flow uses oracle-start/status):
-
-```bash
-helix task oracle
-```
+After [post-drafting review](verification.md#post-drafting-review-before-handoff),
+save and close author segments. Use the [local bridge](local-bridge.md#final-local-oracle)
+for `helix task oracle`, not a separate competing process.
 
 Helix uses a pinned Harbor runner and Docker. The oracle runs the supplied reference
 solution, collects its change, and grades through the task verifier. It does not ask
@@ -93,22 +79,17 @@ workflow with an independently launched Codex process and call it Helix provenan
 
 ## Package and return (default endpoint)
 
-After QC, final task edits, qc-finalize and the final LOCAL oracle, the controller
-produces the supported task ZIP outside the managed root. Current Helix 0.1.3 supports:
+After the local gates and any assigned hosted work, the outer finishes
+validation-summary.md and exits. The controller checks readiness, validates external reasoning, runs
+local `helix task zip` and audits the handoff. Do not wait inside the outer for
+that future ZIP or make a competing export. With `SWEGEN_SKIP_TASK_ZIP=1` the
+linked folder is the deliverable; all other gates still apply.
 
-```bash
-helix task status
-helix task zip --destination /absolute/local/staging/assigned-task.zip
-sha256sum /absolute/local/staging/assigned-task.zip
-```
-
-Use the actual assigned task basename and a fresh destination. Inspect ZIP entries
-and required files. Keep private tools, credentials, raw traces, capture tasks, job
-outputs, and replay archives out. Return disputes, rollout analyses and other author
-commentary in the final agent chat, not in the task folder or official task ZIP. The outer agent
-returns the ZIP plus a brief validation summary. The controller creates the local handoff and verifies its archive; remote
-execution evidence downloads separately before worker cleanup. Report unsaved provenance or exhausted/unresolved checks honestly and label
-an incomplete handoff. A ZIP alone does not prove traces were saved or checks passed.
+The coordinator checks the controller log, audit, output path and SHA256 against
+the reviewed version. The handoff contains the official task ZIP and validation
+summary. Neither private staging nor diagnostics belong in the task ZIP.
+A review handoff is not a clean pass. An incomplete recovery archive is not
+submission evidence.
 
 The outer keeps `reasonings/<task-folder>/reasoning.md` current during building and
 polishing, then saves the reviewed final platform fields with outer-save-text.
@@ -119,8 +100,8 @@ does not change executable inputs. Use authoring.md for the exact field mapping.
 
 ## Optional upload and platform gates
 
-When the initial job also includes upload, the outer agent uploads directly without
-asking for repeat approval. The default job above ends with a returned ZIP:
+Only if JOB.md includes upload, use the reviewed linked task after the local
+gates, before the outer exits. Do not ask for repeat approval:
 
 ```bash
 helix task status
@@ -170,8 +151,8 @@ Preview `helix cleanup --dry-run` before `helix cleanup`. The documented cleanup
 preserves task files, credentials, sync state, and recovery files; it does not promise
 to clear a captured upload queue. Do not edit Helix's database. Export diagnostics
 to a new filename with `helix diagnostics export helix-diagnostics.json` and review
-before sharing. Through the inner session, replace unwanted symlinks with ordinary
-task files or remove deliberate debris; never relax permissions across the project.
+before sharing. Use the recorded inner for substantive symlink repairs and the
+[edit policy](verification.md#small-edits-and-oracle-reuse) for private clutter; never relax permissions across the project.
 
 CLI 0.0.4's specific "entries not owned by its manifest" error had a documented
 upgrade-to-0.0.5+ repair on normal upload. Do not generalize that remedy to every

@@ -1,9 +1,9 @@
-# Real media capture and category support
+# Capture the evidence a solver needs
 
 Use before defining or capturing attachments. Read the
 [runtime capture guide](capture-kit.md), then the kit's installed README/API docs.
-The controller uploads the external proprietary kit when `MEDIA_CAPTURE_KIT_DIR`
-is configured. In the worker that variable points to `/opt/micro1/media-capture-kit`;
+The controller uploads the external proprietary kit from the required
+`MEDIA_CAPTURE_KIT_DIR`. In the worker that variable points to `/opt/micro1/media-capture-kit`;
 do not assume the original author's absolute local directory exists in Daytona.
 
 Agent-operated recording of a running application on a virtual/emulated screen is
@@ -19,29 +19,22 @@ in the external reasoning's How the media was made field. See
 
 1. Define the material fact the solver must notice, the genuine user sequence/input,
    and the source to capture. Screenshot static output; video an interaction/time
-   sequence. Do not assume every category is a bug reproduction.
+   sequence. Include the next action if it reveals the actual fault.
 2. The kit needs a source task environment and reference patch. Before the main
    author session, prepare a disposable author-only capture scaffold from the assigned
    base/PR outside the managed task. Use a preliminary recorded session only if that
    prerequisite cannot be established there; report the ordering exception.
-3. Build temporary capture tasks and run jobs outside the managed task root. The
-   installed README documents direct library capture and separate Harbor workers.
-   Direct capture can run in Docker inside the existing worker without extra Daytona
-   credentials. Separate workers require their own executor access and budget; see
-   [capture-kit.md](capture-kit.md). Use the installed API and commands.
+3. Build temporary capture tasks and run jobs outside the managed task root. Use direct
+   capture on the assigned worker as described in [capture-kit.md](capture-kit.md).
 4. For the kit's bug/fix procedure, inspect both `bug.*` and `fixed.*`, audit commands
    and `repro/run.sh`, and verify the same steps reproduce the symptom only before
    the fix. A reward of 1 checks basic artifacts, not whether media shows the bug.
-5. Select solver attachments separately from private verification. Paired broken/
-   working media is this workflow's default when both have a credible user-facing
-   role; the assignment may choose broken-only media if the combined brief, media
-   and existing interfaces still establish the outcome. Before supplying a working
-   target, record who could have it and why, such as a supplied design, genuine
-   reference release or authorized reference application. Rendering the gold alone
-   does not establish that provenance. Keep code, logs, commentary, `repro/`, patches,
-   audit output and tooling outside solver media. The kit's final-output recipe
-   prefers bug-only media; do not alter or misquote it or treat either recipe as
-   waiving the pipeline's realism requirement.
+5. Choose the public evidence by what it establishes. Default to a broken and
+   working pair when both have a useful, credible role. A broken-only assignment
+   needs a discoverable outcome. For a public working comparison, document who
+   could have it and its independent basis, such as a known working release.
+   A gold replay alone stays private. The kit's bug-only export preference
+   doesn't decide the public contract.
 6. Give chosen attachments to the inner session to copy into `environment/media/`.
    The Dockerfile maps these to `/media`, outside `/app`. The outer saves its prompt
    with outer-save-text using those runtime paths.
@@ -64,11 +57,10 @@ rules concern author-controlled examples; preserve supplied designs/specificatio
 and inputs whose exact value is part of the requirement or triggers the bug.
 
 Before recording, choose distinctive visible phrases and search them literally in
-the solver-visible checkout with `rg -F`. Include document titles, block names,
+the solver-visible checkout with `rg -F` or equivalent. Include titles, block names,
 input values, incidental navigation/demo labels and instructional copy. If they
 point straight to an author-added fixture, test, source comment or explanation of
-the repair, replace
-the incidental content with fresh values entered at runtime and check again. Keep
+the repair, replace the incidental content at runtime and check again. Keep
 those values in private capture scripts or runtime data; do not add them to the
 shipped seed, source, tests or README just to match the video. Reword neutral,
 author-added demo copy if it gives away the diagnosis, while preserving the UI and
@@ -87,40 +79,25 @@ state, identity or timing across steps over an annotated walkthrough of the caus
 Keep the triggering actions, relevant initial state and final symptom legible at
 normal frame sampling. A later corruption may require showing both saves and the
 intervening edit. Do not hide a prerequisite, crop away decisive evidence, rush
-through it or add unrelated complexity merely to reduce passes. For bug fixes,
-reproduce the same sequence on starter and reference with the same fresh content
-and capture setup.
+through it or add unrelated complexity merely to reduce passes.
 
 A revised recording needs fresh solves to measure its difficulty. Correct patches
 from earlier runs should remain correct; regrading them cannot measure how a new
 agent interprets new media. Keep earlier run counts and version bindings, and do
 not claim a lower pass rate without observing it.
 
-## Category-specific evidence
+## Choose the decisive moment
 
-| Category | Capture source | Required decision |
-| --- | --- | --- |
-| Bug fix | Assigned source at its buggy commit; the real reported sequence/output | Verify bug before and absence after the fix privately; select fresh solver media with a credible role and enough information to establish the outcome. |
-| Feature | A genuine supplied design/specification or authorized reference application | The media must supply a requirement absent from text/code. Do not invent a design or manufacture an authoritative target from the gold implementation. |
-| Refactor | A real structural diagram/document/specification that materially constrains the change | An app screenshot alone does not define an internal restructuring. Report a task with no meaningful media input as unsuitable. |
-| Performance | Real workload/state/interaction exposing the problem | Pair author evidence with reliable measurements and correctness. Do not artificially slow the program or grade only apparent video speed. |
-
-The kit and bundled golden prompts are bug-fix focused. Other capture branches need
-tool support and actual source material before claiming they work. Missing designs,
-unavailable services, failed reproduction, or no meaningful visual requirement are
-explicit unsupported outcomes. Preserve evidence and report what input/capability is
-missing; do not redefine the task to manufacture a successful capture.
-
-A working capture can be solver media when its reference basis exists independently
-of our chosen repair and its role is honest. A new capture of a genuine release or
-authorized reference program is acceptable evidence of that basis; an author-created
-expected result is not made authoritative by labeling it "working." Keep gold-derived
-comparisons private when no legitimate solver-facing reference exists. Never present
-such output as a supplied feature design or claim provenance it does not have.
+Use a still for a decisive end state and a sequence for timing, order or ownership.
+For example, show a tab revealed when opened, then what happens when the user
+deliberately scrolls away and widens the window. A close-up of the initial tab
+cannot show whether the later scroll was respected. For later edits see the
+[calibration table](review-and-calibration.md#calibrate-by-what-agents-actually-missed).
 
 ## Inspect and package
 
-Open actual frames at useful resolution and in temporal order. Verify duration,
+Watch the whole recording, including pauses. Inspect short transitions at native
+resolution and timing, and stills or document pages in order. Verify duration,
 legibility, relevant before/action/after state, and that required facts survive normal
 sampling. The shipped video workflow extracts frames; do not rely on audio alone.
 
@@ -130,10 +107,14 @@ mixes MB/MiB for 25-per-file and 100-total limits; check current enforced byte l
 and stay comfortably below both interpretations. Use `Recreated Media` for new captures
 and accurate visual role/format metadata.
 
-Inspect the actual built image and uploaded version rather than assuming local files
-prove availability. Distinguish missing media from a judge input missing the gold patch.
+Open the exact prompt paths in the built image. Compare the full shipped inventory
+with the links in both directions. An unlinked reference can still be read;
+a matching basename can hide a wrong prefix or a new scenario. Check the actual
+server version too if upload is assigned. Distinguish missing media from a
+judge input missing the gold patch.
 Cached manifests and archive timestamps are not fresh server verification.
 
-Run media ablation on the final prompt version. Correct diagnosis without media is
-also a necessity finding even when the patch fails. A static media-necessity judge or
+For full delivery require applicable [ablation evidence](stopping.md#a-credible-solve-without-media)
+for the final presentation, within the shared QC budget. Complete diagnosis
+without media can undermine necessity even if the patch fails. A static media-necessity judge or
 an older prompt's ablation cannot certify the current task.

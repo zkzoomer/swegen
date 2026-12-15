@@ -1,144 +1,116 @@
-# Probe findings, rollout verdicts, and calibration
+# Review attempts before changing the task
 
-Use when reports or evaluation archives already exist. Inventory once, then inspect
-the relevant evidence. An analysis request does not authorize rerunning paid probes.
+Use saved evidence first. Analysis alone does not authorize a job, new trials
+or posting feedback. Local QC, the reference oracle and hosted difficulty
+answer different questions.
 
 ## Establish identity and evidence
 
-Use full run IDs, task checksum/version, and actual result, not only download order,
-browser filenames, block numbers, or guessed model identity. Several downloads can
-be copies of one run. Keep archives/extraction outside the managed task and reject
-absolute/traversal paths before extracting.
+Keep originals in private staging. Reject unsafe paths before extraction.
+Bind the task version and input hashes to the viewer's tier, block, slot, attempt
+and full run ID. Expand previous attempts. Exports can be flat or nested and
+include controls, oracles, duplicates and unscored executions. Match the actual
+production diff and required test results to the run. Never infer identity from
+ZIP order, a redacted alias or a matching score. If the IDs cannot be joined,
+report only version-local evidence and the gap.
 
-Locate results rather than assuming one exporter layout: trial/result metadata,
-production patch, verifier results/reward, test stdout/stderr, trajectory, and relevant
-resource/model logs. Read passing runs too. A final response is not proof the claimed
-commands ran. A protected-test modification flag or absent stderr is not a verdict.
+Read winners too. Inspect trace actions and tool results, applied patch, parsed
+assertions, score, exceptions and relevant logs. A summary, missing stderr or
+a protected-file flag doesn't decide correctness. Record separately:
 
-| Verdict | Evidence |
-| --- | --- |
-| True pass | General correct behavior, required preservation, legitimate grading. |
-| False pass | Full reward despite a missing contract behavior, overfit, or verifier gap. |
-| True fail | A normally executed production repair is wrong/incomplete for a fair in-scope requirement. |
-| False fail | A correct reasonable repair is rejected through unfair requirements, ambiguity, or grading/setup defects. |
-| Infrastructure failure | Execution/provider/environment failure prevents a completion judgment. |
-| Unresolved | Evidence is insufficient to settle the requirement or implementation; retain the question. |
+- **Raw grade:** only full reward is a raw pass. Keep partial scores.
+- **Product verdict:** a true pass fixes the public behavior generally and
+  preserves relevant working behavior. A true fail misses a fair requirement
+  or introduces a regression. A credited incomplete fix is a false pass. A
+  valid alternative rejected by an unsupported rule or faulty measurement is
+  a false fail. If execution broke or the evidence is insufficient, record
+  infrastructure or unresolved, not a capability failure.
+- **Independent attempt:** distinguish genuine repair from answer retrieval,
+  blocked prerequisites and regrades. Check what a lookup returned and whether
+  the patch used it. Searching genuine source is legitimate; a copied release
+  fix isn't an independent success. Follow up on [author-added clues](media.md#fresh-examples-and-source-search-audit).
+- **What the solver could see:** cite the first wrong behavior, assertion and
+  prompt phrase, timestamp, page or measured starter behavior. Group checks
+  sharing one cause. A real regression can fail the product without showing
+  visual difficulty. A working clip can demonstrate deliberate scroll-away;
+  a clip that ends at a successful drop cannot establish a later grouping crash.
+  Report product and demonstrated-behavior counts separately when they differ.
+  Apply the assigned stage's criterion, not an earlier reviewer's precedent.
 
-Judge contract and implementation before classifying. A 5/9 score does not prove the
-other four requirements were fair. One passing run proves solvability, not universal
-fairness. A correct diagnosis without media can expose a necessity problem even if
-the solver's implementation fails.
-
-For each decisive failure, record the required behavior, where the solver could
-discover it, the patch's behavior and the assertion that distinguishes them. The
-brief, media and existing public behavior establish the solver-facing contract;
-an author-only PR or hidden test alone does not. Requirements may be inferred from
-those interfaces without every input variant being transcribed into the prompt.
-
-Apply [verification.md](verification.md) to each decisive assertion. For bug fixes,
-F2P must follow from the media-established change or an ordinary variant of it;
-P2P must preserve relevant behavior verified on the pinned starter. An unshown
-new feature or a separate starter bug is not a regression. If a valid repair fails
-only such an extra requirement, classify a false fail rather than task difficulty.
-For a claimed pass, inspect the patch for missing contract behavior and regressions
-instead of trusting full reward alone.
-
-Also check the trajectory for the source-search shortcuts described in
-[media.md](media.md#fresh-examples-and-source-search-audit). Distinctive recreated
-media text must not act as a direct locator for an author-added diagnosis, fixture
-or answer. Record an observed shortcut as a task/media-necessity concern separately
-from whether the patch is correct. Legitimate search for genuine product controls
-or public APIs is not itself a defect, and a guessed shortcut is not evidence.
-
-An agent's hesitation is not proof of an unfair requirement. A repair that fixes the
-filmed bug but breaks relevant starter behavior is a true regression failure, even
-if unfilmed (e.g. drag-out works but existing grouping crashes). Verify starter and
-reference behavior. Keep the failed completion verdict, but identify whether the
-agent misread the media (quote the observation) or introduced a coding regression.
-Apply a separate media-difficulty rule only when explicitly required for this task
-and stage; approval of older runs does not certify a new failure cause.
-Conversely, rejecting an outcome that the task never established is not engineering
-difficulty. Separate that policy question from any independently demonstrated bug.
-Count shared causes: six replacement assertions can expose one wrong behavior.
-Weak-model successes support discoverability; they do not prove all other verdicts
-fair. If reclassifying a run, retain the previous verdict and the new fact or reasoning
-that changed it. Do not change verdicts merely to reach a pass band.
+For each material winner or borderline failure, check the rule on an ordinary
+second input where plausible repairs disagree. Reuse matching controls. If a
+verdict changes, keep the old one and the reason. Don't count false grades,
+copied answers, blocks or unresolved evidence as genuine difficulty results.
 
 ## Triage probes before edits
 
-1. Match the report to its actual task snapshot, trial, candidate diff, and results.
-2. Reproduce the decisive public behavior and distinguish a real defect from a
-   private implementation preference or excluded adjacent transition.
-3. Classify the candidate as correct or incomplete against the agreed contract.
-4. Repair only the demonstrated gap, through the inner session. Replay appropriate
-   saved positive/negative controls together against the new frozen verifier.
-5. Keep the report and concrete counterevidence. Do not rewrite reports to manufacture
-   a pass or expand scope just because a judge requests another case.
+Bind the report to the snapshot and candidate. Verify the public behavior
+before accepting an allegation or a green summary. An alternative can break
+preservation; a helper can bypass a legitimate repair. A failed blind patch can
+still [reveal that the whole target was deducible](stopping.md#a-credible-solve-without-media).
+An interrupted ablation does not prove necessity. Follow [QC triage](qc-loop.md#triage-each-finding-before-requesting-an-edit)
+for repairs and disputes. Don't append a fixture for every suggestion.
 
-Repeated gameability reports often signal an unsettled contract or overbroad reference.
-Reconcile scope and gold once rather than appending fixtures indefinitely. Combining
-cases into a parameterized test does not reduce the graded requirements. A real new
-gap can still justify a behavioral test after comparison with independent solutions.
+## Count the hosted attempts
 
-An alternative agent's "correct" claim is advisory; inspect regressions. Conversely,
-an exact `scrollIntoView` call object or private sentinel can reject a valid alternative.
-Use observable visibility/state instead. `needs_review` or "could not decide" means
-unresolved evidence, not automatic failure or permission to invent a pass.
+Use the configured stages and authorized budget. The target here is **Cheap
+0–1 genuine full passes in four, then Frontier 1–2 in four on the same version**.
+Zero Cheap passes can advance after a valid screen. A second Cheap or third
+Frontier pass exceeds its ceiling. Don't spend remaining trials just to confirm
+an already impossible split. If the live configuration differs, report what
+ran and what it establishes, not an invented four-run result.
 
-## Simple first prompt and later difficulty calibration
+Report passes/scored and other slot states by tier, both raw and adjudicated.
+Three successes before a cancellation are 3/3 scored, one cancelled. An absent
+stage is not 0/4. An incomplete or contaminated batch cannot establish the target.
+Count the latest valid execution after an evidenced infrastructure retry of
+the same slot, showing the failed execution separately. Keep every genuine
+attempt even if later excluded or retried. Four earlier genuine zeros plus
+a displayed 1/4 gives 1/8, not a qualifying batch. QC retry limits do not
+authorize hosted retries.
 
-Always start with one short, natural "fix this issue" request and selected media
-under [authoring.md](authoring.md). No API names or explanatory details, regardless
-of category or verifier needs. Keep that version and its evidence. Only later,
-during difficulty calibration, may different prompt wording be considered from
-observed rollout evidence. Initial QC, probe or judge feedback is not an exception.
-Follow the live pipeline's model identities and trial counts. The captured ladder
-starts with three weak-model runs, then four Frontier runs; historical platform
-batches may contain more weak attempts. Record the actual configured stage, not a
-model tier guessed from block numbers or redacted aliases.
-
-| Stage | Difficulty criterion |
-| --- | --- |
-| Weak-model screen | At most one true pass across the configured weak runs. More than one calls for fair hardening or a harder candidate. Zero can advance to Frontier. |
-| Frontier calibration | One or two true passes out of four. Zero needs investigation; clarification may be considered. More than two calls for fair hardening or a harder candidate. |
-
-Do not count infrastructure failures, false fails or false passes as difficulty
-evidence. Establish correctness on the review's distinguishing controls before
-counting full reward as a true pass. Passing oracles and probes do not resolve a
-known verifier blind spot. The target pass count must not decide whether an ordinary
-input variation belongs in scope. When Frontier has zero passes, investigate actual
-confusion. Consider a natural clarification only when the traces support it,
-preserving media necessity and the agreed contract.
-Four attempts are a small sample; changing both wording and model tier cannot
-isolate a sentence's effect. No wording ensures an exact pass count. Stop rather
-than cycle indefinitely or obscure the prompt to lower scores. Probes/oracle do
-not supply the rollout pass rate.
+A regrade measures the same patch under a grader, not a new solve. Mark each
+slot separately; a version can mix new executions and regrades. For unchanged
+solver inputs, adjudicate compatible regrades on the current contract without
+counting the original response twice. A changed presentation needs fresh
+responses to measure its difficulty.
 
 ## Calibrate by what agents actually missed
 
-- Missing/broken media access: fix paths and packaging.
-- Unclear legitimate attachment roles: label those roles without explaining the fix.
-- Fleeting or illegible evidence: improve the real capture.
-- Undiscoverable verifier requirement: review media and verifier scope. Do not
-  disclose API names or add details to the first prompt.
-- Correct repair rejected by incidental assertion: fix the verifier.
-- Correct understanding but bad engineering: investigate actual difficulty.
-- Unrelated hidden requirements: remove them or settle scope with the owner.
+Keep the [first request neutral](authoring.md#first-prompt-a-simple-request-and-media).
+Initial QC does not authorize a hint. Fix broken access and grading defects
+before interpreting difficulty. In later
+authorized calibration, compare available successes and failures; name missing
+controls. Before changing the evidence, predict **which mistake should disappear
+and which real repair decision should remain**. Choose the smallest fair change.
 
-The outer agent writes and saves the prompt with outer-save-text. Later calibration
-wording changes are optional, not automatic, and must not disclose API names or
-implementation hints. They can destroy media necessity; review actual interpretation
-and rerun the relevant ablation. Do not silently simplify/expand the supplied task or
-select verdicts to hit a pass band.
+| Observed problem | Action |
+| --- | --- |
+| Missing file, blocked prerequisite or ambiguous roles | Repair access or label the roles. Verify the solver view before interpreting scores. |
+| Missed gesture, pause or ordering | Keep the lead-in, pointer or deliberate non-action and retry visible at normal sampling. A final still cannot supply a gesture. |
+| Saw the action but missed its consequence | Show the crossing, reset or next save. Freeze the resulting overlap if that alone distinguishes the rules. |
+| Understood the scene but chose the wrong existing policy | Try one short user-level preservation cue. Don't name an API, prescribe the implementation or replace a missing visual requirement with prose. |
+| Understood the target but coded a partial repair | Check the next ordinary interaction. Keep a fair in-band version; don't explain the algorithm to rescue a zero. |
+| Everybody takes the same easy path | Remove a redundant worked example only if the target stays discoverable. Verify actual removal, not just unlinking. Stop if the honest repair is routine. |
+| Winner fits only the fixture, or a valid alternative fails | Repair the demonstrated evidence or grading defect, not the pass count. Recheck both controls. Treat technical changes as a new baseline. |
 
-Follow the current platform ladder. Stop once a fair calibration meets its criteria,
-or when the job's budget is exhausted or missing input blocks progress. Keep task
-versions separate; old successes do not certify changed tests, gold, environment,
-prompt, or media.
+In validation-summary.md compare previous and current versions: request words,
+captions and links, shipped hashes and roles with decisive moments, starter,
+environment, gold and verifier changes. Include tier counts, attempt identities,
+first failure families and any distinguishing winner and loser. Compare assertion
+bodies, not only names. Keep other inputs fixed when possible. Joint changes,
+overlapping attempts or a missing stage cannot isolate an edit's effect.
+
+Use the [edit policy](verification.md#small-edits-and-oracle-reuse). Recheck
+affected evidence, including media necessity. A 4/4 to 0/4 swing doesn't imply
+a middle hint exists. If naming the distinction solves everything but omitting
+it leaves a guess, stop rather than cycling synonyms. Stop on a fair split,
+no credible fair edit, or exhausted budget. Never hide a requirement, resample
+genuine failures or tune a verifier to a quota.
 
 ## Trace review style
 
-Every settled trace review must be a single paragraph starting exactly with
+For each settled true verdict, write a single paragraph starting exactly with
 `True Fail: ` or `True Pass: `. Keep the entire review within 280 characters,
 including the prefix. Use simple, natural sentences with no semicolons, hyphens
 or dash punctuation. Describe the approach and the decisive failure or successful
@@ -149,28 +121,8 @@ Choose the prefix only after establishing a genuine pass or failure under the
 verdict rules above. Report false grades, infrastructure failures and unresolved
 evidence separately rather than forcing them into a true verdict.
 
-Example wording
-
-```text
-True Fail: The agent moved the handle after scrolling but kept the old insertion position. Clicking plus still adds a block in the wrong place.
-True Pass: The patch keeps the handle position and insertion target in sync after scrolling and document changes. It also preserves the hidden handle state.
-```
-
-## Review notes and disputes
-
-Return trace reviews and defensible invalid-finding notes in the final agent
-chat, never as commentary files in the submission folder. Keep proof in staging.
-Trace reviews use the format above. Disputes use [qc-loop.md](qc-loop.md).
-A dispute is a retained unresolved/review status,
-not a manufactured green check. Probe reruns are limited there; do not reset counters
-when a candidate, session, or snapshot changes.
-
-
-In the evidence record, retain run ID, verdict, approach, decisive result and any
-action required for a false verdict. Keep final trace reviews within the tweet limit.
-For disputes, use finding → counterevidence → requested reassessment. Missing/truncated judge input
-does not prove missing local media, nor does local judge code prove hosted inputs.
-
-The source PDF restricts AI-written reviewer feedback. Analyze locally as needed;
-posting analysis/disputes is a separate policy/authorization question. Do not claim
-that a saved local note was posted, accepted, or approved.
+After a regrade match **every** note to the current run ID, Files and Results,
+even where the verdict stayed the same. Return reviews in the final agent chat.
+Keep proof private. Use the [separate dispute format](qc-loop.md#invalid-findings-disputes-in-final-chat).
+Local notes are not posted feedback. The source PDF restricts AI-written reviewer
+feedback; check applicable policy and authority before any posting.

@@ -1,22 +1,16 @@
-# Bug-fix branch
+# Resolve scope before authoring
 
-Use for restoring a broken public behavior in the assigned source. Keep one coherent
-cause or coupled behavior, rather than every adjacent change in an upstream PR.
+Verify the expected behavior independently of the proposed patch, using the
+existing public interface, documentation, tests or a known working version.
+Reproduce the violation on the pinned base. A selected item losing its highlight
+when a filter clears can be a bug. Adding a new mode that lets two paragraphs
+behave as one is a feature, even if an issue calls it a fix.
 
-- **Prompt:** follow the simple first prompt rule in [authoring](../authoring.md).
-  This category adds no exception or explanatory detail.
-- **Media:** record real starting-source behavior with the installed capture kit.
-  Inspect matching broken/working captures privately, then select solver attachments
-  under media.md's role, provenance and fairness rules. Ship only selected output,
-  never reference code or capture tooling. Do not reuse upstream bytes or stage a
-  contrived demonstration.
-- **Tests:** every F2P fails on the starter for the intended reason. Exercise supported
-  representative variants of the same public contract, not private implementation
-  details. Preserve controlled/rejected transitions and unaffected behavior where
-  relevant. Existing source tests should not already localize the defect.
-- **Scope:** classify adjacent findings explicitly. Adding fixtures until every upstream
-  behavior is covered can create several tasks inside one. Align the gold reference
-  with the chosen scope and accept independent correct repairs at different layers.
+Reject pure refactors and optimizations. For a mixed PR, isolate the production
+hunks that restore the supported behavior without requiring a new capability.
+If those hunks cannot stand alone, or the assignment or established category
+conflicts with the repair, stop and report the mismatch. A blank template field
+is not an assignment. Use the current bug_fix subcategory for an eligible build.
 
-Return to [authoring](../authoring.md), [media](../media.md), and
-[verification](../verification.md) at the relevant stage.
+Keep the [contract](../verification.md#reference-and-tests) to this repair,
+ordinary variants and relevant behavior already working on the starter.
