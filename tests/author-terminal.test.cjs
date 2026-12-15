@@ -15,7 +15,7 @@ async function setup(t,withJournal=true,finish='print("\\r\\nDisconnected from t
  const root=await fs.mkdtemp(path.join(os.tmpdir(),'swegen-pty-')); t.after(()=>fs.rm(root,{recursive:true,force:true}))
  const fake=path.join(root,'fixture.py'),journals=path.join(root,'journals')
  const capture=withJournal?`j=pathlib.Path(${JSON.stringify(path.join(journals,'fixture'))}); j.mkdir(parents=True,exist_ok=True); data=((j/'events.jsonl').read_bytes() if (j/'events.jsonl').exists() else b'')+(json.dumps({'helix_event':'capture_started','session_id':'fixture-session','recorded_at':int(time.time())})+'\\n'+json.dumps({'helix_event':'capture_ended','complete':True,'recorded_at':int(time.time())})+'\\n').encode(); (j/'events.jsonl').write_bytes(data); (j/'session.json').write_text(json.dumps({'id':'fixture-session','directory':os.getcwd(),'thread_id':'fixture-thread','pending_snapshot':None,'uploaded_digest':hashlib.sha256(data).hexdigest()})); `:''
- await fs.writeFile(fake,`import os,tty,pathlib,json,hashlib,time\ntty.setraw(0)\nprint('\\x1b[2J\\x1b[HREADY\\r\\n>_ OpenAI Codex (fixture)\\r\\n› Ask Codex to do anything',flush=True)\npending=b''\nwhile True:\n pending+=os.read(0,65536)\n if b'\\r' not in pending:continue\n line,pending=pending.split(b'\\r',1)\n text=line.replace(b'\\x1b[200~',b'').replace(b'\\x1b[201~',b'').decode()\n if '/quit' in text:\n  ${capture}${finish}\n  break\n print('\\r\\nRECEIVED '+text.replace('\\n',' / ')+'\\r\\n',flush=True)\n`)
+ await fs.writeFile(fake,`import os,tty,pathlib,json,hashlib,time\ntty.setraw(0)\nprint('\\x1b[2J\\x1b[HREADY\\r\\n>_ OpenAI Codex (fixture)\\r\\n› Ask Codex to do anything',flush=True)\npending=b''\nwhile True:\n pending+=os.read(0,65536)\n if b'\\r' not in pending:continue\n line,pending=pending.split(b'\\r',1)\n text=line.replace(b'\\x1b[200~',b'').replace(b'\\x1b[201~',b'').decode()\n if '/quit' in text:\n  ${capture}${finish}\n  break\n if text=='menu':print('\\r\\nWould you like to run this command?\\r\\n› 1. Yes, proceed\\r\\n',flush=True)\n print('\\r\\nRECEIVED '+text.replace('\\n',' / ')+'\\r\\n',flush=True)\n`)
  const terminal=new AuthorTerminal(path.resolve(__dirname,'../scripts/author_pty.py'),root,path.join(root,'logs'),String,[journals])
  t.after(()=>terminal.stop());await terminal.start(['python3',fake]);await poll(terminal,s=>s.screen.includes('READY'))
  return {root,terminal,fake}
@@ -104,4 +104,40 @@ test('download folder resolution inspects JSON paths and rejects ambiguous works
  await fs.writeFile(path.join(root,'task.toml'),'fixture')
  assert.equal(await taskDirectoryFromDownload(JSON.stringify({ok:true,data:{directory:root}})),root)
  await assert.rejects(taskDirectoryFromDownload('{"data":{"directory":"/absent"}}'),/task-dir/)
+})
+
+test('completion waits ignore an idle composer, stale turns, wrong IDs and partial journal records',async t=>{
+ const {root,terminal}=await setup(t)
+ const dir=path.join(root,'journals/live'),events=path.join(dir,'events.jsonl')
+ await fs.mkdir(dir,{recursive:true})
+ await fs.writeFile(path.join(dir,'session.json'),JSON.stringify({directory:root}))
+ const record=(method,id,threadId='author')=>JSON.stringify({direction:method==='turn/start'?'client':'server',recorded_at:Math.floor(Date.now()/1000),
+   message:{method,params:{threadId,turn:{id,status:'completed'}}}})+'\n'
+ await fs.writeFile(events,record('turn/start')+record('turn/started','old')+record('turn/completed','old'))
+ const signal=AbortSignal.timeout(5000)
+ assert.equal((await terminal.waitForEvent(signal)).event,'connected')
+ await terminal.sendTracked('Please work')
+ await assert.rejects(terminal.sendTracked('Please work'),/pending/)
+ const finished=record('turn/completed','new')
+ await fs.appendFile(events,record('turn/start')+record('turn/started','new')+record('turn/completed','old')+
+    record('turn/completed','new','another')+finished.slice(0,55))
+ await assert.rejects(terminal.waitForEvent(AbortSignal.timeout(150)),{name:'AbortError'})
+ await fs.appendFile(events,finished.slice(55))
+ const result=await terminal.waitForEvent(signal)
+ assert.equal(result.event,'turn_finished')
+ assert.deepEqual(result.turn,{id:'new',status:'completed'})
+ assert.equal(result.traceSaved,false)
+ assert.equal(result.screen,undefined)
+ terminal.exit()
+ assert.equal((await terminal.waitForEvent(signal,true)).traceSaved,true)
+})
+test('an actionable inner menu interrupts a pending wait without approving it',async t=>{
+ const {terminal}=await setup(t)
+ await terminal.sendTracked('menu')
+ const result=await terminal.waitForEvent(AbortSignal.timeout(3000))
+ assert.equal(result.event,'input_required')
+ assert.match(result.excerpt,/Would you like to run/)
+ assert.equal(result.running,true)
+ await assert.rejects(terminal.sendTracked('Duplicate'),/pending/)
+ await terminal.stop()
 })

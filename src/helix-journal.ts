@@ -20,7 +20,7 @@ export function authorJournalRoots(): string[] {
 }
 const digest = (data: Buffer): string => createHash('sha256').update(data).digest('hex')
 
-async function matchingJournals(taskDir: string, roots: string[]): Promise<string[]> {
+export async function matchingJournals(taskDir: string, roots: string[]): Promise<string[]> {
   const task = await fs.realpath(taskDir)
   let workspaceId: string | undefined
   try {

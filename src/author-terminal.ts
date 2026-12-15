@@ -2,6 +2,8 @@ import {spawn, type ChildProcessWithoutNullStreams} from 'node:child_process'
 import {mkdirSync, appendFileSync} from 'node:fs'
 import * as path from 'node:path'
 import {StringDecoder} from 'node:string_decoder'
+import {setTimeout as delay} from 'node:timers/promises'
+import {TurnWatch} from './turn-watch'
 import {Terminal} from '@xterm/headless'
 import {innerLaunchEnvironment} from './inner-launch'
 import {authorJournalRoots, snapshotAuthorJournals, verifyAuthorJournal, type JournalBaseline} from './helix-journal'
@@ -13,6 +15,7 @@ export class AuthorTerminal {
   private decoder = new StringDecoder('utf8')
   private queue = Promise.resolve()
   private current?: AuthorState
+  private turn?: TurnWatch
   private audits = new Map<AuthorState, {baseline: JournalBaseline; forced: boolean}>()
   readonly segments: AuthorState[] = []
   constructor(private script: string, private taskDir: string, private logs: string,
@@ -21,6 +24,7 @@ export class AuthorTerminal {
 
   async start(command = ['helix', 'task', 'author']): Promise<AuthorState> {
     if (this.current?.running) throw new Error('An inner author session is already running')
+    this.turn = undefined
     const baseline = await snapshotAuthorJournals(this.taskDir, this.journalRoots)
     const number = this.segments.length + 1
     const dir = path.join(this.logs, `inner-${number}`)
@@ -117,10 +121,10 @@ export class AuthorTerminal {
     const screen = state.traceSaved ? '' : `Final screen (last 8000 characters):\n${this.renderScreen().slice(-8000)}\n`
     appendFileSync(state.log, result + screen, {mode: 0o600})
   }
-  private renderScreen(): string {
+  private renderScreen(visibleOnly = false): string {
     const buffer = this.terminal!.buffer.active
     const lines = []
-    for (let i = 0; i < buffer.length; i++) lines.push(buffer.getLine(i)?.translateToString(true) ?? '')
+    for (let i = visibleOnly ? buffer.viewportY : 0; i < buffer.length; i++) lines.push(buffer.getLine(i)?.translateToString(true) ?? '')
     return this.redact(lines.join('\n').trimEnd()).slice(-24000)
   }
   private input(text: string): void {
@@ -133,6 +137,40 @@ export class AuthorTerminal {
     if (/[\x00-\x08\x0b-\x1f\x7f]/.test(text)) throw new Error('Author message contains terminal control characters')
     appendFileSync(path.join(path.dirname(this.current.log), 'messages.jsonl'), this.redact(JSON.stringify({timestamp: new Date().toISOString(), text})) + '\n', {mode: 0o600})
     this.input(`\x1b[200~${text}\x1b[201~\r`)
+  }
+  async sendTracked(text: string) {
+    if (this.turn) throw new Error('An inner request is pending; continue waiting instead of sending it twice')
+    const watch = await TurnWatch.beforeSend(this.taskDir, this.journalRoots)
+    this.send(text)
+    this.turn = watch
+  }
+
+  // The composer remains visible during work. Only native turn events can
+  // finish a request. Preserve its cursor across genuine interactive prompts.
+  async waitForEvent(signal: AbortSignal, closing = false) {
+    while (true) {
+      signal.throwIfAborted()
+      await this.queue
+      if (!this.current?.running) {
+        const {screen, ...state} = await this.read()
+        return {...state, event: 'closed', excerpt: state.traceSaved ? '' : screen.slice(-1800)}
+      }
+      const {screen: _, ...state} = this.current
+      const visible = this.renderScreen(true)
+      const excerpt = visible.slice(-2400)
+      if (/^\s*[›❯>]?\s*(?:1\. Yes, proceed|Would you like to run|Do you want to run|Allow this command|Approve this action|Select a (?:conversation|session)|Trust (?:the files|this folder)|Press enter to (?:continue|confirm))/im.test(visible))
+        return {...state, event: 'input_required', excerpt}
+      if (!closing) {
+        if (this.turn) {
+          const turn = await this.turn.poll()
+          if (turn) {
+            this.turn = undefined
+            return {...state, event: 'turn_finished', turn, excerpt}
+          }
+        } else if (state.ready) return {...state, event: 'connected', excerpt}
+      }
+      await delay(500, undefined, {signal})
+    }
   }
   key(name: string): void {
     const keys: Record<string, string> = {enter: '\r', escape: '\x1b', tab: '\t', up: '\x1b[A', down: '\x1b[B', left: '\x1b[D', right: '\x1b[C', y: 'y', n: 'n'}
