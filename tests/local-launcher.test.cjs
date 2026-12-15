@@ -34,6 +34,12 @@ if args[:2]==['task','author']:
    (j/'session.json').write_text(json.dumps({'id':'fixture-session','directory':os.getcwd(),'thread_id':'fixture-thread','pending_snapshot':None,'uploaded_digest':hashlib.sha256(data).hexdigest()}))
    print('\\r\\nDisconnected from this task. Any running work continues.\\r\\n',flush=True);break
   (pathlib.Path.cwd()/'instruction.md').write_text('fixture authored content')
+  if os.environ.get('FIXTURE_CHAT'):
+   j=pathlib.Path.home()/'.micro1-helix/journal/author/fixture-session';j.mkdir(parents=True,exist_ok=True)
+   (j/'session.json').write_text(json.dumps({'id':'fixture-session','directory':os.getcwd()}))
+   with (j/'events.jsonl').open('a') as events:
+    for method in ('turn/start','turn/started','turn/completed'):
+     print(json.dumps({'direction':'client' if method=='turn/start' else 'server','recorded_at':int(time.time()),'message':{'method':method,'params':{'threadId':'inner','turn':{'id':'one','status':'completed'}}}}),file=events)
   print('\\r\\nDONE\\r\\n',flush=True)
 elif args[:2]==['task','download']:print(json.dumps({'ok':True,'data':{'directory':str(root/'linked-task')}}))
 elif args[:2]==['task','status']:print(json.dumps({'ok':True,'data':{'task_id':'fixture-task'}}))
@@ -87,6 +93,40 @@ else:print('fixture docker ready')
   args.push('--polish','--task-dir',task,'--resume-from',prior)
  }
  if(dryRun)args.push('--dry-run')
+ if(settings.chat){
+  env.FIXTURE_CHAT='yes'
+  env.CODEX_THREAD_ID='outer-task-chat'
+  await fs.unlink(path.join(project,'agent/node_modules/.bin/tsx')) // Starting an SDK outer must fail this fixture.
+  await fs.writeFile(path.join(bin,'rv'),`#!/usr/bin/env python3
+import sys,json
+args=sys.argv
+ids=['judgment-check'] if '--stage' in args else ['static'] if '--until' in args else [args[i+1] for i,a in enumerate(args) if a=='--check']
+print(json.dumps({'records':[{'check_id':c,'status':'completed','output':{'outcome':'passed'}} for c in ids]}))
+`)
+  const cli=async(name,...arguments_)=>JSON.parse((await exec(process.execPath,[path.join(project,'dist',name+'.js'),...arguments_],{cwd:project,env,timeout:18000})).stdout)
+  const start=()=>cli('runtime','start',...args.slice(1))
+  const {context,operation}=await start()
+  const call=(action,...params)=>cli('bridge-client',action,'--context',context,...params)
+  const wait=id=>cli('runtime','wait','--context',context,'--operation',id)
+  const status=()=>cli('runtime','status','--context',context)
+  const complete=async(...params)=>(await wait((await call(...params)).operation)).result
+  const events=async()=>(await fs.readFile(path.join(root,'events.jsonl'),'utf8')).trim().split('\n').filter(Boolean).map(JSON.parse)
+  try{
+   const ready=await wait(operation)
+   assert.equal(ready.context,context,JSON.stringify(ready))
+   const c=JSON.parse(await fs.readFile(context))
+   assert.equal(c.client,'chat');assert.equal(c.workerId,null)
+   assert.equal((await status()).threadId,'outer-task-chat')
+   assert.equal((await events()).some(e=>e.kind==='create'),false)
+   await settings.chat({context,c,start,call,wait,complete,status,events})
+  }finally{
+   if((await status()).state==='running'){
+    await call('runtime-abort').catch(()=>{})
+    await wait('finished')
+   }
+  }
+  return
+ }
  let result
  try{const r=await exec(process.execPath,args,{cwd:project,env,timeout:20000,maxBuffer:2*1024*1024});result={...r,code:0}}catch(e){result={stdout:e.stdout||'',stderr:e.stderr||'',code:e.code}}
  const events=(await fs.readFile(path.join(root,'events.jsonl'),'utf8')).trim().split('\n').filter(Boolean).map(JSON.parse)
@@ -342,4 +382,67 @@ test('linked polishing starts compute without a task status writer but keeps nat
  const run=path.join(root,'outputs/logs',(await fs.readdir(path.join(root,'outputs/logs')))[0])
  const binding=JSON.parse(await fs.readFile(path.join(run,'helix-task-binding.json'),'utf8'))
  assert.equal(binding.method,'native-workspace-marker');assert.equal(binding.taskId,'fixture-task')
+})
+
+test('chat runtime starts once, waits for real operations, and only packages on explicit finish',async t=>{
+ await fixture(t,false,'passed',false,false,false,{chat:async({c,context,start,call,wait,complete,status,events})=>{
+  await assert.rejects(start(),/already has a live controller/)
+  await assert.rejects(call('runtime-finish'),/traces/)
+  await call('checkpoint','--phase','reproduction','--next','Inspect captures')
+  assert.equal((await status()).next.action,'Inspect captures')
+  const script=path.join(c.staging,'check.sh')
+  await fs.writeFile(script,"printf 'hello from fixture'")
+  const accepted=await call('worker-run','--file',script)
+  assert.equal((await status()).active[0].operation,accepted.operation)
+  const receipt=await wait(accepted.operation)
+  assert.equal(receipt.result.logs?.stdout,'hello from fixture',JSON.stringify(receipt))
+  assert.deepEqual(await wait(receipt.operation),receipt)
+  assert.equal((await events()).filter(x=>x.kind==='session').length,1)
+  assert.ok(JSON.parse(await fs.readFile(context)).workerId)
+  assert.equal((await complete('inner-start')).event,'connected')
+  await assert.rejects(call('qc-run'),/writer/)
+  const turn=await complete('inner-send','--file',script)
+  assert.equal(turn.event,'turn_finished',JSON.stringify(turn))
+  assert.equal(turn.traceSaved,false)
+  assert.equal((await complete('inner-exit')).traceSaved,true)
+  const preflight=await complete('qc-run','--checks','preflight')
+  assert.equal(preflight.exitCode,0,JSON.stringify(preflight))
+  const batch=await complete('qc-run')
+  assert.equal(batch.qc?.status,'passed',JSON.stringify(batch))
+  const ledger=JSON.parse(await fs.readFile(path.join(c.staging,'qc-results/ledger.json')))
+  assert.equal(ledger.batches[1].lanes.length,5)
+  assert.equal((await complete('oracle-start')).passed,true)
+  assert.equal((await call('qc-finalize')).review.status,'passed')
+  await fs.writeFile(path.join(c.staging,'validation-summary.md'),'Fixture validation')
+  const prose=path.join(c.staging,'reasoning.md')
+  await fs.writeFile(prose,'Fixture reasoning')
+  await call('outer-save-text','--file',prose)
+  assert.equal((await status()).state,'running')
+  const end=await wait((await call('runtime-finish')).operation)
+  assert.equal(end.state,'completed',JSON.stringify(end))
+  assert.equal((await status()).state,'completed')
+  await fs.access(end.delivery)
+  const history=await events()
+  assert.equal(history.filter(x=>x.kind==='create').length,1)
+  assert.ok(history.findIndex(x=>x.kind==='delete')>history.findLastIndex(x=>x.kind==='download'))
+ }})
+})
+test('chat abort before remote work never bills a worker or certifies a draft',async t=>{
+ await fixture(t,false,'passed',false,false,false,{skipTaskZip:true,chat:async({call,wait,events})=>{
+  const result=await wait((await call('runtime-abort','--reason','test interrupted')).operation)
+  assert.equal(result.state,'incomplete')
+  assert.match(result.error,/test interrupted/)
+  assert.equal((await events()).some(x=>x.kind==='create'),false)
+ }})
+})
+test('chat provisioning failure preserves evidence and stops exactly one recovery worker',async t=>{
+ await fixture(t,false,'passed',true,false,false,{skipTaskZip:true,chat:async({call,wait,events})=>{
+  await call('worker-sync')
+  const result=await wait('finished')
+  assert.equal(result.state,'incomplete')
+  const history=await events()
+  assert.equal(history.filter(x=>x.kind==='create').length,1)
+  assert.ok(history.some(x=>x.kind==='stop'))
+  assert.ok(!history.some(x=>x.kind==='delete'))
+ }})
 })

@@ -9,6 +9,10 @@ const sandbox={id:'00000000-0000-4000-8000-000000000001',
  fs:{
   async uploadFile(source,destination){
    let data=Buffer.isBuffer(source)?source:await fsp.readFile(source)
+   if(destination.endsWith('/command.sh')&&data.toString().startsWith('python3 /opt/swegen-agent/qc_batch.py ')){
+    // The fixture snapshot path is already absolute in the simulated worker.
+    data=Buffer.from(data.toString().replace('/opt/swegen-agent/',root+'/remote/opt/swegen-agent/').replace(' /home/daytona/author-staging/qc',' '+root+'/remote/home/daytona/author-staging/qc'))
+   }
    if(destination.endsWith('runtime-assets-manifest.json')||destination.endsWith('capture-browser-receipt.json')) data=Buffer.from(mapped(data.toString()))
    if(destination.endsWith('collect_review_logs.py')) data=Buffer.from(mapped(data.toString()))
    const file=mapped(destination);await fsp.mkdir(path.dirname(file),{recursive:true});await fsp.writeFile(file,data)

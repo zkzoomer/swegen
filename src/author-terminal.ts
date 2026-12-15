@@ -49,9 +49,11 @@ export class AuthorTerminal {
       if (record.type === 'output') {
         const text = this.decoder.write(Buffer.from(record.data!, 'base64'))
         await new Promise<void>(resolve => this.terminal!.write(text, resolve))
-        const screen = this.renderScreen()
-        if (/OpenAI Codex\s*\(/.test(screen) && /^\s*›/m.test(screen)) {
-          state.ready = true; state.phase = 'ready'
+        if (!state.ready) {
+          const screen = this.renderScreen(true)
+          if (/OpenAI Codex\s*\(/.test(screen) && /^\s*›/m.test(screen)) {
+            state.ready = true; state.phase = 'ready'
+          }
         }
       } else if (record.type === 'helix_queued') {
         state.launchStarted = false; state.phase = 'queued'
@@ -148,6 +150,7 @@ export class AuthorTerminal {
   // The composer remains visible during work. Only native turn events can
   // finish a request. Preserve its cursor across genuine interactive prompts.
   async waitForEvent(signal: AbortSignal, closing = false) {
+    let connectedAt: number | undefined
     while (true) {
       signal.throwIfAborted()
       await this.queue
@@ -156,6 +159,8 @@ export class AuthorTerminal {
         return {...state, event: 'closed', excerpt: state.traceSaved ? '' : screen.slice(-1800)}
       }
       const {screen: _, ...state} = this.current
+      if (state.phase !== 'queued') connectedAt ??= Date.now()
+      else connectedAt = undefined
       const visible = this.renderScreen(true)
       const excerpt = visible.slice(-2400)
       if (/^\s*[›❯>]?\s*(?:1\. Yes, proceed|Would you like to run|Do you want to run|Allow this command|Approve this action|Select a (?:conversation|session)|Trust (?:the files|this folder)|Press enter to (?:continue|confirm))/im.test(visible))
@@ -169,6 +174,8 @@ export class AuthorTerminal {
           }
         } else if (state.ready) return {...state, event: 'connected', excerpt}
       }
+      if (connectedAt && Date.now() - connectedAt >= (this.turn && !closing ? 30 * 60_000 : 3 * 60_000))
+        return {...state, event: 'inspection_required', excerpt}
       await delay(500, undefined, {signal})
     }
   }

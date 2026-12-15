@@ -22,6 +22,8 @@ import {verifyTaskBinding} from './task-binding'
 import {prepareCaptureBrowsers, provisionCaptureBrowsers} from './capture-browsers'
 import {reasoningFileForTask} from './task-text'
 import {snapshotAuthorJournals} from './helix-journal'
+import {RuntimeSession, claimTask, saveJson} from './runtime-state'
+import type {CaptureBrowserBundle} from './capture-browsers'
 
 dotenv.config({quiet: true})
 const PROJECT = path.resolve(__dirname, '..')
@@ -44,7 +46,7 @@ function minutes(name: string, fallback: number): number {
 async function checked(command: string, args: string[], cwd: string, log?: string): Promise<string> {
   const preview = logging.commandPreview([command, ...args].join(' '))
   console.log(redactor.redact(`$ ${preview}`))
-  const result = await runLocal(command, args, cwd, log)
+  const result = await runLocal(command, args, cwd, log, process.env, startupSignal)
   if (result.exitCode) {
     const diagnostic = log || (runLogs && path.join(runLogs, `command-failure-${++failedCommands}.txt`))
     if (diagnostic && !log) await fs.writeFile(diagnostic, redactor.redact(result.stdout + result.stderr), {mode: 0o600})
@@ -192,9 +194,13 @@ async function packageTask(task: string, output: string, staging: string, incomp
   console.log(`Local handoff: ${destination}\nSHA-256: ${hash.digest('hex')}`)
   return destination
 }
+
+let startupSignal: AbortSignal | undefined
 async function main(): Promise<void> {
+  const direct = process.argv[2] === '--runtime-only'
   if (process.argv.includes('--help') || process.argv.includes('-h')) {console.log(usage()); return}
-  const options = parseArgs(process.argv.slice(2), process.env.LOCAL_OUTPUT_DIR || './outputs')
+  const options = parseArgs(process.argv.slice(direct ? 3 : 2), process.env.LOCAL_OUTPUT_DIR || './outputs')
+  if (direct && (options.authSmoke || options.dryRun)) throw new Error('Use the original launcher for smoke tests')
   const rvMode = process.env.SWEGEN_RV_MODE ?? 'openrouter'
   if (rvMode !== 'openrouter' && rvMode !== 'codex') throw new Error('SWEGEN_RV_MODE must be openrouter or codex')
   await fs.mkdir(path.join(options.outputDir, 'logs'), {recursive: true, mode: 0o700})
@@ -213,100 +219,157 @@ async function main(): Promise<void> {
   const brief = options.briefFile ? await fs.readFile(options.briefFile, 'utf8') : ''
   const job = renderJobText(await fs.readFile(path.join(PROJECT, 'JOB.template.md'), 'utf8'), options, brief)
   await fs.writeFile(path.join(logs, 'JOB.md'), redactor.redact(job), {mode: 0o600})
-  const runtime = await prepareRuntimeAssets(PROJECT, process.env.MEDIA_CAPTURE_KIT_DIR)
-  if (!runtime) throw new Error('MEDIA_CAPTURE_KIT_DIR is required')
-  let task = options.taskDir
-  if (!options.dryRun) {
-    await localPreflight(logs)
-    if (!task) task = await taskDirectoryFromDownload(await checked('helix', ['task', 'download', options.taskUrl, '--output', 'json'], PROJECT))
-    task = await fs.realpath(task)
-    await fs.access(path.join(task, 'task.toml'))
-    const binding = await verifyTaskBinding(task, options.taskUrl, options.polish,
-      () => checked('helix', ['task', 'status', '--output', 'json'], task))
-    await fs.writeFile(path.join(logs, 'helix-task-binding.json'), JSON.stringify(binding, null, 2) + '\n', {mode: 0o600})
-    if (binding.method === 'native-workspace-marker') console.log('Existing native Helix task and pipeline binding verified locally.')
-  }
-  // Do not bill a sandbox if its required browsers cannot be supplied. Dry-run
-  // remains a transport-only check and does not build or transfer browser images.
+  const taskId = new URL(options.taskUrl).searchParams.get('task_id')
+  if (!taskId && !options.dryRun) throw new Error('Task URL must include task_id')
+  const unlock = options.dryRun ? undefined : claimTask(required('SWEGEN_HELIX_GATE_LOCK'), taskId!)
+  let session: RuntimeSession | undefined
+  try {
+    if (direct) {
+      session = new RuntimeSession(logs, taskId!, redactor.redact, minutes('SWEGEN_WRITER_IDLE_MINUTES', 15) * 60_000)
+      process.env.SWEGEN_QUEUE_STATUS = session.queueFile
+      const start = {context: session.context, operation: 'ready'}
+      if (process.send) process.send(start)
+      else console.log(JSON.stringify(start))
+    }
+    const result = await control(options, logs, rvMode, job, session)
+    session?.complete(result.reviewRequired ? 'review_required' : 'completed', result.delivery)
+  } catch (error) {
+    session?.complete('incomplete', undefined, error)
+    throw error
+  } finally {unlock?.()}
+}
+
+async function control(options: ReturnType<typeof parseArgs>, logs: string, rvMode: string, job: string, session?: RuntimeSession) {
+  const started = Date.now()
   const staging = path.join(logs, 'author-staging'), workspace = path.join(logs, 'outer-workspace')
-  await fs.mkdir(staging, {mode: 0o700}); await fs.mkdir(workspace, {mode: 0o700})
-  const resume = options.polish && !options.dryRun ? await stagePolishResume(options.resumeFrom, staging, task) : undefined
-  const browserBundle = options.dryRun ? undefined : await prepareCaptureBrowsers(PROJECT, path.join(logs, 'capture-browser-prepare.txt'), required('MEDIA_CAPTURE_KIT_DIR'))
-  const rvKey = options.dryRun || rvMode === 'codex' ? undefined : await loadRvKey()
-  if (rvKey) redactor.add(rvKey)
-  const daytona = new Daytona({apiKey: required('DAYTONA_API_KEY')})
+  await fs.mkdir(staging, {mode: 0o700})
+  const context = path.join(logs, 'context.json')
+  let task = options.taskDir, delivery: string | undefined
+  let bound = false
+  let worker: Promise<ComputeWorker> | undefined
+  const allocated: {sandbox?: Sandbox} = {}
+  let browserBundle: CaptureBrowserBundle | undefined
   const ttl = minutes('DAYTONA_SANDBOX_MAX_LIFETIME_MINUTES', 240), retention = minutes('DAYTONA_SANDBOX_RECOVERY_RETENTION_MINUTES', 120)
   let bridge: LocalBridge | undefined, socketDirectory: string | undefined, deleted = false, reviewRequired = false
-  let qcSummary = 'QC passed.'
+  const qcSummary = 'QC passed.'
   let interrupted = false
   const signal = () => {
-    interrupted = true; stopOuter(); bridge?.terminal.interrupt()
+    interrupted = true
+    session?.requestEnd('Interrupted or runtime deadline exceeded')
+    stopOuter()
+    bridge?.terminal.interrupt()
     console.error('Stopping the local job; waiting for active setup/Helix cleanup and preserving evidence.')
   }
   process.once('SIGINT', signal); process.once('SIGTERM', signal)
-  console.log('Creating one persistent Daytona compute worker; both agents stay local...')
-  let sandbox: Sandbox
+  const deadline = session ? setTimeout(signal, minutes('SWEGEN_RUNTIME_MAX_MINUTES', 480) * 60_000) : undefined
+  let workerDeadline: NodeJS.Timeout | undefined
   try {
-    if (process.env.SWEGEN_REUSE_WORKER_ID) {
-      sandbox = await daytona.get(process.env.SWEGEN_REUSE_WORKER_ID)
-      if (sandbox.state !== 'started') await sandbox.start(600)
-      await sandbox.setTtl(ttl)
-      await sandbox.setAutoDeleteInterval(retention)
-      console.log(`Reusing existing assigned compute worker: ${sandbox.id}`)
-    } else sandbox = await daytona.create({name: `swegen-compute-${Date.now()}`, snapshot: required('DAYTONA_SNAPSHOT'), public: false,
-      autoStopInterval: 0, autoDeleteInterval: retention, ttlMinutes: ttl,
-      envVars: {MEDIA_CAPTURE_KIT_DIR: runtime.kitDir}}, {timeout: 600})
-  } catch (error) {
-    process.removeListener('SIGINT', signal); process.removeListener('SIGTERM', signal); throw error
-  }
-  console.log(`Compute worker: ${sandbox.id}`)
-  const deadline = setTimeout(signal, ttl * 60_000)
-  const started = Date.now()
-  try {
-    if (interrupted) throw new Error('Interrupted during worker creation')
-    await prepareWorker(sandbox, rvKey)
-    if (resume) {
-      await provisionPolishResume(sandbox, staging, resume)
-      console.log('Restored prior QC results and retry counts; no check outcomes were changed.')
-    }
-    if (browserBundle) await provisionCaptureBrowsers(sandbox, PROJECT, browserBundle)
+    startupSignal = session?.stop.signal
+    const runtime = await prepareRuntimeAssets(PROJECT, process.env.MEDIA_CAPTURE_KIT_DIR)
+    if (!runtime) throw new Error('MEDIA_CAPTURE_KIT_DIR is required')
     if (!options.dryRun) {
-      await provisionProbeLogin(sandbox)
-      await workerCommand(sandbox, 'python3 /opt/swegen-agent/probe_preflight.py ' + quoteShell(required('CODEX_MODEL')), 110)
-      // Official Codex mode may inspect its login, so select it only after the
-      // same subscription check required for OpenRouter-mode probes succeeds.
-      if (rvMode === 'codex') await workerCommand(sandbox, 'rv mode codex')
-      console.log('Live Codex probe authentication passed; Helix authoring remains local.')
+      await localPreflight(logs)
+      if (!task) task = await taskDirectoryFromDownload(await checked('helix', ['task', 'download', options.taskUrl, '--output', 'json'], PROJECT))
+      task = await fs.realpath(task)
+      await fs.access(path.join(task, 'task.toml'))
+      const binding = await verifyTaskBinding(task, options.taskUrl, options.polish,
+        () => checked('helix', ['task', 'status', '--output', 'json'], task))
+      await fs.writeFile(path.join(logs, 'helix-task-binding.json'), JSON.stringify(binding, null, 2) + '\n', {mode: 0o600})
+      if (binding.method === 'native-workspace-marker') console.log('Existing native Helix task and pipeline binding verified locally.')
+      bound = true
     }
-    await provisionRuntimeAssets(sandbox, runtime)
-    if (interrupted) throw new Error('Interrupted before either agent started')
+    startupSignal = undefined
+    if (interrupted) throw new Error('Interrupted during startup')
+    const resume = options.polish && !options.dryRun ? await stagePolishResume(options.resumeFrom, staging, task) : undefined
+    let socket: string | undefined
+    const writeContext = () => saveJson(context, {
+      socket, taskDir: task, reasoningFile: reasoningFileForTask(task), staging, logs,
+      workerId: allocated.sandbox?.id ?? null, client: session ? 'chat' : 'sdk',
+      mode: options.polish ? 'polish' : 'author', priorRun: resume?.sourceRun, priorStaging: resume?.priorStaging,
+      project: PROJECT, kitDir: runtime.kitDir, captureBrowserImage: browserBundle?.image,
+      capturePrepare: '/opt/swegen-agent/prepare_capture.py', remoteStaging: '/home/daytona/author-staging', helper: path.join(PROJECT, 'dist/bridge-client.js'),
+    })
+    const provision = async () => {
+      session?.update('provisioning')
+      // Validate the pinned browser bundle and credentials before billing.
+      browserBundle = options.dryRun ? undefined : await prepareCaptureBrowsers(PROJECT, path.join(logs, 'capture-browser-prepare.txt'), required('MEDIA_CAPTURE_KIT_DIR'))
+      session?.stop.signal.throwIfAborted()
+      const rvKey = options.dryRun || rvMode === 'codex' ? undefined : await loadRvKey()
+      if (rvKey) redactor.add(rvKey)
+      const daytona = new Daytona({apiKey: required('DAYTONA_API_KEY')})
+      console.log('Creating one persistent Daytona compute worker; both agents stay local...')
+      let sandbox: Sandbox
+      if (process.env.SWEGEN_REUSE_WORKER_ID) {
+        sandbox = allocated.sandbox = await daytona.get(process.env.SWEGEN_REUSE_WORKER_ID)
+        if (sandbox.state !== 'started') await sandbox.start(600)
+        await sandbox.setTtl(ttl)
+        await sandbox.setAutoDeleteInterval(retention)
+        console.log(`Reusing existing assigned compute worker: ${sandbox.id}`)
+      } else sandbox = allocated.sandbox = await daytona.create({name: `swegen-compute-${Date.now()}`, snapshot: required('DAYTONA_SNAPSHOT'), public: false,
+        autoStopInterval: 0, autoDeleteInterval: retention, ttlMinutes: ttl,
+        envVars: {MEDIA_CAPTURE_KIT_DIR: runtime.kitDir}}, {timeout: 600})
+      console.log(`Compute worker: ${sandbox.id}`)
+      workerDeadline = setTimeout(signal, ttl * 60_000)
+      session?.provisioned(sandbox.id)
+      session?.stop.signal.throwIfAborted()
+      if (interrupted) throw new Error('Interrupted during worker creation')
+      await prepareWorker(sandbox, rvKey)
+      if (resume) {
+        await provisionPolishResume(sandbox, staging, resume)
+        console.log('Restored prior QC results and retry counts; no check outcomes were changed.')
+      }
+      if (browserBundle) await provisionCaptureBrowsers(sandbox, PROJECT, browserBundle)
+      if (!options.dryRun) {
+        await provisionProbeLogin(sandbox)
+        await workerCommand(sandbox, 'python3 /opt/swegen-agent/probe_preflight.py ' + quoteShell(required('CODEX_MODEL')), 110)
+        // Official Codex mode may inspect its login, so select it only after the
+        // same subscription check required for OpenRouter-mode probes succeeds.
+        if (rvMode === 'codex') await workerCommand(sandbox, 'rv mode codex')
+        console.log('Live Codex probe authentication passed; Helix authoring remains local.')
+      }
+      await provisionRuntimeAssets(sandbox, runtime)
+      if (interrupted) throw new Error('Interrupted during worker preparation')
+      session?.stop.signal.throwIfAborted()
+      if (session) writeContext()
+      return new ComputeWorker(sandbox, PROJECT, staging, logs, redactor.redact)
+    }
+    const acquire = () => worker ??= provision().catch(error => {
+      session?.requestEnd('Worker setup failed: ' + redactor.redact(error))
+      throw error
+    })
     if (options.dryRun) {
+      const {sandbox} = await acquire()
       await workerCommand(sandbox, "printf 'swegen-compute-transfer-smoke\\n' > /output/smoke.txt")
       const content = await sandbox.fs.downloadFile('/output/smoke.txt')
       if (content.toString() !== 'swegen-compute-transfer-smoke\n') throw new Error('Compute transfer smoke failed')
       console.log('Compute provisioning/transfer smoke passed; no agents started.')
     } else {
-      const worker = new ComputeWorker(sandbox, PROJECT, staging, logs, redactor.redact)
-      bridge = new LocalBridge(PROJECT, task, staging, logs, worker, redactor.redact)
+      bridge = new LocalBridge(PROJECT, task, staging, logs, session ? acquire : await acquire(), redactor.redact, session)
       socketDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'swegen-bridge-'))
-      const socket = path.join(socketDirectory, 'control.sock')
-      const context = path.join(logs, 'context.json')
+      socket = path.join(socketDirectory, 'control.sock')
       process.env.SWEGEN_CONTEXT_PATH = context
       await bridge.listen(socket)
-      await fs.writeFile(context, JSON.stringify({socket, taskDir: task, reasoningFile: reasoningFileForTask(task), staging, logs, workerId: sandbox.id,
-        mode: options.polish ? 'polish' : 'author', priorRun: resume?.sourceRun, priorStaging: resume?.priorStaging,
-        project: PROJECT, kitDir: runtime.kitDir, captureBrowserImage: browserBundle?.image,
-        capturePrepare: '/opt/swegen-agent/prepare_capture.py', remoteStaging: '/home/daytona/author-staging', helper: path.join(PROJECT, 'dist/bridge-client.js')}, null, 2), {mode: 0o600})
-      await fs.writeFile(path.join(workspace, 'JOB.md'), job + `\n\nLocal runtime context: ${context}\nRead it before acting.`, {mode: 0o600})
-      await fs.copyFile(path.join(PROJECT, 'AGENTS.md'), path.join(workspace, 'AGENTS.md'))
-      await fs.mkdir(path.join(workspace, '.agents/skills'), {recursive: true})
-      await fs.symlink(path.join(PROJECT, 'skills/swe-multimodal-task-author'), path.join(workspace, '.agents/skills/swe-multimodal-task-author'))
-      await runOuter(workspace, logs, context)
+      writeContext()
+      if (session) {
+        session.ready(() => !!bridge?.terminal.segments.some(segment => segment.running))
+        const reason = await session.done
+        if (reason) throw new Error(reason)
+      } else {
+        await fs.mkdir(workspace, {mode: 0o700})
+        await fs.writeFile(path.join(workspace, 'JOB.md'), job + `\n\nLocal runtime context: ${context}\nRead it before acting.`, {mode: 0o600})
+        await fs.copyFile(path.join(PROJECT, 'AGENTS.md'), path.join(workspace, 'AGENTS.md'))
+        await fs.mkdir(path.join(workspace, '.agents/skills'), {recursive: true})
+        await fs.symlink(path.join(PROJECT, 'skills/swe-multimodal-task-author'), path.join(workspace, '.agents/skills/swe-multimodal-task-author'))
+        await runOuter(workspace, logs, context)
+      }
       if (interrupted) throw new Error('Interrupted')
       const quality = await bridge.assertReady()
       reviewRequired = quality.status === 'review_required'
-      await packageTask(task, options.outputDir, staging, false, reviewRequired)
+      delivery = await packageTask(task, options.outputDir, staging, false, reviewRequired)
     }
+    session?.update('preserving_evidence')
+    const sandbox = allocated.sandbox
+    if (!sandbox) throw new Error('No compute worker for final evidence')
     await recordLocalJournals(logs, task, started)
     await preserveThenDelete(() => downloadReviewLogs(sandbox, logs), async () => {await sandbox.delete(); deleted = true})
     console.log(options.dryRun ? 'Compute smoke finished; no task agents or QC ran. Compute worker deleted.' : process.env.SWEGEN_SKIP_TASK_ZIP === '1'
@@ -314,28 +377,41 @@ async function main(): Promise<void> {
         : `Task files, traces and review evidence are local. ${qcSummary} ZIP delivery skipped. Compute worker deleted.`
       : reviewRequired ? 'Review handoff packaged with disputed QC findings; no clean QC pass is claimed. Evidence is local. Compute worker deleted.'
         : `Handoff packaged; task, traces and review evidence are local. ${qcSummary} Compute worker deleted.`)
+    return {delivery, reviewRequired}
   } catch (error) {
+    startupSignal = undefined
+    session?.requestEnd(redactor.redact(error))
+    await session?.drain()
     console.error(`Job incomplete: ${redactor.redact(String(error))}`)
     await bridge?.close().catch(() => undefined)
     await recordLocalJournals(logs, task, started).catch(() => undefined)
-    if (task) {
+    const sandbox = allocated.sandbox
+    if (bound) {
       const validation = await fs.readFile(path.join(staging, 'validation-summary.md'), 'utf8').catch(() => '')
-      await fs.writeFile(path.join(staging, 'failure-summary.md'), `# Incomplete\n\n${redactor.redact(String(error))}\n\nLocal task: ${task}\nLogs: ${logs}\nWorker: ${sandbox.id}\nNo submission-ready claim. See local validation-summary.md and qc-completion.json when present.\n${validation ? '\n' + validation : ''}`, {mode: 0o600})
+      await fs.writeFile(path.join(staging, 'failure-summary.md'), `# Incomplete\n\n${redactor.redact(String(error))}\n\nLocal task: ${task}\nLogs: ${logs}\nWorker: ${sandbox?.id ?? 'not provisioned'}\nNo submission-ready claim. See local validation-summary.md and qc-completion.json when present.\n${validation ? '\n' + validation : ''}`, {mode: 0o600})
       await packageTask(task, options.outputDir, staging, true).catch(e => console.error(`Recovery ZIP unavailable; original local task is preserved: ${String(e)}`))
     }
-    await downloadReviewLogs(sandbox, logs).catch(e => console.error(`Review transfer incomplete: ${String(e)}`))
-    await removeProbeLogin(sandbox).catch(() => console.error('Probe login cleanup failed; recovery worker remains private.'))
-    await sandbox.setTtl(retention).catch(() => undefined)
-    await sandbox.setAutoDeleteInterval(retention).catch(() => undefined)
-    await sandbox.stop(60).catch(e => console.error(`Could not stop compute worker: ${String(e)}`))
-    console.error(`Recovery worker ${sandbox.id}; retained for ${retention} minutes. Local work remains at ${task || logs}.`)
+    if (sandbox) {
+      await downloadReviewLogs(sandbox, logs).catch(e => console.error(`Review transfer incomplete: ${String(e)}`))
+      await removeProbeLogin(sandbox).catch(() => console.error('Probe login cleanup failed; recovery worker remains private.'))
+      await sandbox.setTtl(retention).catch(() => undefined)
+      await sandbox.setAutoDeleteInterval(retention).catch(() => undefined)
+      await sandbox.stop(60).catch(e => console.error(`Could not stop compute worker: ${String(e)}`))
+      console.error(`Recovery worker ${sandbox.id}; retained for ${retention} minutes. Local work remains at ${task || logs}.`)
+    }
     throw error
   } finally {
     clearTimeout(deadline)
+    clearTimeout(workerDeadline)
     process.removeListener('SIGINT', signal); process.removeListener('SIGTERM', signal)
     await bridge?.close()
     if (socketDirectory) await fs.rm(socketDirectory, {recursive: true, force: true})
-    if (!deleted) console.error(`Recovery worker ID: ${sandbox.id}`)
+    if (allocated.sandbox && !deleted) console.error(`Recovery worker ID: ${allocated.sandbox.id}`)
   }
 }
-if (require.main === module) main().catch(error => {console.error(redactor.redact(String(error))); process.exitCode = 1}).finally(() => closeTranscript?.())
+if (require.main === module) main().catch(error => {
+  const message = redactor.redact(String(error))
+  if (process.connected) process.send?.({error: message})
+  console.error(message)
+  process.exitCode = 1
+}).finally(() => closeTranscript?.())

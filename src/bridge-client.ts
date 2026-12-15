@@ -3,6 +3,7 @@ import * as fs from 'node:fs/promises'
 import * as path from 'node:path'
 import {createHash} from 'node:crypto'
 import {saveTaskText} from './task-text'
+import {readStatus} from './runtime-state'
 
 async function main(): Promise<void> {
   const [action, ...args] = process.argv.slice(2)
@@ -16,8 +17,10 @@ async function main(): Promise<void> {
   const context = JSON.parse(await fs.readFile(contextPath, 'utf8'))
   // A fresh helper process can deliver coordinator steering to an already-running
   // outer. Keep RPC stdout unchanged and never consume another task's notice.
-  if (process.env.SWEGEN_OUTER_WORKSPACE && context.logs && context.staging &&
-      path.resolve(process.env.SWEGEN_OUTER_WORKSPACE) === path.resolve(context.logs, 'outer-workspace')) {
+  const taskChat = context.client === 'chat' && options.context && !process.env.SWEGEN_HELIX_ACTIVE &&
+    path.resolve(contextPath) === path.resolve(context.logs, 'context.json')
+  if (taskChat || (process.env.SWEGEN_OUTER_WORKSPACE && context.logs && context.staging &&
+      path.resolve(process.env.SWEGEN_OUTER_WORKSPACE) === path.resolve(context.logs, 'outer-workspace'))) {
     const noteFile = path.join(context.staging, 'coordinator-inbox.md')
     const ackFile = path.join(context.staging, 'coordinator-inbox.ack')
     const stat = await fs.lstat(noteFile).catch(error => {if (error.code === 'ENOENT') return undefined; throw error})
@@ -30,7 +33,13 @@ async function main(): Promise<void> {
   }
   if (action === 'outer-save-text') {
     if (!options.file) throw new Error('outer-save-text requires --file')
-    console.log(JSON.stringify(await saveTaskText(context, options.file, options.name), null, 2)); return
+    // Let a live task runtime enforce its input freeze. A closed run remains
+    // usable for standalone prose-only edits without starting a worker.
+    const status = context.client === 'chat' ? readStatus(contextPath) : undefined
+    if (status?.state === 'unreachable') throw new Error('Verify controller and writer state before a standalone edit')
+    if (status?.state !== 'running') {
+      console.log(JSON.stringify(await saveTaskText(context, options.file, options.name), null, 2)); return
+    }
   }
   const result = await new Promise<string>((resolve, reject) => {
     const request = http.request({socketPath: context.socket, path: '/action', method: 'POST', headers: {'Content-Type': 'application/json'}}, response => {
