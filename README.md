@@ -1,6 +1,7 @@
 # Swegen — SWE Multimodal task authoring
 
-Run an outer Codex agent and a recorded inner `helix task author` session locally.
+Use one persistent Codex task chat as the outer, or run the legacy SDK launcher.
+Both direct the recorded local `helix task author` inner.
 One persistent Daytona worker handles capture, builds, development verification,
 and five QC lanes. The final official `helix task oracle` runs on your machine.
 Helix never needs to connect from Daytona, so its Tier 2 domain restriction no
@@ -8,11 +9,12 @@ longer blocks download, recorded authoring, trace upload or task packaging.
 
 ## Setup
 
-Install Node.js, Python 3, uv, local Docker, Helix and Codex. Install dependencies:
+Install Node.js, Python 3, util-linux `flock`, uv, local Docker, Helix and Codex. Install dependencies:
 
 ```bash
 npm ci
-npm ci --prefix agent
+npm ci --prefix agent  # SDK launcher only
+npm run build
 ```
 
 Pair Helix and sign into Codex **on this machine**. Start local Docker. The launcher
@@ -33,7 +35,7 @@ remote judges and validates it. Set `SWEGEN_RV_MODE=codex` to use rv's official
 Codex subscription mode for judges without reading or provisioning OpenRouter
 credentials. Unsupported modes fail before worker creation. In both modes, the
 launcher transfers the local Codex login through the private SDK file channel
-and requires the same bounded live subscription preflight before agents or QC.
+and requires the same bounded live subscription preflight during worker setup, before remote work.
 Codex mode is selected only after that check succeeds. rv 0.0.152's multimodal
 probes continue to use Codex independently of judge mode. Helix credentials
 stay local; no task ZIP or review bundle contains the Codex login.
@@ -57,13 +59,79 @@ A mixed PR needs an independently reproducible, isolatable repair. Use
 [selection](skills/swe-multimodal-task-selection/SKILL.md) for uncertain candidates.
 The launcher checks identity and setup, not product eligibility.
 
-For several assignments, use the
-[batch coordinator skill](skills/swe-multimodal-task-coordinator/SKILL.md)
-to track launches, steer outer workers and recover interrupted work. Each worker
-uses the existing task-author skill. In the batch request, explicitly authorize
-setting unsuitable tasks aside under the
-[stopping criteria](skills/swe-multimodal-task-author/references/stopping.md),
-preserving their work and continuing the other assignments.
+### New assignments: one chat per task
+
+Use a fresh, **non-ephemeral** Codex thread per assignment, not a fork of a batch.
+The chat starts the runtime itself and is the only outer. The runtime starts no
+model thread. To make long waits a single pending tool call, supply the local
+read-only MCP tool when starting that chat, for example from this checkout:
+
+```bash
+wait_config="mcp_servers.swegen={command=\"node\",args=[\"$PWD/dist/runtime.js\",\"mcp\",\"--output-dir\",\"$PWD/outputs\"],tool_timeout_sec=32500}"
+codex exec --json -c "$wait_config" \
+  'Use $swe-multimodal-task-author in task-chat mode. Build <Helix URL> from <merged PR URL>.'
+```
+
+This example **starts real work**. Use only with an authorized assignment and
+the usual local permissions. Match the MCP output root to `--output-dir` or
+`LOCAL_OUTPUT_DIR` if not using the default. No global config changes are
+needed. The long tool timeout covers the bounded runtime; an ordinary shell
+tool that yields every few seconds is not a completion transport.
+
+Save the `thread.started` ID. Between turns use `codex resume <thread-id>`
+interactively or `codex exec resume <thread-id> "Review the saved traces"`
+for automation. Pass the same wait configuration on turns needing long jobs.
+Never use `--last` to select among parallel tasks. Resuming a conversation does
+not resurrect a closed runtime, refresh evidence or authorize new work.
+For saved trace reviews and small edits alone, use the direct skill routes.
+
+The [task-chat guide](skills/swe-multimodal-task-author/references/task-chat.md)
+is the agent protocol. The following illustrates its control surface, **not**
+additional commands to run alongside a chat already doing this work:
+
+```bash
+node dist/runtime.js start --task-url "$url" --pr "$pr"
+# Pass the returned context and operation directly to swegen_wait.
+# For an operator's terminal, the equivalent blocking wait is:
+node dist/runtime.js wait --context "$context" --operation ready
+node dist/runtime.js status --context "$context"
+node dist/bridge-client.js inner-start --context "$context"
+# Wait for that operation ID; send no instructions until actually connected.
+```
+
+- Start detaches one controller and returns before queued Helix checks. The
+  per-task lock prevents a second controller even across output directories.
+  Local preflight and binding precede billing. First compute use prepares the
+  browser bundle and provisions one worker. Only the SDK launcher provisions
+  before starting the outer. Don't use `npm start` from inside a task chat.
+- Long bridge actions return `{context, operation}`; completion, input requests
+  and failures are atomic receipts. Losing a waiter never resubmits work.
+  After disconnect, status exposes active IDs, pending input, next action,
+  phase, timestamps, thread ID when available, worker ID and Helix queue.
+  Queue position 0 holds the gate; positive positions count contenders ahead.
+  ETA is a rough sum of historical median durations, null without samples.
+  There is no model-driven heartbeat; status refreshes on disk every 10 seconds.
+- Use `runtime-finish` after the normal gates or `runtime-abort --reason ...`
+  for recovery, through the bridge helper. Wait on `finished` for actual
+  delivery and cleanup. An unreachable controller needs inspection, not a
+  duplicate launch. Reconnect works while the controller survives; no import
+  of another runtime's oracle or recording proof is implied.
+- The runtime deadline defaults to 480 minutes. The worker's separate TTL
+  starts at provisioning. An unattended writer with no pending inner operation
+  has a 15-minute grace period. Forced stops cannot certify a trace.
+- `node dist/runtime.js metrics --context "$context" [--usage events.jsonl]`
+  reports phase timings, bridge requests, result volume, finished queue/hold
+  times and observed inner token samples. Optional private CLI JSONL for this
+  assignment supplies thread-matched turn totals. Per-response
+  `token_usage_record` JSONL, if available, is deduplicated and filtered by
+  thread and runtime dates for phase attribution. Missing counters are null;
+  bridge operations are not model calls. No automatic history scans.
+
+### Existing SDK launcher
+
+The terminal launcher still starts a separate SDK outer. For legacy batches,
+use the [batch coordinator skill](skills/swe-multimodal-task-coordinator/SKILL.md)
+and [stopping criteria](skills/swe-multimodal-task-author/references/stopping.md).
 
 Supply the existing Helix task URL and assigned GitHub PR. The agent derives the
 starting commit, intended behavior and reproduction from the PR and linked issue:
@@ -88,7 +156,7 @@ parallel. Close/save recorded sessions before long remote work to release the qu
 requesting another Helix write operation while your own session is open fails promptly
 with an explanation. Helix 0.4 uses the state lock even for `helix doctor`.
 Both doctor and task status queue. Help and version bypass the queue.
-Native Helix locks are unchanged. The queue uses a private file under `~/.cache/swegen/`, never Helix's database or native locks.
+Native Helix locks are unchanged. FIFO tickets and operation timing samples live under `~/.cache/swegen/`, never in Helix state. Each ticket is process-locked so dead waiters can be skipped.
 The terminal bridge reports `phase` and `ready`; it sends no task message until the
 real Codex composer is connected. Cancelling a queued launch creates no trace and
 does not invalidate later saved author segments. A completed task still needs at
@@ -158,7 +226,8 @@ and polishing for direct entry into the platform fields. The runtime context exp
 reasoningFile. Reasoning stays outside task folders, solver inputs and task ZIPs.
 The helper preserves a legacy task-root copy privately before removing it. It handles operational
 recovery and scope review through the skill; a third supervising chat is not required.
-Use qc-run/worker-wait/qc-collect for automatic isolation, bounded retries and receipts.
+Use qc-run for automatic isolation, bounded retries and receipts. Its chat-mode
+completion includes collection; SDK mode uses worker-wait then qc-collect.
 Close/save the inner during long remote QC to release the shared Helix queue;
 reopen for substantive repairs. Do not join the Helix queue for small revisions.
 
@@ -222,8 +291,9 @@ submission are separate actions and need inclusion in the assignment.
 
 Each launch creates `outputs/logs/run-*/` (or under --output-dir / LOCAL_OUTPUT_DIR):
 
+- Chat mode: runtime.json (latest status), runtime-events.jsonl, helix-times.jsonl and operations/ (private completion receipts).
 - controller.txt: commands and brief status/error messages, matching the console.
-- outer/outer-events.jsonl: completed command metadata, exit codes and usage; no
+- SDK only: outer/outer-events.jsonl: completed command metadata, exit codes and usage; no
   intermediate output, successful tool results, reasoning or repeated screen reads.
 - outer/diagnostics/: failed command/tool output, retained once for investigation.
 - inner-N/: supplied messages and session status; an unconfirmed exit also saves
@@ -252,6 +322,9 @@ creating delivery or recovery task ZIPs. Validation and trace requirements still
 
 ```bash
 npm test
+# Optional offline long-wait fixture (one pending MCP call, no model):
+SWEGEN_FIXTURE_DELAY_MS=63000 node --test tests/runtime.test.cjs
+# Separate live auth check:
 npm run start -- --auth-smoke
 ```
 

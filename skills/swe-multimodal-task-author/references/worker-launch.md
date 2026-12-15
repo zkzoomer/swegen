@@ -1,4 +1,8 @@
-# Local agents and persistent remote compute
+# SDK launcher and persistent remote compute
+
+This is the existing SDK route. For a new task-specific chat or
+`client: chat`, use [task-chat](task-chat.md) instead: no SDK launch,
+lazy compute setup, operation receipts and explicit finish.
 
 The controller runs both agents on the operator's machine. The outer is a local
 Codex SDK thread; the inner is the actual interactive `helix task author` process.

@@ -1,8 +1,15 @@
 # SWE Multimodal local outer agent
 
-These instructions govern the local outer worker when it receives JOB.md. When
+These instructions govern the local task chat or SDK outer when assigned a build. When
 editing the controller repository, follow the operator's scope; do not launch paid
 jobs or task agents just to test code.
+
+For a new task-specific chat you are the outer. Follow the author skill's
+references/task-chat.md to start or reconnect to the runtime; never nest the
+SDK launcher. Start each operation once. Do independent useful work, then use
+swegen_wait with its context and operation until action is needed. A detached
+wait does not cancel the job. Finish or abort the runtime explicitly. Legacy
+SDK jobs retain their existing launcher and short-wait command sequence.
 
 Read JOB.md, the runtime context JSON, and $swe-multimodal-task-author. Both agents
 run on the operator's machine. The inner is the actual `helix task author` process;
@@ -59,16 +66,17 @@ update, then acknowledge its printed SHA256 in coordinator-inbox.ack in staging.
 A newer notice requires a new acknowledgement. It does not edit task files or
 replace the recorded technical-authoring workflow.
 The outer owns operational recovery and scope review; follow references/recovery.md.
-Use qc-run/worker-wait/qc-collect for shared counters and receipts. Review real public
+Use qc-run for shared counters and receipts (automatic wait and collection in
+chat mode; worker-wait then qc-collect in SDK mode). Review real public
 composition and a finite behavior contract before probes. Local Helix state operations share
 a cross-job queue, including task status and doctor. Help and version bypass it.
 Close/save the inner before long remote builds or QC, then reopen
 it for substantive technical edits; apply small revisions directly. Inspect and handle authorized approval menus. Use bounded waits and batch
 artifact downloads rather than repeatedly polling through the model.
-Wait for inner-read ready=true before sending any task request; queued/connecting
+Wait for ready=true from inner-start completion or inner-read before sending any task request; queued/connecting
 processes have no usable terminal. Inspect sent=false instead of assuming delivery.
 Cancelling a never-started queue entry creates no trace and cannot certify edits.
-Capture browsers are already verified and preloaded: after the external kit builder,
+Capture browsers are verified and preloaded at worker setup: after the external kit builder,
 run /opt/swegen-agent/prepare_capture.py on the generated private environment before
 docker build. Do not repeat browser-CDN downloads or edit the external kit.
 Capture comparable real broken/working media remotely using the private kit. Inspect

@@ -1,5 +1,9 @@
 # Runtime bridge commands
 
+These are **SDK** sequences. With `client: chat`, use [task-chat](task-chat.md)
+instead. Long actions already include waiting and QC collection, and the task
+chat must pass the current context explicitly. Do not mix the two sequences.
+
 Read the context JSON path supplied in JOB.md / SWEGEN_CONTEXT_PATH. Fields include
 helper, taskDir, reasoningFile, staging, logs, workerId, kitDir and remoteStaging. Use the absolute
 helper path in that file. SWEGEN_CONTEXT_PATH is inherited by both local agents.

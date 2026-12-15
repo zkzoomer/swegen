@@ -17,7 +17,8 @@ downloads it or verifies the linked folder before the outer starts. Use
 `context.taskDir`; never download over a linked draft. Read the active template
 and inspect source, media, solution, tests, metadata and prior receipts.
 Download any **Idea reference** files separately before opening the writer
-(`helix task references download` where supported). Keep them outside the task.
+(`helix-references` in [chat mode](task-chat.md), or the SDK launcher's
+queued `helix task references download`). Keep them outside the task.
 For access errors see [recovery](recovery.md). For current download, Oracle and
 upload commands see the [Helix CLI guide](https://helix.micro1.ai/settings?tab=cli&docs=getting-started).
 
@@ -46,7 +47,7 @@ for the recorded session, fabricate save messages, remove locks or edit journals
 
 ## Recorded authoring
 
-Use [inner-start](local-bridge.md) for the real local `helix task author`.
+Use [chat-mode](task-chat.md) or [SDK](local-bridge.md) inner-start for the real local `helix task author`.
 This opens interactive Codex; it is not an ordered form. Supply the task goal,
 scope/exclusions, supplied task text, media paths, technical build request and
 validation criteria. The inner session makes substantive technical changes. Small
@@ -58,7 +59,7 @@ Prepare capture prerequisites in an outer disposable scaffold first. If a prelim
 recorded session is necessary, save it and record the ordering exception. Resume for
 technical media integration and repairs; the outer saves both prose files. Exit
 Codex and wait for Helix's saved-session confirmation before closing the terminal,
-interrupting again, or launching separate writers. Recover unfinished trace uploads from the task folder with:
+interrupting again, or launching separate writers. For unfinished trace uploads use `helix-upload-trace` in chat mode. In the SDK job use:
 
 ```bash
 helix task author --upload-only
@@ -90,9 +91,10 @@ workflow with an independently launched Codex process and call it Helix provenan
 ## Package and return (default endpoint)
 
 After the local gates and any assigned hosted work, the outer finishes
-validation-summary.md and exits. The controller checks readiness, validates external reasoning, runs
-local `helix task zip` and audits the handoff. Do not wait inside the outer for
-that future ZIP or make a competing export. With `SWEGEN_SKIP_TASK_ZIP=1` the
+validation-summary.md. In [chat mode](task-chat.md) request runtime-finish and
+wait for finished. In SDK mode exit the outer; do not wait inside it for the
+future ZIP. The controller checks readiness, validates external reasoning,
+runs local `helix task zip` and audits the handoff. Don't make a competing export. With `SWEGEN_SKIP_TASK_ZIP=1` the
 linked folder is the deliverable; all other gates still apply.
 
 The coordinator checks the controller log, audit, output path and SHA256 against

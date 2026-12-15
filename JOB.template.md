@@ -6,6 +6,9 @@ Use `$swe-multimodal-task-author` as the LOCAL outer agent. Follow AGENTS.md and
 read the supplied runtime context. The linked task is on this machine. Guide the
 actual local `helix task author` inner session through the bridge. Daytona provides
 persistent remote execution only; do not pair Helix or launch an author agent there.
+If context.client is chat, this conversation is the outer. Use the author skill's
+task-chat route and swegen_wait, not a second launcher or short polling loop.
+Finish with runtime-finish or runtime-abort and inspect its completion receipt.
 
 The outer MUST draft and revise instruction.md and reasoning.md in staging. Save
 them with outer-save-text: instruction.md in the task and reasoning.md in the sibling

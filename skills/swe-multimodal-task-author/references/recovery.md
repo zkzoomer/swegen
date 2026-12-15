@@ -9,6 +9,10 @@ queue delays are not a reason to open a session for prompt/prose changes.
 Apply [stopping.md](stopping.md) before another costly repair cycle to distinguish
 a recoverable fault, a temporary blocker and an unsuitable candidate.
 
+- **Chat runtime:** use [task-chat](task-chat.md) to reattach by operation ID
+  on disconnection. Read status once; don't duplicate the operation, especially
+  QC or inner-send. Chat waits include collection. Use helix-upload-trace for
+  upload-only recovery. The short waits below apply to the SDK launcher.
 - **Queued terminal:** ready=false is not a usable Codex session. Wait with
   inner-wait and send the task request only after ready=true. Do not paste text or
   press terminal keys while queued. inner-exit can cancel a never-started queue
@@ -30,8 +34,8 @@ a recoverable fault, a temporary blocker and an unsuitable candidate.
 
 - **Authentication:** In OpenRouter mode judge credentials are separate from the Codex
   probe login. Codex judge mode does not need an OpenRouter key.
-  The launcher makes a live Codex preflight before either task agent starts. If a
-  probe later reports expired/missing login, use worker-auth-refresh and worker-wait,
+  The controller makes a live Codex preflight at worker setup. If a
+  probe later reports expired/missing login, use worker-auth-refresh and the matching wait,
   inspect its outcome, then retry the affected check. Never print keys, change probe
   agents or copy Helix credentials to the worker. Keep failed calls in the raw ledger;
   infrastructure failures do not consume the three substantive probe runs.

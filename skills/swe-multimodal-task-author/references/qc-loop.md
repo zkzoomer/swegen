@@ -17,8 +17,8 @@ Static preflight runs before heavy setup; it does not replace dynamic controls.
 
 ## Automated path
 
-Use the qc-run/worker-wait/qc-collect commands in
-[local-bridge.md](local-bridge.md). They clone inputs, run the selected lanes in
+Use [chat-mode qc-run and swegen_wait](task-chat.md) or the SDK
+[qc-run/worker-wait/qc-collect sequence](local-bridge.md). They clone inputs, run the selected lanes in
 parallel, reserve retry counts before execution, retain exact rv JSON and collect
 compact receipts. The whole judgment stage runs once; later calls select only
 affected IDs. If judgment failed with no records, retry just that stage with
@@ -69,7 +69,7 @@ For a new build, after preflight and controls use `qc-run` without selectors
 for the initial batch. For prior QC, resume from the ledger instead. The helper freezes the snapshot and clones isolated inputs for
 judgment, gameability, altsolve, leakage and media ablation. Never run these
 writers on the linked task or share writable files. No edits during the batch.
-Wait with `worker-wait`, then `qc-collect`. Keep external reasoning and the
+The chat wait includes collection. Only SDK jobs use `worker-wait`, then `qc-collect`. Keep external reasoning and the
 baseline inventory separate. Use the [bridge examples](local-bridge.md#qc-commands)
 for the exact sequence.
 
@@ -220,7 +220,7 @@ before the final local oracle and handoff. Use saved evidence to answer the peer
 questions; rerun only checks affected by demonstrated gaps or repairs, within existing
 limits. Keep the answers in staging's validation-summary.md.
 
-After all final task edits, use qc-collect and qc-finalize. The controller checks raw
+After all final task edits, confirm collection and use qc-finalize. The controller checks raw
 results and binds finalization to the current snapshot. It does not establish
 that each earlier lane still covers its dependencies. Check those yourself. Supply disputes only for
 completed invalid findings, with a reason and concrete staging evidence in the

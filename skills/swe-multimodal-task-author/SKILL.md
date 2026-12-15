@@ -24,7 +24,12 @@ scope, use [eligibility](references/categories/bug-fix.md) before spending.
   Use the [edit policy](references/verification.md#small-edits-and-oracle-reuse).
   For small edits alone, work directly without swegen, a worker, Helix or a new
   oracle. For substantive polish resume at the affected step with existing counts.
-- **Launched job:** read JOB.md, AGENTS.md and the current context. Follow
+- **New task chat or live chat runtime:** this conversation is the outer.
+  Follow [task-chat](references/task-chat.md) for start, completion waits,
+  reconnect and explicit finish. Never nest another SDK agent. Use the same
+  [ownership](references/orchestration.md), [recovery](references/recovery.md)
+  and [stopping rules](references/stopping.md) as the SDK route.
+- **Already launched SDK job:** read JOB.md, AGENTS.md and the current context. Follow
   [launch and resume](references/worker-launch.md), [ownership](references/orchestration.md)
   and the [bridge commands](references/local-bridge.md). Keep the laptop awake.
   Use [recovery](references/recovery.md) for operational faults and
@@ -56,7 +61,7 @@ scope, use [eligibility](references/categories/bug-fix.md) before spending.
    in staging's validation-summary.md before the final local oracle. Confirm
    `traceSaved=true` for every started segment, full LOCAL oracle coverage and
    `qc-finalize` on unchanged inputs. Report task URL/version, results, hashes,
-   retry counts, disputes and gaps. The controller [packages after the outer exits](references/helix-workflow.md#package-and-return-default-endpoint).
+   retry counts, disputes and gaps. The controller [packages on finish](references/helix-workflow.md#package-and-return-default-endpoint).
 
 [Upload, hosted evaluation and submission](references/helix-workflow.md#optional-upload-and-platform-gates)
 each require explicit assignment.
