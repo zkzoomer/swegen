@@ -50,7 +50,7 @@ export class AuthorTerminal {
         const text = this.decoder.write(Buffer.from(record.data!, 'base64'))
         await new Promise<void>(resolve => this.terminal!.write(text, resolve))
         if (!state.ready) {
-          const screen = this.renderScreen(true)
+          const screen = this.renderScreen()
           if (/OpenAI Codex\s*\(/.test(screen) && /^\s*›/m.test(screen)) {
             state.ready = true; state.phase = 'ready'
           }
@@ -146,6 +146,9 @@ export class AuthorTerminal {
     this.send(text)
     this.turn = watch
   }
+  private requiresInput(visible: string) {
+    return /^\s*[›❯>]?\s*(?:1\. Yes, proceed|Would you like to run|Do you want to run|Allow this command|Approve this action|Select a (?:conversation|session)|Trust (?:the files|this folder)|Press enter to (?:continue|confirm))/im.test(visible)
+  }
 
   // The composer remains visible during work. Only native turn events can
   // finish a request. Preserve its cursor across genuine interactive prompts.
@@ -163,7 +166,7 @@ export class AuthorTerminal {
       else connectedAt = undefined
       const visible = this.renderScreen(true)
       const excerpt = visible.slice(-2400)
-      if (/^\s*[›❯>]?\s*(?:1\. Yes, proceed|Would you like to run|Do you want to run|Allow this command|Approve this action|Select a (?:conversation|session)|Trust (?:the files|this folder)|Press enter to (?:continue|confirm))/im.test(visible))
+      if (this.requiresInput(visible))
         return {...state, event: 'input_required', excerpt}
       if (!closing) {
         if (this.turn) {
@@ -198,8 +201,16 @@ export class AuthorTerminal {
     this.current.screen = this.renderScreen()
     return {...this.current, screen: this.current.screen.slice(-24000)}
   }
-  async stop(): Promise<void> {
+  async stop(graceful = false): Promise<void> {
     if (!this.current?.running) return
+    // On runtime shutdown, save an unattended idle writer when possible. Do
+    // not paste /quit or press Enter into an approval prompt or an active turn.
+    if (graceful && (this.current.launchStarted === false ||
+        (this.current.ready && !this.turn && !this.requiresInput(this.renderScreen(true))))) {
+      this.exit()
+      await this.waitForEvent(AbortSignal.timeout(30_000), true).catch(() => undefined)
+      if (!this.current.running) return
+    }
     this.audits.get(this.current)!.forced = true
     this.child?.stdin.write(JSON.stringify({type: 'terminate'}) + '\n')
     for (let i = 0; i < 50 && this.current.running; i++) await new Promise(resolve => setTimeout(resolve, 100))

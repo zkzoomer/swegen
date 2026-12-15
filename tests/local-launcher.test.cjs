@@ -42,7 +42,7 @@ if args[:2]==['task','author']:
      print(json.dumps({'direction':'client' if method=='turn/start' else 'server','recorded_at':int(time.time()),'message':{'method':method,'params':{'threadId':'inner','turn':{'id':'one','status':'completed'}}}}),file=events)
   print('\\r\\nDONE\\r\\n',flush=True)
 elif args[:2]==['task','download']:print(json.dumps({'ok':True,'data':{'directory':str(root/'linked-task')}}))
-elif args[:2]==['task','status']:print(json.dumps({'ok':True,'data':{'task_id':'fixture-task'}}))
+elif args[:2]==['task','status']:print(json.dumps({'ok':True,'data':{'task_id':os.environ.get('FIXTURE_TASK','fixture-task')}}))
 elif args[:2]==['task','oracle']:print(json.dumps({'ok':True,'data':{'reward':1.0}}))
 elif args[:2]==['task','zip']:
  destination=args[args.index('--destination')+1]
@@ -96,6 +96,11 @@ else:print('fixture docker ready')
  if(settings.chat){
   env.FIXTURE_CHAT='yes'
   env.CODEX_THREAD_ID='outer-task-chat'
+  if(settings.gate){
+   env.SWEGEN_HELIX_GATE_LOCK=settings.gate
+   env.FIXTURE_TASK=settings.taskId
+   args[2]=args[2].replace('fixture-task',settings.taskId)
+  }
   await fs.unlink(path.join(project,'agent/node_modules/.bin/tsx')) // Starting an SDK outer must fail this fixture.
   await fs.writeFile(path.join(bin,'rv'),`#!/usr/bin/env python3
 import sys,json
@@ -435,6 +440,15 @@ test('chat abort before remote work never bills a worker or certifies a draft',a
   assert.equal((await events()).some(x=>x.kind==='create'),false)
  }})
 })
+test('aborting an idle chat writer saves its native capture but does not pass delivery',async t=>{
+ await fixture(t,false,'passed',false,false,false,{skipTaskZip:true,chat:async({c,complete,call,wait})=>{
+  assert.equal((await complete('inner-start')).event,'connected')
+  const end=await wait((await call('runtime-abort','--reason','recovery fixture')).operation)
+  assert.equal(end.state,'incomplete')
+  assert.match(await fs.readFile(path.join(c.logs,'inner-1/terminal.txt'),'utf8'),/traceSaved: true/)
+  assert.equal((await wait('ready')).state,'incomplete','a closed run is not ready for new work')
+ }})
+})
 test('chat provisioning failure preserves evidence and stops exactly one recovery worker',async t=>{
  await fixture(t,false,'passed',true,false,false,{skipTaskZip:true,chat:async({call,wait,events})=>{
   await call('worker-sync')
@@ -445,4 +459,34 @@ test('chat provisioning failure preserves evidence and stops exactly one recover
   assert.ok(history.some(x=>x.kind==='stop'))
   assert.ok(!history.some(x=>x.kind==='delete'))
  }})
+})
+
+test('five independent task chats share one writer without client polling or extra workers',async t=>{
+ const directory=await fs.mkdtemp(path.join(os.tmpdir(),'swegen-parallel-'))
+ t.after(()=>fs.rm(directory,{recursive:true,force:true}))
+ const gate=path.join(directory,'private/writer.lock')
+ const started=[],released=[]
+ let ready
+ const barrier=new Promise(resolve=>{ready=resolve})
+ const deadline=setTimeout(()=>ready(),15000)
+ t.after(()=>clearTimeout(deadline))
+ const runs=Array.from({length:5},(_,i)=>fixture(t,false,'passed',false,false,false,{
+  gate,taskId:'assignment-'+i,skipTaskZip:true,chat:async({c,complete,call,wait,events})=>{
+   started.push(i)
+   if(started.length===5)ready()
+   await barrier
+   assert.equal((await complete('inner-start')).event,'connected')
+   const closed=await complete('inner-exit')
+   assert.equal(closed.traceSaved,true)
+   released.push(i)
+   const result=await wait((await call('runtime-abort','--reason','end of writer fixture')).operation)
+   assert.equal(result.state,'incomplete')
+   const requests=(await fs.readFile(path.join(c.logs,'bridge-events.jsonl'),'utf8')).trim().split('\n').map(l=>JSON.parse(l).request.action)
+   assert.deepEqual(requests,['inner-start','inner-exit','runtime-abort'])
+   assert.ok(!(await events()).some(e=>e.kind==='create'))
+  }
+ }))
+ const results=await Promise.allSettled(runs)
+ for(const result of results)if(result.status==='rejected')throw result.reason
+ assert.equal(released.length,5)
 })

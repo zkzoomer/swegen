@@ -204,11 +204,15 @@ export async function awaitResult(context: string, operation: string, signal: Ab
     signal.throwIfAborted()
     const status = readStatus(context)
     const result = readJson(file)
-    if (result !== undefined) return result
+    if (operation !== 'ready' && result !== undefined) return result
     if (status.state === 'unreachable') throw new Error('Runtime unreachable; inspect ' + status.context)
     if (status.state !== 'running') {
+      if (operation !== 'ready' && operation !== 'finished') throw new Error('No receipt for operation in closed runtime')
       const closed = readJson(path.join(path.dirname(file), 'finished.json'))
       if (closed) return closed
+      if (Date.now() - Date.parse(status.heartbeatAt) > 5000) throw new Error('Missing final receipt; inspect controller logs')
+    } else if (result !== undefined) {
+      return result
     } else if (operation !== 'ready' && operation !== 'finished' && !status.active.some((a: Active) => a.operation === operation)) {
       throw new Error('Unknown operation for this task')
     }

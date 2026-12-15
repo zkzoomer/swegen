@@ -307,7 +307,7 @@ export class LocalBridge {
     return review
   }
   async close(): Promise<void> {
-    await this.terminal.stop()
+    await this.terminal.stop(!!this.runtime)
     if (this.oracle?.running) {
       console.warn(`Interrupting local oracle and waiting for its Docker cleanup: ${this.oracle.log}`)
       this.oracleAbort?.abort()
